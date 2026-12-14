@@ -12,7 +12,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Outfit,system-ui,sans-serif;display:grid;grid-template-rows:auto auto 1fr;overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Outfit,system-ui,sans-serif;display:grid;grid-template-rows:auto 1fr;overflow:hidden}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -31,9 +31,35 @@ dialog.wide{width:min(820px,calc(100vw - 24px))}
 .menu.open>div{display:block}
 .menu>div button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;font-size:14px}
 .menu>div button:hover{background:var(--soft)}
-nav.tabs{display:none}
-main{display:grid;grid-template-columns:340px minmax(0,1fr);min-height:0}
-aside{background:var(--pan);border-right:1px solid var(--line);overflow:auto;padding:14px 14px 60px}
+main{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
+#bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 14px;background:var(--pan);border-bottom:1px solid var(--line);z-index:16}
+#bar .bt{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--field);border-radius:999px;padding:5px 14px;font-weight:600;font-size:14px;min-height:34px}
+#bar .bt:hover{border-color:var(--ink)}
+#bar .bt[aria-expanded=true]{background:var(--ink);color:var(--pan);border-color:var(--ink)}
+#bar .bt .car{font-size:11px;transition:transform .15s}#bar .bt[aria-expanded=true] .car{transform:rotate(180deg)}
+#bar .sum{color:var(--mut);font-size:13.5px;margin-left:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 200px}
+#panel{display:contents}
+#drawer{position:absolute;left:0;right:0;top:0;z-index:15;background:var(--pan);border-bottom:1px solid var(--line);box-shadow:0 18px 40px #0003;max-height:min(78%,720px);overflow:auto;padding:16px 22px 12px}
+#drawer[hidden],#insp[hidden]{display:none}
+@media (min-width:821px){#board.palopen #drawer{left:224px;border-left:1px solid var(--line);border-bottom-left-radius:12px}}
+.dcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 28px}
+.dcols h3,.intro h3{font-size:14px;margin:6px 0 2px}
+.dfoot{display:flex;justify-content:center;margin-top:10px}
+.dfoot button{border:1px solid var(--line);background:var(--field);border-radius:999px;padding:5px 16px;font-size:13.5px}
+.intro{max-width:980px}
+.intro .lead{font-size:16.5px;margin:2px 0 10px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:8px 0 12px;padding:0;list-style:none;counter-reset:s}
+.steps li{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14px;counter-increment:s}
+.steps li::before{content:counter(s);display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--acc);color:#16181d;font-weight:700;font-size:12.5px;margin-right:6px}
+.steps b{display:block;margin:4px 0 2px}
+.intro details{border:1px solid var(--line);border-radius:12px;padding:4px 14px;margin:8px 0}
+.intro summary{cursor:pointer;font-weight:600;padding:6px 0}
+.intro details p,.intro details li{font-size:14.5px}
+.intro .dcols{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ftab{border-collapse:collapse;font-size:14px;margin:4px 0 8px}.ftab td{padding:3px 10px 3px 0;vertical-align:middle}
+kbd{font:12px ui-monospace,Menlo,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--field)}
+#insp{position:absolute;right:12px;top:12px;width:330px;max-height:calc(100% - 84px);overflow:auto;z-index:6;box-shadow:0 8px 30px #0003}
+#insp .insp{margin:0}
 label.f{display:block;font-size:12px;color:var(--mut);margin:10px 0 4px}
 .in{width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--field);font-size:15px}
 textarea.in{resize:vertical;line-height:1.45}
@@ -121,14 +147,14 @@ dialog .act{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-w
 @media (max-width:820px){
   header h1{font-size:17px}
   header select{max-width:100%;flex:1 1 160px}
-  nav.tabs{display:flex;background:var(--pan);border-bottom:1px solid var(--line)}
-  nav.tabs button{flex:1;border:0;background:none;padding:10px;font-weight:600;color:var(--mut);border-bottom:3px solid transparent}
-  nav.tabs button.on{color:var(--ink);border-color:var(--acc)}
-  main{grid-template-columns:minmax(0,1fr)}
-  main[data-v=plan] .board{display:none}
-  main[data-v=tavle] aside{display:none}
+  #bar{padding:6px 10px}#bar .sum{flex-basis:100%;margin:0}
+  #drawer{max-height:100%;padding:14px}
+  .dcols,.intro .dcols,.steps{grid-template-columns:minmax(0,1fr)}
+  #insp{position:fixed;left:0;right:0;top:auto;bottom:0;width:auto;max-height:58vh;border-radius:16px 16px 0 0}
+  #insp .insp{border-radius:16px 16px 0 0;border-width:2px 0 0}
   #status{order:9;width:100%}
 }
+@media (min-width:821px) and (max-width:1150px){.dcols{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -154,11 +180,11 @@ dialog .act{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-w
     <button data-act="importOpen">Indlæs forløb fra JSON</button>
   </div></span>
 </header>
-<nav class="tabs"><button data-act="tab" data-v="plan" class="on">Plan</button><button data-act="tab" data-v="tavle">Tavle</button></nav>
-<main data-v="plan">
-  <aside id="panel"></aside>
+<main>
+  <div id="bar"></div>
   <section class="board" id="board">
     <div id="pal"></div>
+    <div id="panel"><div id="drawer" hidden></div><div id="insp" hidden></div></div>
     <svg id="sv" aria-label="Tavle over forløbet"><g id="vp"></g><g id="ov"></g></svg>
     <div class="zoom"><button data-act="zout" aria-label="Zoom ud">−</button><button data-act="z100" id="zlab">100 %</button><button data-act="zin" aria-label="Zoom ind">+</button><button data-act="fit">Tilpas</button></div>
   </section>
@@ -326,13 +352,13 @@ function layout(p,forExport){
 /* ---------- Tavle: tegning, pan, zoom, træk ---------- */
 const sv=$('#sv'),vp=$('#vp'),ov=$('#ov');let view={x:0,y:0,k:1},LAY=null,fitted=false;
 function applyView(){vp.setAttribute('transform',`translate(${view.x} ${view.y}) scale(${view.k})`);ov.setAttribute('transform',vp.getAttribute('transform'));$('#zlab').textContent=Math.round(view.k*100)+' %'}
-let rbPending=false;function renderBoard(){if(rbPending)return;rbPending=true;requestAnimationFrame(()=>{rbPending=false;if(!P())return;reindex();LAY=layout(P());vp.innerHTML=LAY.svg;if(!fitted&&sv.clientWidth){fit();fitted=true}applyView()})}
+let rbPending=false;function renderBoard(){if(rbPending)return;rbPending=true;requestAnimationFrame(()=>{rbPending=false;if(!P())return;reindex();renderBar();LAY=layout(P());vp.innerHTML=LAY.svg;if(!fitted&&sv.clientWidth){fit();fitted=true}applyView()})}
 function fit(all){if(!LAY)return;const W=sv.clientWidth,H=sv.clientHeight;if(!W||!H)return;let k=Math.min(1,(W-20)/LAY.w);if(all)k=Math.max(.15,Math.min(k,(H-20)/LAY.h));else k=Math.max(W<600?.85:.7,k);const li=palOpen&&W>820?224:10;view={k,x:Math.max(li,(W-LAY.w*k)/2),y:10};applyView()}
 function zoomAt(f,cx,cy){const k=Math.max(.15,Math.min(3,view.k*f));view.x=cx-(cx-view.x)*k/view.k;view.y=cy-(cy-view.y)*k/view.k;view.k=k;applyView()}
 const toB=(cx,cy)=>{const r=sv.getBoundingClientRect();return {x:(cx-r.left-view.x)/view.k,y:(cy-r.top-view.y)/view.k}};
 sv.addEventListener('wheel',e=>{e.preventDefault();const r=sv.getBoundingClientRect();if(e.ctrlKey||e.metaKey)zoomAt(Math.exp(-e.deltaY*0.01),e.clientX-r.left,e.clientY-r.top);else{view.x-=e.deltaX;view.y-=e.deltaY;applyView()}},{passive:false});
 const ptrs=new Map();let drag=null,pinch=null;
-sv.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});sv.setPointerCapture(e.pointerId);
+sv.addEventListener('pointerdown',e=>{if(drawer){drawer=null;renderPanel()}ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});sv.setPointerCapture(e.pointerId);
  if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),k:view.k};drag=null;return}
  const g=e.target.closest('.el'),dh=e.target.closest('.dh'),em=e.target.closest('.emh'),ue=e.target.closest('.ueh');drag={sx:e.clientX,sy:e.clientY,vx:view.x,vy:view.y,eid:g&&g.dataset.eid,did:dh&&dh.dataset.did,mid:em&&em.dataset.mid,uid:ue&&ue.dataset.uid,moved:false}});
 sv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -342,7 +368,7 @@ sv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(
  if(drag.eid){const g=vp.querySelector(`[data-eid="${drag.eid}"]`);if(g){g.setAttribute('transform',`translate(${dx/view.k} ${dy/view.k})`);g.style.opacity=.75;g.style.pointerEvents='none'}const t=dropTarget(toB(e.clientX,e.clientY));drag.t=t;ov.innerHTML=t?`<line x1="${t.x0+PAD-6}" x2="${t.x0+COLW-PAD+6}" y1="${t.y}" y2="${t.y}" stroke="#f08a24" stroke-width="4" stroke-linecap="round"/>`:''}
  else{sv.classList.add('pan');view.x=drag.vx+dx;view.y=drag.vy+dy;applyView()}});
 function endPtr(e){ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(!drag)return;const d=drag;drag=null;sv.classList.remove('pan');ov.innerHTML='';
- if(!d.moved){const id=d.eid||d.uid||d.mid||d.did;if(id){select(id,true);if(innerWidth<=820)showTab('plan')}else if(sel){sel=null;renderPanel();renderBoard()}return}
+ if(!d.moved){const id=d.eid||d.uid||d.mid||d.did;if(id){select(id,true)}else if(sel){sel=null;renderPanel();renderBoard()}return}
  if(d.eid&&d.t)moveEl(d.eid,d.t.owner,d.t.i);else renderBoard()}
 sv.addEventListener('pointerup',endPtr);sv.addEventListener('pointercancel',endPtr);
 function dropTarget(pt){if(!LAY)return null;const cands=LAY.lists.filter(L=>pt.x>=L.x0-20&&pt.x<=L.x1+20);if(!cands.length)return null;let best=null,bd=1e9;
@@ -377,8 +403,8 @@ function renderPalette(){const p=P();if(!p)return;const pi=(kind,type,icon,label
  let h=`<button class="palt" data-act="palToggle" aria-expanded="${palOpen}">${palOpen?'▾':'▸'} Palet</button><div class="palb"><div class="hint" style="margin:0 0 4px">Træk ind på tavlen, eller klik for at tilføje.</div><h4>Struktur</h4>${pi('dag','','▥','Dag',' st')}${pi('emne','','▤','Emne',' st')}${pi('ue','','≡','Underemne',' st')}`;
  GROUPS.forEach(g=>{h+=`<h4>${g.navn}</h4>`+g.typer.map(([k,l])=>pi('el',k,shapeIcon(g),l)).join('')});
  h+=`<h4>Egne typer</h4>`+(p.typer||[]).map(t=>{const c=customType(t);return pi('el',t.k,shapeIcon(c.g),c.label)}).join('')+`<button class="add" data-act="newType" style="width:100%">+ Ny elementtype</button></div>`;
- const pal=$('#pal');pal.innerHTML=h;pal.classList.toggle('shut',!palOpen)}
-$('#pal').addEventListener('pointerdown',e=>{const it=e.target.closest('.pi');if(!it)return;e.preventDefault();const kind=it.dataset.kind,type=it.dataset.type;dd={kind,type,isNew:true,sx:e.clientX,sy:e.clientY,moved:false,label:it.textContent.trim(),icon:(it.querySelector('svg')||{}).outerHTML||''}});
+ const pal=$('#pal');pal.innerHTML=h;pal.classList.toggle('shut',!palOpen);$('#board').classList.toggle('palopen',palOpen)}
+$('#pal').addEventListener('pointerdown',e=>{const it=e.target.closest('.pi');if(!it)return;e.preventDefault();if(drawer){drawer=null;renderPanel()}const kind=it.dataset.kind,type=it.dataset.type;dd={kind,type,isNew:true,sx:e.clientX,sy:e.clientY,moved:false,label:it.textContent.trim(),icon:(it.querySelector('svg')||{}).outerHTML||''}});
 $('#pal').addEventListener('keydown',e=>{const it=e.target.closest('.pi');if(it&&(e.key==='Enter'||e.key===' ')){e.preventDefault();quickAdd({kind:it.dataset.kind,type:it.dataset.type})}});
 function moveEl(eid,owner,i){change(()=>{reindex();const from=idx[eid],to=idx[owner];if(!from||!to)return;const k=from.arr.indexOf(from.node);from.arr.splice(k,1);to.node.elementer.splice(Math.min(i,to.node.elementer.length),0,from.node)},'',true);sel=eid;renderPanel();renderBoard()}
 
@@ -407,30 +433,51 @@ function outline(p){let h='';p.dage.forEach((d,di)=>{h+=`<button class="ol d${d.
   d.emner.forEach(m=>{h+=`<button class="ol m${m.id===sel?' on':''}" data-act="sel" data-id="${m.id}">${esc(m.titel||'Emne uden titel')}</button>`+els(m.elementer);m.underemner.forEach(u=>{h+=`<button class="ol u${u.id===sel?' on':''}" data-act="sel" data-id="${u.id}">${esc(u.titel||'Underemne')}</button>`+els(u.elementer)})})});
  return h||'<div class="empty">Ingen dage endnu.</div>'}
 function card(key,title,small,body,defShut){const s=shut.has(key)!==!!defShut;return `<div class="card${s?' shut':''}" data-card="${key}"><div class="h" data-act="fold" data-id="${key}"><span class="car">▾</span>${title}<small>${small}</small></div><div class="b">${body}</div></div>`}
-function renderPanel(){const p=P();if(!p)return;reindex();const a=document.activeElement,ak=a&&a.dataset&&(a.dataset.id||a.dataset.pf)?[a.dataset.id||a.dataset.pf,a.dataset.f,a.selectionStart]:null;const st=$('#panel').scrollTop;
- let h=`<label class="f">Forløb</label><input class="in big" data-pf="titel" value="${esc(p.titel)}" aria-label="Forløbets titel">${p.eksempel?'<div class="hint">Eksempelforløb. Det gemmes, så snart du retter i det.</div>':''}
- <textarea class="in" rows="2" data-pf="beskrivelse" placeholder="Kort beskrivelse: uddannelse, omfang, ECTS …" style="margin-top:4px">${esc(p.beskrivelse)}</textarea>`;
- h+=inspector();
- let g=`<label class="f">Studieordning</label>`;
+let drawer=null;try{drawer=localStorage.getItem('uplan.intro')?null:'intro'}catch(e){}
+function renderBar(){const p=P();if(!p)return;const tot=p.dage.reduce((a,d)=>a+daySum(d),0);const bt=(k,ic,l)=>`<button class="bt" data-act="drawer" data-id="${k}" aria-expanded="${drawer===k}" aria-controls="drawer">${ic} ${l} <span class="car">▾</span></button>`;
+ $('#bar').innerHTML=bt('intro','ⓘ','Introduktion')+bt('forloeb','✎','Forløb og grundlag')+`<span class="sum">${esc(p.titel||'Uden titel')} · ${p.dage.length} ${p.dage.length===1?'dag':'dage'} · ${esc(fmtMin(tot))} planlagt · ${p.laeringsmaal.length} læringsmål${p.studieordning?' · studieordning':''}</span>`}
+function introHtml(){return `<div class="intro"><p class="lead"><b>Planlæg et undervisningsforløb som en tavle.</b> Hver dag er en kolonne. I den står emner, underemner og de didaktiske elementer i den rækkefølge, de studerende møder dem. Formen og farven viser, hvad slags element det er.</p>
+<ol class="steps"><li><b>Grundlag</b>Åbn <i>Forløb og grundlag</i>. Giv forløbet en titel, upload studieordningen, og skriv læringsmål, eller lad Claude foreslå dem.</li>
+<li><b>Byg på tavlen</b>Træk <i>Dag</i>, <i>Emne</i>, <i>Underemne</i> og elementer ind fra paletten til venstre, eller klik på dem for at tilføje.</li>
+<li><b>Ret og kobl</b>Klik på noget på tavlen. I kortet til højre retter du titel, type, minutter og note og kobler elementet til læringsmål.</li>
+<li><b>Byg website</b><i>✦ Byg website med AI</i> laver en byggeinstruks, som Claude, Gemini, Copilot eller ChatGPT kan bygge et website ud fra.</li></ol>
+<details><summary>Læs mere om tankegangen og funktionerne</summary><div class="dcols">
+<div><h3>Dag, emne, underemne og element</h3><p>Forløbet er bygget i fire niveauer. En <b>dag</b> er en undervisningsgang. Et <b>emne</b> er en sammenhængende del af dagen, og <b>underemner</b> deler emnet op. <b>Elementerne</b> er det, de studerende faktisk gør eller møder: et oplæg, en øvelse, en quiz. Rækkefølgen fra top til bund er rækkefølgen i undervisningen, så tavlen kan læses som en drejebog.</p>
+<h3>Formerne</h3><table class="ftab">${GROUPS.map(g=>`<tr><td>${shapeIcon(g)}</td><td><b>${g.navn}</b></td><td>${g.form==='circle'?'cirkel':g.form==='hex'?'sekskant':'rektangel'}</td></tr>`).join('')}</table>
+<p>Rektangler er indhold og aktiviteter, sekskanter er digitale værktøjer, og cirkler markerer, hvor de studerende samler op eller afleverer noget. Så kan man se med det samme, om en dag har for meget formidling og for lidt aktivitet, eller om der mangler en opsamling.</p>
+<h3>Egne elementtyper</h3><p>Mangler en type, fx rollespil, ekskursion eller milepæl, så opret den under <i>+ Ny elementtype</i> i paletten. Vælg navn, form (også rombe) og farve, og beskriv, hvordan elementet skal bygges. Beskrivelsen kommer med i byggeinstruksen.</p></div>
+<div><h3>Læringsmål og studieordning</h3><p>Studieordningen kan uploades som PDF, Word eller tekst. Teksten bruges, når Claude foreslår læringsmål, og den kan tages med i byggeinstruksen. Hvert element kan kobles til et eller flere læringsmål og får mærker (L1, L2 …) på tavlen. Så kan du se, om alle mål bliver trænet, og hvor.</p>
+<h3>Varighed</h3><p>Minutter er frivillige. Et element med minutter bliver højere på tavlen, og summen for dagen står over kolonnen.</p>
+<h3>Fra tavle til website</h3><p>Byggeinstruksen beskriver forløbet, læringsmålene, strukturen og rækkefølgen, hvad hver type element skal blive til på websitet og dine <i>Ønsker til websitet</i>. Ret gerne i den, før du kopierer den ind i en AI.</p>
+<h3>Gem, del og eksport</h3><p>Forløbene gemmes automatisk. På claude.ai kan alle, siden er delt med, se dem. Under <i>Eksport</i> kan tavlen hentes som PNG og forløbet som JSON, og et forløb kan indlæses fra JSON.</p>
+<h3>Genveje</h3><p><kbd>Ctrl</kbd>+<kbd>Z</kbd> fortryd, <kbd>Ctrl</kbd>+<kbd>Y</kbd> gentag, <kbd>Delete</kbd> slet det valgte, <kbd>Esc</kbd> luk. Træk på tavlen for at flytte den, og brug hjul eller knib for at zoome.</p></div>
+</div></details></div>`}
+function forloebHtml(p){let g=`<label class="f">Studieordning</label>`;
  if(p.studieordning)g+=`<div class="file"><span class="doc">${esc((p.studieordning.navn.split('.').pop()||'').toUpperCase().slice(0,4))}</span><span title="${esc(p.studieordning.navn)}">${esc(p.studieordning.navn)}</span><button class="tb" data-act="delSO" aria-label="Fjern studieordningen">✕</button></div><div class="hint">${p.studieordning.tegn.toLocaleString('da-DK')} tegn tekst er gemt.</div>`;
  g+=`<button class="add" data-act="upload">⇪ ${p.studieordning?'Upload en anden':'Upload studieordning'} (PDF, Word, tekst)</button>`;
  if(sampleFn)g+=`<button class="add pri" data-act="suggest">✦ Foreslå læringsmål${p.studieordning?' ud fra studieordningen':' ud fra forløbet'}</button>`;
- g+=`<label class="f">Læringsmål</label>${p.laeringsmaal.length?'':'<div class="empty">Ingen læringsmål endnu.</div>'}${p.laeringsmaal.map((l,i)=>`<div class="lm"><b>L${i+1}</b><textarea class="in" rows="2" data-id="${l.id}" data-f="tekst" placeholder="Kan …" aria-label="Læringsmål ${i+1}">${esc(l.tekst)}</textarea>${moveTools(l.id,'læringsmål')}<button class="tb" data-act="del" data-id="${l.id}" aria-label="Slet læringsmål">✕</button></div>`).join('')}<button class="add" data-act="addLm">+ læringsmål</button>
+ g+=`<label class="f">Læringsmål</label>${p.laeringsmaal.length?'':'<div class="empty">Ingen læringsmål endnu.</div>'}${p.laeringsmaal.map((l,i)=>`<div class="lm"><b>L${i+1}</b><textarea class="in" rows="2" data-id="${l.id}" data-f="tekst" placeholder="Kan …" aria-label="Læringsmål ${i+1}">${esc(l.tekst)}</textarea>${moveTools(l.id,'læringsmål')}<button class="tb" data-act="del" data-id="${l.id}" aria-label="Slet læringsmål">✕</button></div>`).join('')}<button class="add" data-act="addLm">+ læringsmål</button>`;
+ return `<div class="dcols"><div><h3>Forløbet</h3><label class="f">Titel</label><input class="in" data-pf="titel" value="${esc(p.titel)}" aria-label="Forløbets titel" style="font-weight:600">${p.eksempel?'<div class="hint">Eksempelforløb. Det gemmes, så snart du retter i det.</div>':''}
+  <label class="f">Kort beskrivelse</label><textarea class="in" rows="2" data-pf="beskrivelse" placeholder="Uddannelse, omfang, ECTS …">${esc(p.beskrivelse)}</textarea>
   <label class="f">Instruktion og forklaring til forløbet</label><textarea class="in" rows="4" data-pf="instruktion" placeholder="Hvordan forløbet er tænkt, hvad de studerende skal vide, praktiske forhold …">${esc(p.instruktion)}</textarea>
-  <label class="f">Ønsker til websitet</label><textarea class="in" rows="3" data-pf="website" placeholder="Målgruppe, stil og farver, platform (fx Moodle eller én HTML-fil), sprog, særlige krav …">${esc(p.website||'')}</textarea>`;
- h+=card('grund','Forløbets grundlag',p.laeringsmaal.length+' læringsmål',g);
- h+=card('typer','Egne elementtyper',(p.typer||[]).length,`<div class="hint">Typer ud over de faste, fx Rollespil, Ekskursion eller Milepæl. De står i paletten og følger med i byggeinstruksen.</div>${(p.typer||[]).map(t=>{const c=customType(t);return `<div class="trow">${shapeIcon(c.g)}<span>${esc(c.label)}</span><button class="tb" data-act="editType" data-id="${t.k}" aria-label="Redigér typen">✎</button><button class="tb" data-act="delType" data-id="${t.k}" aria-label="Slet typen">✕</button></div>`}).join('')}<button class="add pri" data-act="newType">+ Ny elementtype</button>`,true);
- h+=card('oversigt','Oversigt',p.dage.length+(p.dage.length===1?' dag':' dage'),`<div class="hint">Klik for at vælge. Rækkefølgen ændres ved at trække på tavlen.</div>${outline(p)}`,true);
- $('#panel').innerHTML=h;$('#panel').scrollTop=st;renderPalette();
+  <label class="f">Ønsker til websitet</label><textarea class="in" rows="3" data-pf="website" placeholder="Målgruppe, stil og farver, platform (fx Moodle eller én HTML-fil), sprog, særlige krav …">${esc(p.website||'')}</textarea></div>
+ <div><h3>Studieordning og læringsmål</h3>${g}</div>
+ <div><h3>Egne elementtyper</h3><div class="hint">Typer ud over de faste, fx Rollespil, Ekskursion eller Milepæl. De står i paletten og følger med i byggeinstruksen.</div>${(p.typer||[]).map(t=>{const c=customType(t);return `<div class="trow">${shapeIcon(c.g)}<span>${esc(c.label)}</span><button class="tb" data-act="editType" data-id="${t.k}" aria-label="Redigér typen">✎</button><button class="tb" data-act="delType" data-id="${t.k}" aria-label="Slet typen">✕</button></div>`}).join('')}<button class="add pri" data-act="newType">+ Ny elementtype</button>
+  <h3 style="margin-top:16px">Oversigt</h3><div class="hint">Klik for at vælge på tavlen.</div><div class="olist">${outline(p)}</div></div></div>`}
+function renderPanel(){const p=P();if(!p)return;reindex();const a=document.activeElement,ak=a&&a.dataset&&(a.dataset.id||a.dataset.pf)&&$('#panel').contains(a)?[a.dataset.id||a.dataset.pf,a.dataset.f,a.selectionStart]:null;
+ const dr=$('#drawer'),st=dr.scrollTop;dr.hidden=!drawer;dr.innerHTML=drawer?(drawer==='intro'?introHtml():forloebHtml(p))+`<div class="dfoot"><button data-act="drawer" data-id="${drawer}">Luk ▴</button></div>`:'';dr.scrollTop=st;
+ const x=sel&&idx[sel];const ip=$('#insp');ip.hidden=!x||x.kind==='lm';ip.innerHTML=ip.hidden?'':inspector();
+ renderBar();renderPalette();
  if(ak){const q=ak[1]?`[data-id="${ak[0]}"][data-f="${ak[1]}"]`:`[data-pf="${ak[0]}"]`;const n=$('#panel').querySelector(q);if(n){n.focus();try{if(ak[2]!=null)n.setSelectionRange(ak[2],ak[2])}catch(e){}}}}
+function setDrawer(k){drawer=drawer===k?null:k;try{localStorage.setItem('uplan.intro','1')}catch(e){}renderPanel()}
 function updateSums(){}
 function renderPlanSel(){const ids=Object.keys(plans).sort((a,b)=>(plans[a].titel||'').localeCompare(plans[b].titel||'','da'));$('#planSel').innerHTML=ids.map(id=>`<option value="${id}"${id===cur?' selected':''}>${esc(plans[id].titel||'Uden titel')}</option>`).join('')}
 function renderAll(){if(!plans[cur])cur=Object.keys(plans)[0];reindex();if(sel&&!idx[sel])sel=null;renderPlanSel();renderPanel();renderBoard()}
-function select(id,fromBoard){sel=sel===id&&!fromBoard?null:id;renderPanel();renderBoard();if(sel)$('#panel').scrollTop=0}
+function select(id,fromBoard){sel=sel===id&&!fromBoard?null:id;if(fromBoard&&innerWidth<=820)drawer=null;renderPanel();renderBoard();$('#insp').scrollTop=0}
 
 /* input i panelet */
 $('#panel').addEventListener('input',e=>{const t=e.target;const p=P();
- if(t.dataset.pf){change(()=>p[t.dataset.pf]=t.value,'p'+t.dataset.pf,false);if(t.dataset.pf==='titel'){renderPlanSel()}return}
+ if(t.dataset.pf){change(()=>p[t.dataset.pf]=t.value,'p'+t.dataset.pf,false);if(t.dataset.pf==='titel'){renderPlanSel();renderBar()}return}
  if(t.dataset.lm)return;const id=t.dataset.id,f=t.dataset.f;if(!id||!f)return;reindex();const x=idx[id];if(!x)return;
  if(f==='type'){change(()=>x.node.type=t.value,'',true);return}
  change(()=>{x.node[f]=f==='min'?(+t.value>0?Math.round(+t.value):null):t.value},id+f,false);
@@ -455,7 +502,7 @@ function act(a,id,el){const p=P();reindex();const x=id&&idx[id];
  case 'upload':$('#fileIn').value='';$('#fileIn').click();break;
  case 'delSO':change(()=>p.studieordning=null);dropKilde(p.id);break;
  case 'suggest':suggest();break;
- case 'newPlan':{const n=blankPlan();plans[n.id]=n;cur=n.id;changed(n.id);sel=null;renderAll();focusPf('titel')}break;
+ case 'newPlan':{const n=blankPlan();plans[n.id]=n;cur=n.id;changed(n.id);sel=null;drawer='forloeb';fitted=false;renderAll();focusPf('titel')}break;
  case 'dupPlan':{closeMenus();const c=normalize(clone(p));c.id=uid();delete c.eksempel;c.titel=p.titel.replace(/ \(eksempel\)$/,'')+' – kopi';reid(c);plans[c.id]=c;cur=c.id;changed(c.id);renderAll();copyKilde(p.id,c.id)}break;
  case 'delPlan':closeMenus();confirmDlg(`Slet forløbet »${p.titel}«?`,'Det kan ikke fortrydes. Hent det evt. som JSON først.','Slet forløbet',()=>{const id=p.id;delete plans[id];removeRemote(id);dropKilde(id);if(!Object.keys(plans).length){const n=blankPlan();plans[n.id]=n}cur=Object.keys(plans)[0];undo=undo.filter(h=>h.id!==id);redo=[];localSave();renderAll()});break;
  case 'undo':doUndo(undo,redo);break;case 'redo':doUndo(redo,undo);break;
@@ -472,7 +519,7 @@ function act(a,id,el){const p=P();reindex();const x=id&&idx[id];
  case 'delType':{const t=(p.typer||[]).find(x=>x.k===id);if(!t)return;change(()=>{walkEls(p,e=>{if(e.type===id){e.type='f-andet';e.navn=t.label}});p.typer=p.typer.filter(x=>x.k!==id)});toast('Typen er slettet. Dens elementer er nu »Andet«')}break;
  case 'zin':zoomAt(1.2,sv.clientWidth/2,sv.clientHeight/2);break;case 'zout':zoomAt(1/1.2,sv.clientWidth/2,sv.clientHeight/2);break;
  case 'z100':zoomAt(1/view.k,sv.clientWidth/2,sv.clientHeight/2);break;case 'fit':fit(true);break;
- case 'tab':showTab(el.dataset.v);break;
+ case 'drawer':setDrawer(id);break;
  }}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&!b.closest('#sv')){act(b.dataset.act,b.dataset.id,b);return}if(!e.target.closest('.menu'))closeMenus();if(!e.target.closest('#pick'))closePick()});
 function closeMenus(){document.querySelectorAll('.menu.open').forEach(m=>m.classList.remove('open'))}
@@ -480,13 +527,12 @@ function walkEls(p,fn){p.dage.forEach(d=>d.emner.forEach(m=>{m.elementer.forEach
 function reid(p){const map={};p.laeringsmaal.forEach(l=>{const n=uid();map[l.id]=n;l.id=n});p.dage.forEach(d=>{d.id=uid();d.emner.forEach(m=>{m.id=uid();m.underemner.forEach(u=>u.id=uid())})});walkEls(p,e=>{e.id=uid();e.lm=e.lm.map(i=>map[i]).filter(Boolean)})}
 function focusField(id,f){setTimeout(()=>{const n=$(`#panel [data-id="${id}"][data-f="${f}"]`);if(n){n.focus();n.scrollIntoView({block:'center'})}},30)}
 function focusPf(f){setTimeout(()=>{const n=$(`#panel [data-pf="${f}"]`);n&&(n.focus(),n.select())},30)}
-function showTab(v){$('main').dataset.v=v;document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='tavle'){fitted=false;renderBoard()}}
 $('#planSel').addEventListener('change',e=>{cur=e.target.value;sel=null;fitted=false;lastKey='';localSave();renderAll()});
 let toastT;function toast(msg,plain){const t=$('#toast');t.querySelector('span').textContent=msg;t.querySelector('button').hidden=!!plain;t.style.display='flex';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',5000)}
 document.addEventListener('keydown',e=>{const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
  if((e.ctrlKey||e.metaKey)&&!typing&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?doUndo(redo,undo):doUndo(undo,redo)}
  else if((e.ctrlKey||e.metaKey)&&!typing&&e.key.toLowerCase()==='y'){e.preventDefault();doUndo(redo,undo)}
- else if(e.key==='Escape'){closePick();closeMenus()}
+ else if(e.key==='Escape'){if($('#pick').style.display==='block'||document.querySelector('.menu.open')){closePick();closeMenus()}else if(drawer){drawer=null;renderPanel()}else if(sel){sel=null;renderPanel();renderBoard()}}
  else if((e.key==='Delete'||e.key==='Backspace')&&!typing&&sel){e.preventDefault();act('del',sel)}});
 addEventListener('resize',()=>{if(!fitted)renderBoard()});
 

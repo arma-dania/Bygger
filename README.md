@@ -28,10 +28,11 @@ Grundlaget står i en første kolonne på tavlen.
 
 - **Paletten** på tavlen: træk *Dag*, *Emne*, *Underemne* eller en elementtype ind, hvor den skal stå. Et klik tilføjer efter det valgte (eller sidst).
 - Træk elementer, emner, underemner og dage på tavlen til en ny plads, også til en anden dag.
-- **Panelet** til venstre retter det, der er valgt på tavlen: titel, type, minutter, note og læringsmål for et element, titel og dato for en dag, titel for et emne eller underemne. Herunder ligger forløbets grundlag, egne elementtyper og en sammenfoldet *Oversigt* (klik for at vælge). Delete sletter det valgte.
+- **Bjælken** under topbjælken har to knapper, der folder en skuffe ud over tavlen: *Introduktion* (kort vejledning i fire trin og *Læs mere* om tankegangen, formerne, læringsmål, varighed, AI-eksporten, gem og del og genveje) og *Forløb og grundlag* (titel, beskrivelse, instruktion, ønsker til websitet, studieordning, læringsmål, egne elementtyper og en oversigt, hvor et klik vælger). Introduktionen er åben første gang siden besøges.
+- **Kortet for det valgte** svæver i højre side af tavlen (nederst på mobil): titel, type, minutter, note og læringsmål for et element, tema og dato for en dag, titel for et emne eller underemne. Delete sletter det valgte, Esc lukker.
 - Fortryd og gentag: Ctrl+Z og Ctrl+Y.
 - Eksport: tavlen som PNG og forløbet som JSON (capability `downloads`), Kopiér som JSON og Indlæs fra JSON.
-- Mobil: panelet og tavlen er to faner.
+- Mobil: tavlen fylder skærmen, paletten er foldet sammen, og kortet for det valgte ligger nederst.
 
 ## Byg website med AI
 

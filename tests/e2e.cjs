@@ -17,7 +17,7 @@ await p.screenshot({path:OUT+'1-start.png'});
 // nyt forløb bygget med paletten (klik) og panelet for det valgte
 const M=()=>p.evaluate(()=>{const q=__plan.P();let el=0,ue=0,em=0;q.dage.forEach(d=>d.emner.forEach(m=>{em++;el+=m.elementer.length;m.underemner.forEach(u=>{ue++;el+=u.elementer.length})}));return {dage:q.dage.length,em,ue,el,sel:__plan.kind(__plan.sel())}});
 await p.click('[data-act=newPlan]');await p.waitForTimeout(100);await p.keyboard.type('Testforløb');
-console.log('tomt panel har hjælp',await p.isVisible('.empty-insp'));
+console.log('forløb-skuffe åben ved nyt forløb',await p.isVisible('#drawer [data-pf=titel]'));
 await p.click('.pi[data-kind=emne]');await p.waitForTimeout(100);await p.keyboard.type('Emne A');
 await p.click('.insp [data-act=addUe]');await p.waitForTimeout(100);await p.keyboard.type('Under 1');
 const types=['oplaeg','oevelse','quiz','padlet','opsamling','leverance'];
@@ -29,11 +29,12 @@ await p.click('.insp [data-act=addEmne]');await p.waitForTimeout(100);await p.ke
 console.log('efter dag to',JSON.stringify(await M()));
 await p.waitForTimeout(400);
 // LM + grundlag
-await p.click('[data-act=addLm]');await p.waitForTimeout(100);await p.keyboard.type('Kan teste ting');
+await p.click('#bar [data-id=forloeb]');await p.waitForTimeout(100);await p.click('[data-act=addLm]');await p.waitForTimeout(100);await p.keyboard.type('Kan teste ting');
 await p.setInputFiles('#fileIn',OUT+'so.txt');await p.waitForTimeout(500);
 await p.click('[data-act=suggest]');await p.waitForTimeout(500);await p.click('#dlg [data-x=add]');
 console.log('prompt has SO:',/Studieordning for markeds/.test(await p.evaluate(()=>window.__prompt)));
 // vælg første element på tavlen og sæt L1
+await p.click('#bar [data-id=forloeb]');await p.waitForTimeout(100);console.log('skuffe lukket',await p.isHidden('#drawer'));
 await p.click('[data-act=fit]');await p.waitForTimeout(300);
 await p.click('#sv .el');await p.waitForTimeout(150);console.log('valgt på tavlen',(await M()).sel);
 await p.click('.insp .lms input');await p.waitForTimeout(300);
@@ -54,7 +55,7 @@ console.log('after undo',await cnt());
 // slet via panelet og fortryd
 await p.click('#sv .el');await p.click('.insp [data-act=del]');await p.waitForTimeout(150);const ad=await cnt();await p.click('[data-act=undo]');await p.waitForTimeout(150);console.log('slet/fortryd',ad,await cnt());
 // oversigt
-await p.click('[data-card=oversigt] .h');await p.click('.ol.m');console.log('oversigt vælger',(await M()).sel);
+await p.click('#bar [data-id=forloeb]');await p.click('.ol.m');console.log('oversigt vælger',(await M()).sel);
 await p.waitForTimeout(1500);
 console.log('db writes',await p.evaluate(()=>window.__writes),'docs',await p.evaluate(()=>Object.keys(window.__store)));
 // export
@@ -67,13 +68,13 @@ await p.reload();await p.waitForTimeout(1200);
 console.log('after reload plans',await p.evaluate(()=>document.querySelectorAll('#planSel option').length),'cur',await p.evaluate(()=>document.querySelector('#planSel').selectedOptions[0].textContent));
 console.log('errors',errs);
 // mobile + dark
-const m=await b.newPage({viewport:{width:390,height:800},deviceScaleFactor:1});await m.goto(URL);await m.waitForTimeout(1200);await m.screenshot({path:OUT+'3-mob.png'});await m.click('nav.tabs [data-v=tavle]');await m.waitForTimeout(500);await m.screenshot({path:OUT+'4-mobtavle.png'});
+const m=await b.newPage({viewport:{width:390,height:800},deviceScaleFactor:1});await m.goto(URL);await m.waitForTimeout(1200);await m.screenshot({path:OUT+'3-mob.png'});await m.click('#bar [data-id=intro]');await m.waitForTimeout(300);await m.click('#sv .el');await m.waitForTimeout(300);console.log('mobil: skuffe lukket og kort åbent',await m.isHidden('#drawer'),await m.isVisible('#insp'));await m.screenshot({path:OUT+'4-mobtavle.png'});
 console.log('mobile overflow',await m.evaluate(()=>document.documentElement.scrollWidth));
 const d=await b.newPage({viewport:{width:1440,height:900},colorScheme:'dark'});await d.goto(URL);await d.waitForTimeout(1200);await d.screenshot({path:OUT+'5-dark.png'});
 await b.close()})();
 // Byggeinstruks til AI
 (async()=>{const {chromium}=require('playwright');const path=require('path');const b=await chromium.launch();const p=await b.newPage({viewport:{width:1280,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('file://'+path.resolve(__dirname,'../index.html'));await p.waitForTimeout(800);await p.click('[data-act=aiOpen]');await p.waitForTimeout(300);
+await p.goto('file://'+path.resolve(__dirname,'../index.html'));await p.waitForTimeout(800);console.log('intro åben første gang',await p.isVisible('.intro'));await p.click('.intro summary');await p.waitForTimeout(200);await p.screenshot({path:path.join(__dirname,'out','8-intro.png')});console.log('læs mere åben',await p.isVisible('.intro details[open] .ftab'));await p.click('[data-act=aiOpen]');await p.waitForTimeout(300);
 const t=await p.inputValue('#aiTxt');console.log('ai prompt ok',/## Struktur og rækkefølge/.test(t)&&/### Dag 1/.test(t)&&/\*\*Quiz\*\*/.test(t)&&/```json/.test(t),'længde',t.length,'fejl',errs);
 await p.screenshot({path:path.join(__dirname,'out','6-ai.png')});await b.close()})();
 // Palet: træk og slip, egne typer
