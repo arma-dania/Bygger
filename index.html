@@ -81,6 +81,20 @@ textarea.in{resize:vertical;line-height:1.45}
 .zoom{position:absolute;right:14px;bottom:14px;display:flex;gap:2px;background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:3px;box-shadow:0 2px 8px #0002}
 .zoom button{border:0;background:none;font-size:15px;min-width:40px;height:36px;border-radius:7px}
 .zoom button:hover{background:var(--soft)}
+.emh,.ueh,.dh{cursor:grab}
+#pal{position:absolute;left:12px;top:12px;max-height:calc(100% - 24px);width:200px;display:flex;flex-direction:column;background:var(--pan);border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 10px #0002;z-index:5}
+#pal.shut{width:auto}#pal.shut .palb{display:none}
+.palt{border:0;background:none;font-weight:600;padding:9px 12px;text-align:left;font-size:14px;border-radius:12px}
+.palb{overflow:auto;padding:0 10px 10px}
+.palb h4{font-size:11.5px;color:var(--mut);margin:10px 0 4px;font-weight:600}
+.pi,#ghost{display:flex;align-items:center;gap:6px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;margin:3px 0;font-size:13px;background:var(--field);cursor:grab;touch-action:none;user-select:none;min-height:32px}
+.pi:hover{border-color:var(--ink)}.pi.st{border-style:dashed;font-weight:600}
+.pi .ic{pointer-events:none}
+#ghost{position:fixed;pointer-events:none;z-index:50;display:none;box-shadow:0 8px 24px #0003;transform:translate(-20px,-50%);border-color:var(--acc)}
+.swatches{display:flex;flex-wrap:wrap;gap:6px}.swatches label,.forms label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:13.5px;cursor:pointer}
+.swatches input,.forms input{margin:0}.forms{display:flex;flex-wrap:wrap;gap:6px}
+.sw{width:18px;height:18px;border-radius:4px;border:1.5px solid}
+.trow{display:flex;align-items:center;gap:6px;padding:4px 0}.trow span{flex:1}
 #pick{position:fixed;width:min(380px,calc(100vw - 20px));max-height:min(560px,calc(100vh - 20px));overflow:auto;background:var(--pan);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 40px #0003;padding:12px 12px 6px;z-index:30;display:none}
 #pick h3{margin:0 0 6px;font-size:12.5px;font-weight:600;color:var(--mut)}
 #pick .g{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
@@ -138,11 +152,13 @@ dialog .act{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-w
 <main data-v="plan">
   <aside id="panel"></aside>
   <section class="board" id="board">
+    <div id="pal"></div>
     <svg id="sv" aria-label="Tavle over forløbet"><g id="vp"></g><g id="ov"></g></svg>
     <div class="zoom"><button data-act="zout" aria-label="Zoom ud">−</button><button data-act="z100" id="zlab">100 %</button><button data-act="zin" aria-label="Zoom ind">+</button><button data-act="fit">Tilpas</button></div>
   </section>
 </main>
 <div id="pick" role="dialog" aria-label="Vælg didaktisk element"></div>
+<div id="ghost"></div>
 <div id="toast"><span></span><button data-act="toastUndo">Fortryd</button></div>
 <input type="file" id="fileIn" accept=".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" hidden>
 <input type="file" id="jsonIn" accept=".json,application/json" hidden>
@@ -157,7 +173,11 @@ const GROUPS=[
  {k:'v',navn:'Værktøj',form:'hex',fill:'#e7e6e1',st:'#6b6b6b',typer:[['padlet','Padlet'],['whiteboard','Whiteboard'],['menti','Mentimeter/Kahoot'],['v-andet','Andet værktøj']]},
  {k:'o',navn:'Opsamling og leverance',form:'circle',fill:'#f08a24',st:'#b85d0a',typer:[['opsamling','Opsamling'],['leverance','Leverance']]}];
 const TYPES={};GROUPS.forEach(g=>g.typer.forEach(([k,l])=>TYPES[k]={k,label:l,g}));
-const typeOf=e=>TYPES[e.type]||TYPES['f-andet'];
+const FARVER={blaa:['#cfe2ff','#2f6fd6','Blå'],groen:['#cdebd1','#2e8b47','Grøn'],gul:['#ffe7a3','#a87f00','Gul'],graa:['#e7e6e1','#6b6b6b','Grå'],orange:['#f08a24','#b85d0a','Orange'],lilla:['#e4d7fb','#7b4fc9','Lilla'],pink:['#fbd3e4','#c2417d','Pink'],turkis:['#c9eeee','#1f8a8a','Turkis'],roed:['#fbd0cc','#c0392b','Rød'],brun:['#eadccb','#8a5a2b','Brun']};
+const FORMER={rect:'Rektangel',hex:'Sekskant',circle:'Cirkel',diamond:'Rombe'};
+let CUSTOM={};
+function customType(t){const f=FARVER[t.farve]||FARVER.lilla;return {k:t.k,label:t.label||'Egen type',custom:true,beskrivelse:t.beskrivelse,g:{k:'c',navn:t.label||'Egen type',form:t.form,fill:f[0],st:f[1]}}}
+const typeOf=e=>TYPES[e.type]||CUSTOM[e.type]||TYPES['f-andet'];
 const typeLabel=e=>{const t=typeOf(e);return /andet/.test(t.k)&&e.navn?e.navn:t.label};
 
 /* ---------- Hjælpere ---------- */
@@ -189,12 +209,13 @@ function sample(){
     {id:uid(),titel:'Refleksion',elementer:[E('refleksion','Hvor holder modellen ikke?',15,[L[2]])]}]},
    {id:uid(),titel:'Aflevering',elementer:[E('tekst','Krav til analysen',5,[L[2]]),E('leverance','Kort analyse af en markedssag',5,[L[2]])],underemner:[]}]}]};
 }
-function blankPlan(){return {id:uid(),titel:'Nyt forløb',beskrivelse:'',instruktion:'',website:'',studieordning:null,laeringsmaal:[],dage:[{id:uid(),titel:'',dato:'',emner:[]}]}}
+function blankPlan(){return {id:uid(),titel:'Nyt forløb',beskrivelse:'',instruktion:'',website:'',typer:[],studieordning:null,laeringsmaal:[],dage:[{id:uid(),titel:'',dato:'',emner:[]}]}}
 function normalize(p){
  const o={id:p.id||uid(),titel:String(p.titel||'Forløb'),beskrivelse:String(p.beskrivelse||''),instruktion:String(p.instruktion||''),website:String(p.website||''),studieordning:p.studieordning&&p.studieordning.navn?{navn:String(p.studieordning.navn),tegn:+p.studieordning.tegn||0}:null,
-  laeringsmaal:(p.laeringsmaal||[]).map(l=>({id:l.id||uid(),tekst:String(l.tekst||'')})),dage:[]};
+  laeringsmaal:(p.laeringsmaal||[]).map(l=>({id:l.id||uid(),tekst:String(l.tekst||'')})),typer:(p.typer||[]).filter(t=>t&&t.k).map(t=>({k:String(t.k).replace(/[^\w-]/g,'').slice(0,40)||'c-'+uid(),label:String(t.label||'Egen type').slice(0,60),form:FORMER[t.form]?t.form:'rect',farve:FARVER[t.farve]?t.farve:'lilla',beskrivelse:String(t.beskrivelse||'')})),dage:[]};
+ const ck=new Set(o.typer.map(t=>t.k));
  if(p.eksempel)o.eksempel=true;
- const el=a=>(a||[]).map(e=>({id:e.id||uid(),type:TYPES[e.type]?e.type:'f-andet',titel:String(e.titel||''),min:+e.min>0?Math.round(+e.min):null,lm:Array.isArray(e.lm)?e.lm.map(String):[],note:String(e.note||''),...(e.navn?{navn:String(e.navn)}:{})}));
+ const el=a=>(a||[]).map(e=>({id:e.id||uid(),type:TYPES[e.type]||ck.has(e.type)?e.type:'f-andet',titel:String(e.titel||''),min:+e.min>0?Math.round(+e.min):null,lm:Array.isArray(e.lm)?e.lm.map(String):[],note:String(e.note||''),...(e.navn?{navn:String(e.navn)}:{})}));
  o.dage=(p.dage||[]).map(d=>({id:d.id||uid(),titel:String(d.titel||''),dato:String(d.dato||''),emner:(d.emner||[]).map(m=>({id:m.id||uid(),titel:String(m.titel||''),elementer:el(m.elementer),underemner:(m.underemner||[]).map(u=>({id:u.id||uid(),titel:String(u.titel||''),elementer:el(u.elementer)}))}))}));
  return o}
 
@@ -203,7 +224,7 @@ let plans={},cur=null,sel=null,shut=new Set(),undo=[],redo=[],lastKey='',lastT=0
 let db=null,dbReady=false,canWrite=true,pend={},writing={},deferred=null,downloads=null,sampleFn=null;
 const P=()=>plans[cur];
 let idx={};
-function reindex(){idx={};const p=P();if(!p)return;p.dage.forEach((d,di)=>{idx[d.id]={kind:'dag',node:d,arr:p.dage,day:d};d.emner.forEach(m=>{idx[m.id]={kind:'emne',node:m,arr:d.emner,day:d};m.elementer.forEach(e=>idx[e.id]={kind:'el',node:e,arr:m.elementer,day:d,owner:m});m.underemner.forEach(u=>{idx[u.id]={kind:'ue',node:u,arr:m.underemner,day:d,owner:m};u.elementer.forEach(e=>idx[e.id]={kind:'el',node:e,arr:u.elementer,day:d,owner:u})})})});p.laeringsmaal.forEach(l=>idx[l.id]={kind:'lm',node:l,arr:p.laeringsmaal})}
+function reindex(){idx={};CUSTOM={};const p=P();if(!p)return;(p.typer||[]).forEach(t=>CUSTOM[t.k]=customType(t));p.dage.forEach((d,di)=>{idx[d.id]={kind:'dag',node:d,arr:p.dage,day:d};d.emner.forEach(m=>{idx[m.id]={kind:'emne',node:m,arr:d.emner,day:d};m.elementer.forEach(e=>idx[e.id]={kind:'el',node:e,arr:m.elementer,day:d,owner:m});m.underemner.forEach(u=>{idx[u.id]={kind:'ue',node:u,arr:m.underemner,day:d,owner:m};u.elementer.forEach(e=>idx[e.id]={kind:'el',node:e,arr:u.elementer,day:d,owner:u})})})});p.laeringsmaal.forEach(l=>idx[l.id]={kind:'lm',node:l,arr:p.laeringsmaal})}
 const daySum=d=>d.emner.reduce((a,m)=>a+m.elementer.reduce((b,e)=>b+(e.min||0),0)+m.underemner.reduce((b,u)=>b+u.elementer.reduce((c,e)=>c+(e.min||0),0),0),0);
 const lmLabel=id=>{const i=P().laeringsmaal.findIndex(l=>l.id===id);return i<0?null:'L'+(i+1)};
 
@@ -251,24 +272,25 @@ const tw=(s,size,wt)=>{cv.font=`${wt||400} ${size}px Outfit, system-ui, sans-ser
 
 /* ---------- Tavle-layout ---------- */
 const COLW=300,GAP=52,PAD=16,EW=COLW-2*PAD,X0=40;
-function shapeIcon(g,w=22,h=18){const c=g;if(c.form==='circle')return `<svg class="ic" viewBox="0 0 22 18" aria-hidden="true"><circle cx="11" cy="9" r="8" fill="${c.fill}" stroke="${c.st}" stroke-width="1.5"/></svg>`;if(c.form==='hex')return `<svg class="ic" viewBox="0 0 22 18" aria-hidden="true"><polygon points="5,2 17,2 21,9 17,16 5,16 1,9" fill="${c.fill}" stroke="${c.st}" stroke-width="1.5"/></svg>`;return `<svg class="ic" viewBox="0 0 22 18" aria-hidden="true"><rect x="1" y="2" width="20" height="14" rx="2" fill="${c.fill}" stroke="${c.st}" stroke-width="1.5"/></svg>`}
-function elSize(e){const g=typeOf(e).g;const tl=wrap(e.titel,g.form==='hex'?EW-60:EW-24,15,500);
+function shapeIcon(g,w=22,h=18){const c=g;if(c.form==='diamond')return `<svg class="ic" viewBox="0 0 22 18" aria-hidden="true"><polygon points="11,1 21,9 11,17 1,9" fill="${c.fill}" stroke="${c.st}" stroke-width="1.5"/></svg>`;if(c.form==='circle')return `<svg class="ic" viewBox="0 0 22 18" aria-hidden="true"><circle cx="11" cy="9" r="8" fill="${c.fill}" stroke="${c.st}" stroke-width="1.5"/></svg>`;if(c.form==='hex')return `<svg class="ic" viewBox="0 0 22 18" aria-hidden="true"><polygon points="5,2 17,2 21,9 17,16 5,16 1,9" fill="${c.fill}" stroke="${c.st}" stroke-width="1.5"/></svg>`;return `<svg class="ic" viewBox="0 0 22 18" aria-hidden="true"><rect x="1" y="2" width="20" height="14" rx="2" fill="${c.fill}" stroke="${c.st}" stroke-width="1.5"/></svg>`}
+function elSize(e){const g=typeOf(e).g;
+ if(g.form==='diamond'){const words=(e.titel||typeLabel(e)).split(/\s+/);let d=Math.max(130,Math.max(...words.map(w=>tw(w,14,600)))*2+40,e.min?Math.min(170,90+e.min*1.3):0);let ls;for(;;){ls=wrap(e.titel,d*0.48,14,600);if(ls.length*17+28<=d*0.56||d>=260)break;d+=14}return {h:d,d,ls}}const tl=wrap(e.titel,g.form==='hex'?EW-60:EW-24,15,500);
  if(g.form==='circle'){const words=(e.titel||typeLabel(e)).split(/\s+/);let d=Math.max(104,Math.max(...words.map(w=>tw(w,14,600)))+40,e.min?Math.min(150,70+e.min*1.3):0);let ls;for(;;){ls=wrap(e.titel,d*0.7,14,600);if(ls.length*17+30<=d*0.82||d>=230)break;d+=14}return {h:d,d,ls}}
  const nl=wrap(e.note,g.form==='hex'?EW-60:EW-24,13).slice(0,3);const base=12+16+tl.length*19+(nl.length?4+nl.length*17:0)+12;
  return {h:Math.max(base,48,e.min?Math.min(260,26+e.min*1.2):0),tl,nl}}
 function tags(e,xr,y){let s='',x=xr;const ls=e.lm.map(lmLabel).filter(Boolean);for(let i=ls.length-1;i>=0;i--){const w=tw(ls[i],10.5,700)+10;x-=w;s+=`<rect x="${x}" y="${y}" width="${w}" height="16" rx="4" fill="#fff" stroke="#8d8a80"/><text x="${x+w/2}" y="${y+12}" font-size="10.5" font-weight="700" text-anchor="middle" fill="#3c4048">${esc(ls[i])}</text>`;x-=3}return s}
 function drawEl(e,x,y,isSel){const t=typeOf(e),g=t.g,sz=elSize(e),h=sz.h;const sw=isSel?3:1.5,sc=isSel?'#16181d':g.st;const lab=typeLabel(e)+(e.min?' · '+e.min+' min':'');let s=`<g class="el" data-eid="${e.id}">`;
- if(g.form==='circle'){const r=h/2,cx=x+EW/2,cy=y+r;s+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${g.fill}" stroke="${sc}" stroke-width="${sw}"/>`;const n=sz.ls.length;let ty=cy-(n*17+14)/2+10;s+=`<text x="${cx}" y="${ty}" font-size="11" text-anchor="middle" fill="#3a1d00">${esc(lab)}</text>`;sz.ls.forEach((l,i)=>s+=`<text x="${cx}" y="${ty+17+i*17}" font-size="14" font-weight="600" text-anchor="middle" fill="#1f1000">${esc(l)}</text>`);s+=tags(e,x+EW,cy-8)}
+ if(g.form==='circle'||g.form==='diamond'){const r=h/2,cx=x+EW/2,cy=y+r;s+=g.form==='circle'?`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${g.fill}" stroke="${sc}" stroke-width="${sw}"/>`:`<polygon points="${cx},${y} ${cx+r},${cy} ${cx},${y+h} ${cx-r},${cy}" fill="${g.fill}" stroke="${sc}" stroke-width="${sw}" stroke-linejoin="round"/>`;const n=sz.ls.length;let ty=cy-(n*17+14)/2+10;s+=`<text x="${cx}" y="${ty}" font-size="11" text-anchor="middle" fill="#3a1d00">${esc(lab)}</text>`;sz.ls.forEach((l,i)=>s+=`<text x="${cx}" y="${ty+17+i*17}" font-size="14" font-weight="600" text-anchor="middle" fill="#1f1000">${esc(l)}</text>`);s+=tags(e,x+EW,cy-8)}
  else{let tx=x+12,tr=x+EW-6;if(g.form==='hex'){const k=22;s+=`<polygon points="${x+k},${y} ${x+EW-k},${y} ${x+EW},${y+h/2} ${x+EW-k},${y+h} ${x+k},${y+h} ${x},${y+h/2}" fill="${g.fill}" stroke="${sc}" stroke-width="${sw}"/>`;tx=x+28;tr=x+EW-20}
   else s+=`<rect x="${x}" y="${y}" width="${EW}" height="${h}" rx="6" fill="${g.fill}" stroke="${sc}" stroke-width="${sw}"/>`;
   s+=`<text x="${tx}" y="${y+22}" font-size="12" fill="#4a4e57">${esc(lab)}</text>`;let yy=y+42;sz.tl.forEach(l=>{s+=`<text x="${tx}" y="${yy}" font-size="15" font-weight="500" fill="#16181d">${esc(l)}</text>`;yy+=19});if(sz.nl.length){yy+=2;sz.nl.forEach(l=>{s+=`<text x="${tx}" y="${yy}" font-size="13" fill="#4a4e57">${esc(l)}</text>`;yy+=17})}s+=tags(e,tr,y+9)}
  return [s+'</g>',h]}
 function layout(p,forExport){
- let s='',lists=[],maxY=0;const y0=150;
+ let s='',lists=[],days=[],emRecs=[],maxY=0;const y0=150;
  s+=`<text x="${X0}" y="44" font-size="30" font-weight="700" class="t1">${esc(p.titel||'Forløb')}</text>`;
  const sub=[p.dage.length+(p.dage.length===1?' dag':' dage'),fmtMin(p.dage.reduce((a,d)=>a+daySum(d),0))+' planlagt'];
  s+=`<text x="${X0}" y="72" font-size="15" class="t2">${esc(sub.join(' · '))}${p.beskrivelse?' · '+esc(wrap(p.beskrivelse,900,15)[0])+(wrap(p.beskrivelse,900,15).length>1?' …':''):''}</text>`;
- let lx=X0;GROUPS.forEach(g=>{const y=104;if(g.form==='circle')s+=`<circle cx="${lx+11}" cy="${y}" r="10" fill="${g.fill}" stroke="${g.st}" stroke-width="1.5"/>`;else if(g.form==='hex')s+=`<polygon points="${lx+5},${y-9} ${lx+19},${y-9} ${lx+24},${y} ${lx+19},${y+9} ${lx+5},${y+9} ${lx},${y}" fill="${g.fill}" stroke="${g.st}" stroke-width="1.5"/>`;else s+=`<rect x="${lx}" y="${y-9}" width="24" height="18" rx="3" fill="${g.fill}" stroke="${g.st}" stroke-width="1.5"/>`;s+=`<text x="${lx+32}" y="${y+5}" font-size="14" class="t1">${g.navn}</text>`;lx+=32+tw(g.navn,14)+26});
+ let lx=X0;[...GROUPS,...(p.typer||[]).map(t=>customType(t).g)].forEach(g=>{const y=104;if(g.form==='circle')s+=`<circle cx="${lx+11}" cy="${y}" r="10" fill="${g.fill}" stroke="${g.st}" stroke-width="1.5"/>`;else if(g.form==='diamond')s+=`<polygon points="${lx+12},${y-10} ${lx+24},${y} ${lx+12},${y+10} ${lx},${y}" fill="${g.fill}" stroke="${g.st}" stroke-width="1.5"/>`;else if(g.form==='hex')s+=`<polygon points="${lx+5},${y-9} ${lx+19},${y-9} ${lx+24},${y} ${lx+19},${y+9} ${lx+5},${y+9} ${lx},${y}" fill="${g.fill}" stroke="${g.st}" stroke-width="1.5"/>`;else s+=`<rect x="${lx}" y="${y-9}" width="24" height="18" rx="3" fill="${g.fill}" stroke="${g.st}" stroke-width="1.5"/>`;s+=`<text x="${lx+32}" y="${y+5}" font-size="14" class="t1">${esc(g.navn)}</text>`;lx+=32+tw(g.navn,14)+26});
  if(p.laeringsmaal.length){s+=`<rect x="${lx}" y="95" width="26" height="16" rx="4" fill="#fff" stroke="#8d8a80"/><text x="${lx+13}" y="107" font-size="10.5" font-weight="700" text-anchor="middle" fill="#3c4048">L1</text><text x="${lx+34}" y="109" font-size="14" class="t1">Læringsmål</text>`}
  let col=0;
  const hasG=p.laeringsmaal.length||p.instruktion||p.studieordning;
@@ -283,47 +305,81 @@ function layout(p,forExport){
   const ht=wrap(`Dag ${di+1}${d.titel?' · '+d.titel:''}`,COLW,21,700);
   s+=`<g class="dh" data-did="${d.id}">`;ht.slice(0,2).forEach((t,i)=>s+=`<text x="${x}" y="${y+22+i*26}" font-size="21" font-weight="700" class="t1">${esc(t)}</text>`);const off=(Math.min(ht.length,2)-1)*26;
   s+=`<text x="${x}" y="${y+46+off}" font-size="14" class="t2">${esc([d.dato,fmtMin(tot)+(tot?' planlagt':'')].filter(Boolean).join(' · '))}</text><rect x="${x}" y="${y}" width="${COLW}" height="${56+off}" fill="transparent"/></g><line x1="${x}" x2="${x+COLW}" y1="${y+60+off}" y2="${y+60+off}" class="ln" stroke-width="2"/>`;y+=78+off;
-  if(!d.emner.length){s+=`<rect x="${x}" y="${y}" width="${COLW}" height="70" rx="12" class="ph"/><text x="${x+COLW/2}" y="${y+40}" font-size="14" text-anchor="middle" class="t2">Tilføj et emne i panelet</text>`;y+=88}
-  d.emner.forEach(m=>{const top=y;let inner='',yy=y+14;const tl=wrap(m.titel||'Emne uden titel',COLW-2*PAD,17,700);tl.forEach((t,i)=>inner+=`<text x="${x+PAD}" y="${yy+16+i*22}" font-size="17" font-weight="700" class="t1">${esc(t)}</text>`);yy+=tl.length*22+12;
+  const D={id:d.id,x0:x,x1:x+COLW,y0:y,emner:[]};days.push(D);
+  if(!d.emner.length){s+=`<rect x="${x}" y="${y}" width="${COLW}" height="70" rx="12" class="ph"/><text x="${x+COLW/2}" y="${y+40}" font-size="14" text-anchor="middle" class="t2">Træk et emne hertil</text>`;y+=88}
+  d.emner.forEach(m=>{const top=y;let inner='',yy=y+14;const tl=wrap(m.titel||'Emne uden titel',COLW-2*PAD,17,700);tl.forEach((t,i)=>inner+=`<text x="${x+PAD}" y="${yy+16+i*22}" font-size="17" font-weight="700" class="t1">${esc(t)}</text>`);inner+=`<rect class="emh" data-mid="${m.id}" x="${x}" y="${top}" width="${COLW}" height="${tl.length*22+22}" fill="transparent"/>`;yy+=tl.length*22+12;const M={id:m.id,x0:x,x1:x+COLW,y0:top,ues:[]};
    const list=(arr,owner,ph)=>{const L={owner,x0:x,x1:x+COLW,y0:yy,items:[]};if(!arr.length&&ph){inner+=`<rect x="${x+PAD}" y="${yy}" width="${EW}" height="34" rx="6" class="ph"/><text x="${x+PAD+12}" y="${yy+22}" font-size="13" class="t2">Træk et element hertil</text>`;yy+=42}
     arr.forEach(e=>{const [es,h]=drawEl(e,x+PAD,yy,e.id===sel&&!forExport);inner+=es;L.items.push({id:e.id,y0:yy,y1:yy+h});yy+=h+8});L.y1=yy;lists.push(L)};
    list(m.elementer,m.id,!m.underemner.length);
-   m.underemner.forEach(u=>{yy+=4;const ul=wrap(u.titel||'Underemne',EW,14,600);ul.forEach((t,i)=>inner+=`<text x="${x+PAD}" y="${yy+14+i*18}" font-size="14" font-weight="600" class="t2">${esc(t)}</text>`);yy+=ul.length*18+8;list(u.elementer,u.id,true);yy+=2});
-   yy+=8;s+=`<rect x="${x}" y="${top}" width="${COLW}" height="${yy-top}" rx="12" class="sec"/>`+inner;y=yy+18});
+   m.underemner.forEach(u=>{yy+=4;const u0=yy;const ul=wrap(u.titel||'Underemne',EW,14,600);ul.forEach((t,i)=>inner+=`<text x="${x+PAD}" y="${yy+14+i*18}" font-size="14" font-weight="600" class="t2">${esc(t)}</text>`);inner+=`<rect class="ueh" data-uid="${u.id}" x="${x+PAD}" y="${yy-2}" width="${EW}" height="${ul.length*18+8}" fill="transparent"/>`;yy+=ul.length*18+8;list(u.elementer,u.id,true);yy+=2;M.ues.push({id:u.id,y0:u0,y1:yy})});
+   yy+=8;s+=`<rect x="${x}" y="${top}" width="${COLW}" height="${yy-top}" rx="12" class="sec"/>`+inner;M.y1=yy;emRecs.push(M);D.emner.push({id:m.id,y0:top,y1:yy});y=yy+18});
   maxY=Math.max(maxY,y)});
- const ncol=col+p.dage.length;return {svg:s,w:Math.max(X0*2+ncol*(COLW+GAP)-GAP,lx+200),h:maxY+30,lists}}
+ if(!p.dage.length&&!forExport){const x=X0+col*(COLW+GAP);s+=`<rect x="${x}" y="${y0}" width="${COLW}" height="120" rx="12" class="ph"/><text x="${x+COLW/2}" y="${y0+66}" font-size="15" text-anchor="middle" class="t2">Træk en dag ind på tavlen</text>`;maxY=Math.max(maxY,y0+140)}
+ const ncol=col+Math.max(1,p.dage.length);return {svg:s,w:Math.max(X0*2+ncol*(COLW+GAP)-GAP,lx+200),h:maxY+30,lists,days,emner:emRecs,dayX:i=>X0+(col+i)*(COLW+GAP)}}
 
 /* ---------- Tavle: tegning, pan, zoom, træk ---------- */
 const sv=$('#sv'),vp=$('#vp'),ov=$('#ov');let view={x:0,y:0,k:1},LAY=null,fitted=false;
 function applyView(){vp.setAttribute('transform',`translate(${view.x} ${view.y}) scale(${view.k})`);ov.setAttribute('transform',vp.getAttribute('transform'));$('#zlab').textContent=Math.round(view.k*100)+' %'}
 let rbPending=false;function renderBoard(){if(rbPending)return;rbPending=true;requestAnimationFrame(()=>{rbPending=false;if(!P())return;reindex();LAY=layout(P());vp.innerHTML=LAY.svg;if(!fitted&&sv.clientWidth){fit();fitted=true}applyView()})}
-function fit(all){if(!LAY)return;const W=sv.clientWidth,H=sv.clientHeight;if(!W||!H)return;let k=Math.min(1,(W-20)/LAY.w);if(all)k=Math.max(.15,Math.min(k,(H-20)/LAY.h));else k=Math.max(W<600?.85:.7,k);view={k,x:Math.max(10,(W-LAY.w*k)/2),y:10};applyView()}
+function fit(all){if(!LAY)return;const W=sv.clientWidth,H=sv.clientHeight;if(!W||!H)return;let k=Math.min(1,(W-20)/LAY.w);if(all)k=Math.max(.15,Math.min(k,(H-20)/LAY.h));else k=Math.max(W<600?.85:.7,k);const li=palOpen&&W>820?224:10;view={k,x:Math.max(li,(W-LAY.w*k)/2),y:10};applyView()}
 function zoomAt(f,cx,cy){const k=Math.max(.15,Math.min(3,view.k*f));view.x=cx-(cx-view.x)*k/view.k;view.y=cy-(cy-view.y)*k/view.k;view.k=k;applyView()}
 const toB=(cx,cy)=>{const r=sv.getBoundingClientRect();return {x:(cx-r.left-view.x)/view.k,y:(cy-r.top-view.y)/view.k}};
 sv.addEventListener('wheel',e=>{e.preventDefault();const r=sv.getBoundingClientRect();if(e.ctrlKey||e.metaKey)zoomAt(Math.exp(-e.deltaY*0.01),e.clientX-r.left,e.clientY-r.top);else{view.x-=e.deltaX;view.y-=e.deltaY;applyView()}},{passive:false});
 const ptrs=new Map();let drag=null,pinch=null;
 sv.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});sv.setPointerCapture(e.pointerId);
  if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),k:view.k};drag=null;return}
- const g=e.target.closest('.el'),dh=e.target.closest('.dh');drag={sx:e.clientX,sy:e.clientY,vx:view.x,vy:view.y,eid:g&&g.dataset.eid,did:dh&&dh.dataset.did,moved:false}});
+ const g=e.target.closest('.el'),dh=e.target.closest('.dh'),em=e.target.closest('.emh'),ue=e.target.closest('.ueh');drag={sx:e.clientX,sy:e.clientY,vx:view.x,vy:view.y,eid:g&&g.dataset.eid,did:dh&&dh.dataset.did,mid:em&&em.dataset.mid,uid:ue&&ue.dataset.uid,moved:false}});
 sv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);const r=sv.getBoundingClientRect();zoomAt(pinch.k*d/pinch.d/view.k,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top);return}
  if(!drag)return;const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;if(!drag.moved&&Math.hypot(dx,dy)<6)return;drag.moved=true;
+ if(drag.uid||drag.mid||drag.did){reindex();const id=drag.uid||drag.mid||drag.did,kind=drag.uid?'ue':drag.mid?'emne':'dag';const n=idx[id]?.node;dd={kind,id,moved:true,label:(kind==='dag'?'Dag: ':kind==='emne'?'Emne: ':'Underemne: ')+((n&&n.titel)||'uden titel')};drag=null;ghostShow(dd,e);ddMove(e);return}
  if(drag.eid){const g=vp.querySelector(`[data-eid="${drag.eid}"]`);if(g){g.setAttribute('transform',`translate(${dx/view.k} ${dy/view.k})`);g.style.opacity=.75;g.style.pointerEvents='none'}const t=dropTarget(toB(e.clientX,e.clientY));drag.t=t;ov.innerHTML=t?`<line x1="${t.x0+PAD-6}" x2="${t.x0+COLW-PAD+6}" y1="${t.y}" y2="${t.y}" stroke="#f08a24" stroke-width="4" stroke-linecap="round"/>`:''}
  else{sv.classList.add('pan');view.x=drag.vx+dx;view.y=drag.vy+dy;applyView()}});
 function endPtr(e){ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(!drag)return;const d=drag;drag=null;sv.classList.remove('pan');ov.innerHTML='';
- if(!d.moved){if(d.eid)select(d.eid,true);else if(d.did){shut.delete(d.did);renderPanel();showTab('plan');const n=$(`[data-card="${d.did}"]`);n&&n.scrollIntoView({block:'start',behavior:'smooth'})}else if(sel){sel=null;renderPanel();renderBoard()}return}
+ if(!d.moved){if(d.eid)select(d.eid,true);else if(d.mid||d.uid){const id=d.mid||d.uid;reindex();shut.delete(idx[id]?.day?.id);renderPanel();showTab('plan');focusField(id,'titel')}else if(d.did){shut.delete(d.did);renderPanel();showTab('plan');const n=$(`[data-card="${d.did}"]`);n&&n.scrollIntoView({block:'start',behavior:'smooth'})}else if(sel){sel=null;renderPanel();renderBoard()}return}
  if(d.eid&&d.t)moveEl(d.eid,d.t.owner,d.t.i);else renderBoard()}
 sv.addEventListener('pointerup',endPtr);sv.addEventListener('pointercancel',endPtr);
 function dropTarget(pt){if(!LAY)return null;const cands=LAY.lists.filter(L=>pt.x>=L.x0-20&&pt.x<=L.x1+20);if(!cands.length)return null;let best=null,bd=1e9;
  cands.forEach(L=>{const d=pt.y<L.y0-14?L.y0-pt.y:pt.y>L.y1+14?pt.y-L.y1:0;if(d<bd){bd=d;best=L}});if(!best||bd>120)return null;
  const items=best.items.filter(it=>it.id!==drag?.eid);let i=items.findIndex(it=>pt.y<(it.y0+it.y1)/2);if(i<0)i=items.length;const y=i<items.length?items[i].y0-4:(items.length?items[items.length-1].y1+4:best.y0+4);
  return {owner:best.owner,i,y,x0:best.x0}}
+function emneTarget(pt,ex){const D=LAY.days.find(D=>pt.x>=D.x0-GAP/2&&pt.x<=D.x1+GAP/2);if(!D)return null;const ems=D.emner.filter(m=>m.id!==ex);let i=ems.findIndex(m=>pt.y<(m.y0+m.y1)/2);if(i<0)i=ems.length;const y=i<ems.length?ems[i].y0-9:(ems.length?ems[ems.length-1].y1+9:D.y0+4);return {par:D.id,i,line:[D.x0,y,D.x1,y]}}
+function ueTarget(pt,ex){const M=LAY.emner.find(M=>pt.x>=M.x0-12&&pt.x<=M.x1+12&&pt.y>=M.y0-12&&pt.y<=M.y1+12);if(!M)return null;const us=M.ues.filter(u=>u.id!==ex);let i=us.findIndex(u=>pt.y<(u.y0+u.y1)/2);if(i<0)i=us.length;const y=i<us.length?us[i].y0-2:M.y1-10;return {par:M.id,i,line:[M.x0+PAD,y,M.x1-PAD,y]}}
+function dayTarget(pt,ex){const ds=P().dage.map((d,k)=>({id:d.id,k})).filter(d=>d.id!==ex);let i=0;ds.forEach((d,j)=>{if(pt.x>LAY.dayX(d.k)+COLW/2)i=j+1});const k=i<ds.length?ds[i].k:(ds.length?ds[ds.length-1].k+1:0);const x=LAY.dayX(k)-GAP/2;return {i,line:[x,140,x,Math.max(LAY.h-20,300)]}}
+let dd=null;
+function ddTarget(pt){if(!LAY||!dd)return null;if(dd.kind==='el'){const t=dropTarget(pt);return t&&{par:t.owner,i:t.i,line:[t.x0+PAD-6,t.y,t.x0+COLW-PAD+6,t.y]}}return dd.kind==='emne'?emneTarget(pt,dd.id):dd.kind==='ue'?ueTarget(pt,dd.id):dayTarget(pt,dd.id)}
+function ghostShow(d,e){const gh=$('#ghost');gh.innerHTML=d.icon||'';gh.append(d.label);gh.style.display='flex';gh.style.left=e.clientX+'px';gh.style.top=e.clientY+'px'}
+function ddMove(e){if(!dd)return;const gh=$('#ghost');gh.style.left=e.clientX+'px';gh.style.top=e.clientY+'px';const r=sv.getBoundingClientRect();const inside=e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom&&!e.target.closest?.('#pal');
+ dd.t=inside?ddTarget(toB(e.clientX,e.clientY)):null;const L=dd.t&&dd.t.line;ov.innerHTML=L?`<line x1="${L[0]}" y1="${L[1]}" x2="${L[2]}" y2="${L[3]}" stroke="#f08a24" stroke-width="5" stroke-linecap="round"/>`:''}
+function ddEnd(){const d=dd;dd=null;$('#ghost').style.display='none';ov.innerHTML='';if(!d)return;
+ if(!d.moved){if(d.isNew)quickAdd(d);return}if(!d.t){renderBoard();return}
+ if(d.isNew)addAt(d.kind,d.type,d.t.par,d.t.i);else moveNode(d.kind,d.id,d.t.par,d.t.i)}
+addEventListener('pointermove',e=>{if(!dd)return;if(!dd.moved){if(Math.hypot(e.clientX-dd.sx,e.clientY-dd.sy)<5)return;dd.moved=true;ghostShow(dd,e)}ddMove(e)});
+addEventListener('pointerup',()=>{if(dd)ddEnd()});addEventListener('pointercancel',()=>{if(dd){dd.t=null;ddEnd()}});
+function newNode(kind,type){return kind==='el'?{id:uid(),type,titel:'',min:null,lm:[],note:''}:kind==='ue'?{id:uid(),titel:'',elementer:[]}:kind==='emne'?{id:uid(),titel:'',elementer:[],underemner:[]}:{id:uid(),titel:'',dato:'',emner:[]}}
+function arrOf(kind,par){reindex();if(kind==='dag')return P().dage;const x=idx[par];if(!x)return null;return kind==='el'?x.node.elementer:kind==='ue'?x.node.underemner:x.node.emner}
+function addAt(kind,type,par,i){const n=newNode(kind,type);change(()=>{const a=arrOf(kind,par);if(a)a.splice(Math.min(i,a.length),0,n)});afterAdd(kind,n)}
+function afterAdd(kind,n){reindex();const x=idx[n.id];if(x&&x.day)shut.delete(x.day.id);if(kind==='el')sel=n.id;renderPanel();renderBoard();if(innerWidth>820)focusField(n.id,'titel')}
+function moveNode(kind,id,par,i){if(kind==='el'){moveEl(id,par,i);return}change(()=>{reindex();const from=idx[id];const to=arrOf(kind,par);if(!from||!to)return;from.arr.splice(from.arr.indexOf(from.node),1);to.splice(Math.min(i,to.length),0,from.node)})}
+function quickAdd(d){const p=P();reindex();if(d.kind==='dag'){addAt('dag',null,null,p.dage.length);return}
+ const lastDay=p.dage[p.dage.length-1];if(d.kind==='emne'){if(!lastDay){toast('Tilføj først en dag',true);return}addAt('emne',null,lastDay.id,lastDay.emner.length);return}
+ const lastEm=lastDay&&lastDay.emner[lastDay.emner.length-1];if(d.kind==='ue'){if(!lastEm){toast('Tilføj først et emne',true);return}addAt('ue',null,lastEm.id,lastEm.underemner.length);return}
+ const sx=sel&&idx[sel];if(sx){const ow=sx.owner.id;addAt('el',d.type,ow,sx.arr.indexOf(sx.node)+1);return}
+ if(!lastEm){toast('Tilføj først et emne',true);return}const ow=lastEm.underemner.length?lastEm.underemner[lastEm.underemner.length-1]:lastEm;addAt('el',d.type,ow.id,ow.elementer.length)}
+let palOpen=innerWidth>820;
+function renderPalette(){const p=P();if(!p)return;const pi=(kind,type,icon,label,cls='')=>`<div class="pi${cls}" data-kind="${kind}"${type?` data-type="${type}"`:''} role="button" tabindex="0">${icon}<span>${esc(label)}</span></div>`;
+ let h=`<button class="palt" data-act="palToggle" aria-expanded="${palOpen}">${palOpen?'▾':'▸'} Palet</button><div class="palb"><div class="hint" style="margin:0 0 4px">Træk ind på tavlen, eller klik for at tilføje.</div><h4>Struktur</h4>${pi('dag','','▥','Dag',' st')}${pi('emne','','▤','Emne',' st')}${pi('ue','','≡','Underemne',' st')}`;
+ GROUPS.forEach(g=>{h+=`<h4>${g.navn}</h4>`+g.typer.map(([k,l])=>pi('el',k,shapeIcon(g),l)).join('')});
+ h+=`<h4>Egne typer</h4>`+(p.typer||[]).map(t=>{const c=customType(t);return pi('el',t.k,shapeIcon(c.g),c.label)}).join('')+`<button class="add" data-act="newType" style="width:100%">+ Ny elementtype</button></div>`;
+ const pal=$('#pal');pal.innerHTML=h;pal.classList.toggle('shut',!palOpen)}
+$('#pal').addEventListener('pointerdown',e=>{const it=e.target.closest('.pi');if(!it)return;e.preventDefault();const kind=it.dataset.kind,type=it.dataset.type;dd={kind,type,isNew:true,sx:e.clientX,sy:e.clientY,moved:false,label:it.textContent.trim(),icon:(it.querySelector('svg')||{}).outerHTML||''}});
+$('#pal').addEventListener('keydown',e=>{const it=e.target.closest('.pi');if(it&&(e.key==='Enter'||e.key===' ')){e.preventDefault();quickAdd({kind:it.dataset.kind,type:it.dataset.type})}});
 function moveEl(eid,owner,i){change(()=>{reindex();const from=idx[eid],to=idx[owner];if(!from||!to)return;const k=from.arr.indexOf(from.node);from.arr.splice(k,1);to.node.elementer.splice(Math.min(i,to.node.elementer.length),0,from.node)},'',true);sel=eid;renderPanel();renderBoard()}
 
 /* ---------- Panel ---------- */
 const lmAvail=()=>P().laeringsmaal;
 function rowHtml(e){const g=typeOf(e).g,isSel=e.id===sel;let h=`<div class="row${isSel?' sel':''}" data-row="${e.id}">${shapeIcon(g)}<input class="ti" data-id="${e.id}" data-f="titel" value="${esc(e.titel)}" placeholder="${esc(typeLabel(e))}" aria-label="Titel på ${esc(typeLabel(e))}"><input class="mi" data-id="${e.id}" data-f="min" type="number" min="0" step="5" inputmode="numeric" value="${e.min||''}" placeholder="min" aria-label="Minutter"><button class="tb" data-act="sel" data-id="${e.id}" aria-label="Detaljer" aria-expanded="${isSel}">${isSel?'▴':'▾'}</button></div>`;
- if(isSel){const t=typeOf(e);h+=`<div class="det"><select class="in" data-id="${e.id}" data-f="type" aria-label="Type">${GROUPS.map(g=>`<optgroup label="${g.navn}">${g.typer.map(([k,l])=>`<option value="${k}"${k===e.type?' selected':''}>${l}</option>`).join('')}</optgroup>`).join('')}</select>`;
+ if(isSel){const t=typeOf(e);h+=`<div class="det"><select class="in" data-id="${e.id}" data-f="type" aria-label="Type">${GROUPS.map(g=>`<optgroup label="${g.navn}">${g.typer.map(([k,l])=>`<option value="${k}"${k===e.type?' selected':''}>${l}</option>`).join('')}</optgroup>`).join('')}${(P().typer||[]).length?`<optgroup label="Egne typer">${P().typer.map(t=>`<option value="${t.k}"${t.k===e.type?' selected':''}>${esc(t.label)}</option>`).join('')}</optgroup>`:''}</select>`;
   if(/andet/.test(t.k))h+=`<input class="in" data-id="${e.id}" data-f="navn" value="${esc(e.navn||'')}" placeholder="Navn på typen, fx Rollespil">`;
   h+=`<textarea class="in" rows="2" data-id="${e.id}" data-f="note" placeholder="Note: formål, instruktion, materialer …">${esc(e.note)}</textarea>`;
   if(lmAvail().length)h+=`<div class="lms"><span>Læringsmål:</span>${lmAvail().map((l,i)=>`<label title="${esc(l.tekst)}"><input type="checkbox" data-lm="${l.id}" data-id="${e.id}"${e.lm.includes(l.id)?' checked':''}> L${i+1}</label>`).join('')}</div>`;
@@ -342,6 +398,8 @@ function renderPanel(){const p=P();if(!p)return;reindex();const a=document.activ
  h+=`<label class="f">Læringsmål</label>${p.laeringsmaal.length?'':'<div class="empty">Ingen læringsmål endnu.</div>'}${p.laeringsmaal.map((l,i)=>`<div class="lm"><b>L${i+1}</b><textarea class="in" rows="2" data-id="${l.id}" data-f="tekst" placeholder="Kan …" aria-label="Læringsmål ${i+1}">${esc(l.tekst)}</textarea>${tools(l.id,'læringsmål')}</div>`).join('')}<button class="add" data-act="addLm">+ læringsmål</button>
   <label class="f">Instruktion og forklaring til forløbet</label><textarea class="in" rows="4" data-pf="instruktion" placeholder="Hvordan forløbet er tænkt, hvad de studerende skal vide, praktiske forhold …">${esc(p.instruktion)}</textarea>
   <label class="f">Ønsker til websitet</label><textarea class="in" rows="3" data-pf="website" placeholder="Målgruppe, stil og farver, platform (fx Moodle eller én HTML-fil), sprog, særlige krav …">${esc(p.website||'')}</textarea></div></div>`;
+ const ts=shut.has('typer');
+ h+=`<div class="card${ts?' shut':''}" data-card="typer"><div class="h" data-act="fold" data-id="typer"><span class="car">▾</span>Egne elementtyper<small>${(p.typer||[]).length}</small></div><div class="b"><div class="hint">Opret typer ud over de faste, fx Rollespil, Ekskursion eller Milepæl. De følger med forløbet, i JSON og i byggeinstruksen.</div>${(p.typer||[]).map(t=>{const c=customType(t);return `<div class="trow">${shapeIcon(c.g)}<span>${esc(c.label)}</span><button class="tb" data-act="editType" data-id="${t.k}" aria-label="Redigér typen">✎</button><button class="tb" data-act="delType" data-id="${t.k}" aria-label="Slet typen">✕</button></div>`}).join('')}<button class="add pri" data-act="newType">+ Ny elementtype</button></div></div>`;
  p.dage.forEach((d,di)=>{const s=shut.has(d.id);h+=`<div class="card${s?' shut':''}" data-card="${d.id}"><div class="h" data-act="fold" data-id="${d.id}"><span class="car">▾</span>Dag ${di+1}${d.titel?' · '+esc(d.titel):''}<small class="sum" data-sum="${d.id}">${esc(fmtMin(daySum(d)))}</small></div><div class="b">
   <div class="t" style="margin-top:6px"><input class="in" data-id="${d.id}" data-f="titel" value="${esc(d.titel)}" placeholder="Dagens tema" aria-label="Dagens tema">${tools(d.id,'dagen')}</div>
   <input class="in" data-id="${d.id}" data-f="dato" value="${esc(d.dato)}" placeholder="Dato, fx Mandag 7. dec." aria-label="Dato" style="margin-top:6px;font-size:14px">`;
@@ -350,7 +408,7 @@ function renderPanel(){const p=P();if(!p)return;reindex();const a=document.activ
    h+='</div>'});
   h+=`<button class="add pri" data-act="addEmne" data-id="${d.id}">+ emne</button></div></div>`});
  h+=`<button class="add pri" data-act="addDag">+ dag</button>`;
- $('#panel').innerHTML=h;$('#panel').scrollTop=st;
+ $('#panel').innerHTML=h;$('#panel').scrollTop=st;renderPalette();
  if(ak){const q=ak[1]?`[data-id="${ak[0]}"][data-f="${ak[1]}"]`:`[data-pf="${ak[0]}"]`;const n=$('#panel').querySelector(q);if(n){n.focus();try{if(ak[2]!=null)n.setSelectionRange(ak[2],ak[2])}catch(e){}}}}
 function updateSums(){P().dage.forEach(d=>{const n=$(`[data-sum="${d.id}"]`);if(n)n.textContent=fmtMin(daySum(d))})}
 function renderPlanSel(){const ids=Object.keys(plans).sort((a,b)=>(plans[a].titel||'').localeCompare(plans[b].titel||'','da'));$('#planSel').innerHTML=ids.map(id=>`<option value="${id}"${id===cur?' selected':''}>${esc(plans[id].titel||'Uden titel')}</option>`).join('')}
@@ -396,6 +454,10 @@ function act(a,id,el){const p=P();reindex();const x=id&&idx[id];
  case 'copyJson':closeMenus();navigator.clipboard.writeText(JSON.stringify(exportObj(),null,2)).then(()=>toast('Forløbet er kopieret som JSON',true),()=>toast('Kunne ikke kopiere',true));break;
  case 'importOpen':closeMenus();importDlg();break;
  case 'aiOpen':closeMenus();aiDlg();break;
+ case 'palToggle':palOpen=!palOpen;renderPalette();break;
+ case 'newType':{const own=el&&el.closest('#pick')?pickOwner:null;closePick();typeDlg(null,own)}break;
+ case 'editType':typeDlg(id);break;
+ case 'delType':{const t=(p.typer||[]).find(x=>x.k===id);if(!t)return;change(()=>{walkEls(p,e=>{if(e.type===id){e.type='f-andet';e.navn=t.label}});p.typer=p.typer.filter(x=>x.k!==id)});toast('Typen er slettet. Dens elementer er nu »Andet«')}break;
  case 'zin':zoomAt(1.2,sv.clientWidth/2,sv.clientHeight/2);break;case 'zout':zoomAt(1/1.2,sv.clientWidth/2,sv.clientHeight/2);break;
  case 'z100':zoomAt(1/view.k,sv.clientWidth/2,sv.clientHeight/2);break;case 'fit':fit(true);break;
  case 'tab':showTab(el.dataset.v);break;
@@ -418,7 +480,7 @@ addEventListener('resize',()=>{if(!fitted)renderBoard()});
 
 /* ---------- Typevælger ---------- */
 let pickOwner=null;
-function openPick(owner,btn){pickOwner=owner;const pk=$('#pick');pk.innerHTML=GROUPS.map(g=>`<h3>${g.navn}</h3><div class="g">${g.typer.map(([k,l])=>`<button class="chip" data-act="addEl" data-id="${k}">${shapeIcon(g)}${l}</button>`).join('')}</div>`).join('');pk.style.display='block';
+function openPick(owner,btn){pickOwner=owner;const pk=$('#pick');pk.innerHTML=GROUPS.map(g=>`<h3>${g.navn}</h3><div class="g">${g.typer.map(([k,l])=>`<button class="chip" data-act="addEl" data-id="${k}">${shapeIcon(g)}${l}</button>`).join('')}</div>`).join('')+`<h3>Egne typer</h3><div class="g">${(P().typer||[]).map(t=>{const c=customType(t);return `<button class="chip" data-act="addEl" data-id="${t.k}">${shapeIcon(c.g)}${esc(c.label)}</button>`}).join('')}<button class="chip" data-act="newType">＋ Ny elementtype</button></div>`;pk.style.display='block';
  const r=btn.getBoundingClientRect(),w=pk.offsetWidth,h=pk.offsetHeight;let x=Math.min(r.left,innerWidth-w-10),y=r.bottom+6;if(y+h>innerHeight-10)y=Math.max(10,r.top-h-6);pk.style.left=Math.max(10,x)+'px';pk.style.top=y+'px';setTimeout(()=>pk.querySelector('button')?.focus(),0)}
 function closePick(){$('#pick').style.display='none'}
 
@@ -465,7 +527,16 @@ $('#dlg').addEventListener('click',e=>{const x=e.target.dataset.x;const dlg=$('#
  if(x==='import'){doImport($('#impTxt').value)}
  if(x==='impFile'){$('#jsonIn').value='';$('#jsonIn').click()}
  if(x==='aiCopy'){navigator.clipboard.writeText($('#aiTxt').value).then(()=>toast('Byggeinstruksen er kopieret',true),()=>{$('#aiTxt').select();toast('Markér teksten og kopiér med Ctrl+C',true)})}
+ if(x==='typeSave'){if(dlg._save&&dlg._save())dlg.close()}
  if(x==='aiDl'){saveFile(fname('md'),$('#aiTxt').value)}});
+function typeDlg(k,owner){const p=P();const old=k&&(p.typer||[]).find(x=>x.k===k);const t=old?clone(old):{k:'c-'+uid(),label:'',form:'rect',farve:'lilla',beskrivelse:''};const d=$('#dlg');d.className='';
+ d.innerHTML=`<h2>${old?'Redigér elementtype':'Ny elementtype'}</h2><label class="f">Navn</label><input class="in" id="tyN" placeholder="Fx Rollespil, Ekskursion, Milepæl">
+ <label class="f">Form</label><div class="forms">${Object.entries(FORMER).map(([f,l])=>`<label><input type="radio" name="tyF" value="${f}"${f===t.form?' checked':''}>${shapeIcon({form:f,fill:'#fff',st:'#555'})}${l}</label>`).join('')}</div>
+ <label class="f">Farve</label><div class="swatches">${Object.entries(FARVER).map(([c,v])=>`<label><input type="radio" name="tyC" value="${c}"${c===t.farve?' checked':''}><span class="sw" style="background:${v[0]};border-color:${v[1]}"></span>${v[2]}</label>`).join('')}</div>
+ <label class="f">Hvad skal elementet blive på websitet? (til byggeinstruksen)</label><textarea class="in" id="tyB" rows="3" placeholder="Fx Et rollespil med roller, situation og spørgsmål til efterbehandling."></textarea>
+ <div class="act"><button class="btn" data-x="close">Annullér</button><button class="btn pri" data-x="typeSave">${old?'Gem':'Opret typen'}</button></div>`;
+ $('#tyN').value=t.label;$('#tyB').value=t.beskrivelse||'';d._save=()=>{const label=$('#tyN').value.trim();if(!label){$('#tyN').focus();return false}t.label=label.slice(0,60);t.form=(d.querySelector('[name=tyF]:checked')||{}).value||'rect';t.farve=(d.querySelector('[name=tyC]:checked')||{}).value||'lilla';t.beskrivelse=$('#tyB').value.trim();
+  change(()=>{p.typer=p.typer||[];const i=p.typer.findIndex(x=>x.k===t.k);if(i<0)p.typer.push(t);else p.typer[i]=t});if(owner&&!old){const n=newNode('el',t.k);change(()=>{const a=arrOf('el',owner);a&&a.push(n)});afterAdd('el',n)}return true};d.showModal();setTimeout(()=>$('#tyN').focus(),30)}
 function confirmDlg(title,body,okLabel,ok){const d=$('#dlg');d.className='';d.innerHTML=`<h2></h2><p></p><div class="act"><button class="btn" data-x="close">Annullér</button><button class="btn pri" data-x="ok"></button></div>`;d.querySelector('h2').textContent=title;d.querySelector('p').textContent=body;d.querySelector('[data-x=ok]').textContent=okLabel;d._ok=ok;d.showModal()}
 
 /* ---------- Import og eksport ---------- */
@@ -484,8 +555,8 @@ function aiMarkdown(p,kilde){const lm=id=>{const i=p.laeringsmaal.findIndex(l=>l
  m+=`\n## Struktur og rækkefølge\n\n${p.dage.length} dage. Hver dag har emner, og et emne kan have underemner. Elementerne står i den rækkefølge, de skal bruges. L-mærkerne viser, hvilke læringsmål elementet træner.\n`;
  p.dage.forEach((d,di)=>{n=0;const tot=daySum(d);m+=`\n### Dag ${di+1}${d.titel?' · '+d.titel:''}\n`;const sub=[d.dato,tot?fmtMin(tot)+' planlagt':null].filter(Boolean).join(' · ');if(sub)m+=`_${sub}_\n`;
   d.emner.forEach(em=>{m+=`\n#### Emne: ${em.titel||'Uden titel'}\n\n`;if(em.elementer.length)m+=em.elementer.map(el).join('\n')+'\n';em.underemner.forEach(u=>{m+=`\n**Underemne: ${u.titel||'Uden titel'}**\n\n`+(u.elementer.length?u.elementer.map(el).join('\n')+'\n':'(ingen elementer endnu)\n')})})});
- m+=`\n## Sådan bygges hvert element\n\n`+[...used].map(t=>`- **${TYPES[t].label}** (${TYPES[t].g.navn.toLowerCase()}): ${BUILD[t]}`).join('\n')+'\n';
- m+=`\n## Krav til websitet\n\n- Forside med forløbets titel, beskrivelse, læringsmål og en oversigt over dagene.\n- Én side eller sektion pr. dag, emner som overskrifter, underemner som underoverskrifter og elementerne i præcis den rækkefølge, de står ovenfor.\n- Vis hvert elements type, varighed og læringsmål (L1, L2 …) diskret ved elementet.\n- Giv de fem grupper hver sit visuelle udtryk: formidling, aktivitet, refleksion og test, værktøj, samt opsamling og leverance (fremhævet, fx rund eller med stærk farve).\n- Navigation mellem dagene, fremgang pr. dag og afkrydsning af elementer, der er gennemført (gemmes i browseren).\n- Mobilvenligt, tilgængeligt (WCAG 2.1 AA), på dansk, uden login og uden eksterne afhængigheder, der ikke er nødvendige.\n- Hvor et link mangler (video, Padlet, Mentimeter …), lav en tydelig pladsholder, som underviseren kan udfylde.\n`;
+ m+=`\n## Sådan bygges hvert element\n\n`+[...used].map(t=>{const T=TYPES[t]||CUSTOM[t];if(!T)return '';return T.custom?`- **${T.label}** (egen type, ${FORMER[T.g.form].toLowerCase()}): ${T.beskrivelse||`Et element af typen »${T.label}«, udformet så det passer til navnet og forløbet.`}`:`- **${T.label}** (${T.g.navn.toLowerCase()}): ${BUILD[t]}`}).filter(Boolean).join('\n')+'\n';
+ m+=`\n## Krav til websitet\n\n- Forside med forløbets titel, beskrivelse, læringsmål og en oversigt over dagene.\n- Én side eller sektion pr. dag, emner som overskrifter, underemner som underoverskrifter og elementerne i præcis den rækkefølge, de står ovenfor.\n- Vis hvert elements type, varighed og læringsmål (L1, L2 …) diskret ved elementet.\n- Giv de fem grupper hver sit visuelle udtryk: formidling, aktivitet, refleksion og test, værktøj, samt opsamling og leverance (fremhævet, fx rund eller med stærk farve). Egne typer får hver deres eget udtryk.\n- Navigation mellem dagene, fremgang pr. dag og afkrydsning af elementer, der er gennemført (gemmes i browseren).\n- Mobilvenligt, tilgængeligt (WCAG 2.1 AA), på dansk, uden login og uden eksterne afhængigheder, der ikke er nødvendige.\n- Hvor et link mangler (video, Padlet, Mentimeter …), lav en tydelig pladsholder, som underviseren kan udfylde.\n`;
  if(p.website)m+=`\n## Underviserens ønsker til websitet\n\n${p.website}\n`;
  if(kilde&&kilde.tekst)m+=`\n## Uddrag af studieordningen (${kilde.navn})\n\nBrug det til at sikre, at indholdet passer til uddannelsens niveau og krav.\n\n"""\n${kilde.tekst.slice(0,40000)}\n"""\n`;
  const data=clone(p);delete data.eksempel;delete data.id;

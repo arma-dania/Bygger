@@ -64,3 +64,36 @@ await b.close()})();
 await p.goto('file://'+path.resolve(__dirname,'../index.html'));await p.waitForTimeout(800);await p.click('[data-act=aiOpen]');await p.waitForTimeout(300);
 const t=await p.inputValue('#aiTxt');console.log('ai prompt ok',/## Struktur og rækkefølge/.test(t)&&/### Dag 1/.test(t)&&/\*\*Quiz\*\*/.test(t)&&/```json/.test(t),'længde',t.length,'fejl',errs);
 await p.screenshot({path:path.join(__dirname,'out','6-ai.png')});await b.close()})();
+// Palet: træk og slip, egne typer
+(async()=>{const {chromium}=require('playwright');const path=require('path');const b=await chromium.launch();const p=await b.newPage({viewport:{width:1440,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+path.resolve(__dirname,'../index.html'));await p.waitForTimeout(900);
+const dragTo=async(sel,x,y)=>{if(x<0)return;const h=await p.$(sel);await h.scrollIntoViewIfNeeded();const bb=await h.boundingBox();await p.mouse.move(bb.x+20,bb.y+bb.height/2);await p.mouse.down();await p.mouse.move(bb.x+60,bb.y+20,{steps:4});await p.mouse.move(x,y,{steps:12});await p.mouse.up();await p.waitForTimeout(250)};
+const count=()=>p.evaluate(()=>{const pl=Object.values(JSON.parse(localStorage.getItem('uplan.v1')||'{"plans":{}}').plans);return null});
+const st=()=>p.evaluate(()=>({dage:document.querySelectorAll('[data-card]').length-2,emner:document.querySelectorAll('.emne').length,ue:document.querySelectorAll('.ue').length,rows:document.querySelectorAll('.row').length}));
+const s0=await st();
+// ny dag til højre
+const svb=await (await p.$('#sv')).boundingBox();
+await dragTo('.pi[data-kind=dag]',svb.x+svb.width-40,svb.y+300);
+const s1=await st();
+// emne ind i sidste dag (placeholder)
+await p.click('[data-act=fit]');await p.waitForTimeout(200);
+const ph=await p.$$('#sv .ph');const pb=await ph[ph.length-1].boundingBox();
+await dragTo('.pi[data-kind=emne]',pb.x+pb.width/2,pb.y+pb.height/2);
+const s2=await st();
+// quiz ind i den tomme emne-placeholder
+const ph2=await p.$$('#sv .ph');const pb2=await ph2[ph2.length-1].boundingBox();
+await dragTo('.pi[data-type=quiz]',pb2.x+pb2.width/2,pb2.y+pb2.height/2);
+const s3=await st();
+// egen type
+await p.click('#pal [data-act=newType]');await p.fill('#tyN','Rollespil');await p.click('[name=tyF][value=diamond]');await p.click('[name=tyC][value=pink]');await p.fill('#tyB','Et rollespil med roller.');await p.click('[data-x=typeSave]');await p.waitForTimeout(200);
+const ct=await p.$('.pi[data-type^="c-"]');console.log('egen type i palet',!!ct);
+const el=await p.$$('#sv .el');const eb=await el[0].boundingBox();
+await dragTo('.pi[data-type^="c-"]',eb.x+eb.width/2,eb.y+eb.height+2);
+const s4=await st();
+// flyt første emne til sidste dag
+const em=await p.$('#sv .emh');const emb=await em.boundingBox();const ph3=(await p.$$('#sv .sec')).pop();const lb=await ph3.boundingBox();
+await p.mouse.move(emb.x+40,emb.y+10);await p.mouse.down();await p.mouse.move(emb.x+80,emb.y+30,{steps:4});await p.mouse.move(lb.x+lb.width/2,lb.y+lb.height+20,{steps:12});await p.mouse.up();await p.waitForTimeout(300);
+const lastDayEmner=await p.evaluate(()=>{const c=[...document.querySelectorAll('[data-card]')].pop();return c.querySelectorAll('.emne').length});
+console.log('palet',JSON.stringify([s0,s1,s2,s3,s4]),'emner i sidste dag',lastDayEmner);
+await p.click('[data-act=aiOpen]');const t=await p.inputValue('#aiTxt');console.log('egen type i AI',/Rollespil\*\* \(egen type, rombe\): Et rollespil/.test(t));await p.click('[data-x=close]');
+await p.click('[data-act=fit]');await p.waitForTimeout(200);await p.screenshot({path:path.join(__dirname,'out','7-palet.png')});console.log('palet fejl',errs);await b.close()})();

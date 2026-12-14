@@ -14,7 +14,7 @@ Siden er én HTML-fil (`index.html`) uden byg. Den udgives som en artifact på c
 | Værktøj | sekskant, grå | Padlet, Whiteboard, Mentimeter/Kahoot, Andet værktøj |
 | Opsamling og leverance | cirkel, orange | Opsamling, Leverance |
 
-Kataloget står øverst i scriptet (`GROUPS`), så nye typer er lette at tilføje. Minutterne er valgfrie. Et element med minutter bliver højere, og dagens sum står over kolonnen.
+Kataloget står øverst i scriptet (`GROUPS`). Brugeren kan desuden oprette **egne elementtyper** (kortet *Egne elementtyper* eller *+ Ny elementtype* i paletten): navn, form (rektangel, sekskant, cirkel eller rombe), farve og en beskrivelse af, hvordan elementet skal bygges. Egne typer gemmes ved forløbet. Slettes en type, bliver dens elementer til *Andet* med samme navn. Minutterne er valgfrie. Et element med minutter bliver højere, og dagens sum står over kolonnen.
 
 ## Forløbets grundlag
 
@@ -26,10 +26,15 @@ Grundlaget står i en første kolonne på tavlen.
 
 ## Brug
 
-- Træk elementer på tavlen til en ny plads, også til en anden dag. Klik på et element for at rette det i panelet.
+- **Paletten** på tavlen: træk *Dag*, *Emne*, *Underemne* eller en elementtype ind, hvor den skal stå. Et klik tilføjer efter det valgte (eller sidst).
+- Træk elementer, emner, underemner og dage på tavlen til en ny plads, også til en anden dag. Klik på et element for at rette det i panelet.
 - Fortryd og gentag: Ctrl+Z og Ctrl+Y.
 - Eksport: tavlen som PNG og forløbet som JSON (capability `downloads`), Kopiér som JSON og Indlæs fra JSON.
 - Mobil: panelet og tavlen er to faner.
+
+## Byg website med AI
+
+Knappen **✦ Byg website med AI** laver en byggeinstruks i Markdown til Claude, Gemini, Copilot eller ChatGPT. Den indeholder forløbet, instruktionen, læringsmålene, strukturen og rækkefølgen (dage, emner, underemner og nummererede elementer), en beskrivelse af, hvordan hver elementtype skal bygges (også egne typer), krav til websitet, underviserens *Ønsker til websitet*, eventuelt et uddrag af studieordningen og forløbet som JSON. Instruksen kan kopieres eller hentes som .md.
 
 ## Gem og del
 
