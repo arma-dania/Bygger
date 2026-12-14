@@ -39,8 +39,16 @@ console.log('prompt has SO:',/Studieordning for markeds/.test(await p.evaluate((
 await p.click('#bar [data-id=forloeb]');await p.waitForTimeout(100);console.log('skuffe lukket',await p.isHidden('#drawer'));
 await p.click('[data-act=fit]');await p.waitForTimeout(300);
 await p.click('#sv .el');await p.waitForTimeout(150);console.log('valgt på tavlen',(await M()).sel);
-await p.click('.insp .lms input');await p.waitForTimeout(300);
-console.log('L1 sat',await p.evaluate(()=>__plan.node(__plan.sel()).lm.length));
+console.log('ingen LM ved elementet',await p.isHidden('.insp .lms').catch(()=>true),'ingen LM-mærker på tavlen',(await p.$$eval('#sv .el text',ts=>ts.filter(t=>/^L\d$/.test(t.textContent)).length))===0);
+// indsæt læringsmål fra tekst
+await p.click('#bar [data-id=forloeb]');await p.waitForTimeout(100);await p.click('[data-act=pasteLm]');
+await p.fill('#lmTxt','Læringsmål for fagelementet\nDen studerende kan:\n• forklare, hvad der flytter udbuds-\n  og efterspørgselskurven;\n• finde ligevægtspris og -mængde grafisk, og\n2) anvende modellen på en aktuel sag\n- Kan teste ting');
+await p.waitForTimeout(100);
+const prev=await p.$$eval('#lmPrev .t1x',n=>n.map(x=>x.textContent));console.log('fundne mål',JSON.stringify(prev));
+const n0=await p.evaluate(()=>__plan.P().laeringsmaal.length);
+await p.click('#lmPrev input[data-i="0"]');await p.click('[data-x=lmPaste]');await p.waitForTimeout(150);
+console.log('indsat',n0,'->',await p.evaluate(()=>__plan.P().laeringsmaal.length));
+await p.click('#bar [data-id=forloeb]');await p.click('#sv .el');
 // emne vælges fra tavlen
 await p.click('#sv .emh');await p.waitForTimeout(150);console.log('emne valgt',(await M()).sel,await p.inputValue('.insp [data-f=titel]'));
 await p.click('#sv .el');await p.waitForTimeout(150);

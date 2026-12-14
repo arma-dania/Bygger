@@ -19,7 +19,7 @@ Kataloget står øverst i scriptet (`GROUPS`). Brugeren kan desuden oprette **eg
 ## Forløbets grundlag
 
 - **Studieordning:** upload af PDF, Word (.docx) eller tekst. Teksten trækkes ud i browseren (pdf.js og mammoth fra cdnjs) og gemmes ved forløbet.
-- **Læringsmål** (L1, L2 …): Claude kan foreslå mål ud fra studieordningen (capability `sample`). Hvert element kan kobles til læringsmål og får mærker på tavlen.
+- **Læringsmål** (L1, L2 …): skrives, kopieres ind med *Indsæt læringsmål* (fx fra studieordningen: hver linje eller hvert punkt bliver et mål, punkttegn og numre fjernes, brudte linjer sættes sammen, og man vælger, hvilke der skal med) eller foreslås af Claude ud fra studieordningen (capability `sample`). Læringsmålene står i kolonnen *Grundlag* på tavlen, ikke på de enkelte elementer.
 - **Instruktion og forklaring** til forløbet.
 
 Grundlaget står i en første kolonne på tavlen.
@@ -48,6 +48,6 @@ På claude.ai gemmes forløbene i artifactens database (capability `db`): samlin
 node tests/e2e.cjs
 ```
 
-Røgtesten kører i Chromium med Playwright og efterligner claude.ai-funktionerne (db, sample, downloads). Den bygger et forløb med paletten og panelet for det valgte, med alle formerne,, kobler læringsmål, lægger en studieordning ind, beder om forslag, trækker et element til en anden dag, fortryder, henter PNG, indlæser JSON og genindlæser siden. Skærmbilleder lægges i `tests/out/`.
+Røgtesten kører i Chromium med Playwright og efterligner claude.ai-funktionerne (db, sample, downloads). Den bygger et forløb med paletten og panelet for det valgte, med alle formerne, indsætter læringsmål fra tekst, lægger en studieordning ind, beder om forslag, trækker et element til en anden dag, fortryder, henter PNG, indlæser JSON og genindlæser siden. Skærmbilleder lægges i `tests/out/`.
 
 En ny version udgives ved at publicere `index.html` til samme artifact. Siden erklærer capabilities `db`, `sample` og `downloads`.

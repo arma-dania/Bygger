@@ -83,8 +83,6 @@ textarea.in{resize:vertical;line-height:1.45}
 .ih{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-weight:600}
 .ih small{flex-basis:100%;font-weight:400;color:var(--mut);font-size:12.5px}
 .two{display:grid;grid-template-columns:1fr 96px;gap:8px}
-.lms{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px}
-.lms label{display:flex;gap:4px;align-items:center}
 .ia{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin-top:8px}
 .ia .sp{flex:1}
 .insp .done{display:block;margin:4px 0 0 auto;font-weight:600;color:var(--ink)}
@@ -225,7 +223,7 @@ function E(type,titel,min,lm,note){return {id:uid(),type,titel,min:min||null,lm:
 function sample(){
  const L=['l1','l2','l3'];
  return {id:uid(),eksempel:true,titel:'Eksempel: Udbud og efterspørgsel',beskrivelse:'Et lille forløb på to dage, der viser tankegangen. Ret i det, eller lav dit eget med + Nyt forløb.',
- instruktion:'Hver dag har emner, og et emne kan have underemner. Under hvert emne står de didaktiske elementer i den rækkefølge, de bruges. Formen og farven viser typen. Mærkerne L1–L3 viser, hvilket læringsmål elementet træner. Cirklerne viser, hvor der samles op, eller hvor de studerende afleverer noget.',
+ instruktion:'Hver dag har emner, og et emne kan have underemner. Under hvert emne står de didaktiske elementer i den rækkefølge, de bruges. Formen og farven viser typen. Cirklerne viser, hvor der samles op, eller hvor de studerende afleverer noget.',
  studieordning:null,
  laeringsmaal:[{id:L[0],tekst:'Kan forklare, hvad der flytter udbuds- og efterspørgselskurven'},{id:L[1],tekst:'Kan finde ligevægtspris og -mængde grafisk'},{id:L[2],tekst:'Kan anvende modellen på en aktuel markedssag'}],
  dage:[
@@ -258,7 +256,6 @@ const P=()=>plans[cur];
 let idx={};
 function reindex(){idx={};CUSTOM={};const p=P();if(!p)return;(p.typer||[]).forEach(t=>CUSTOM[t.k]=customType(t));p.dage.forEach((d,di)=>{idx[d.id]={kind:'dag',node:d,arr:p.dage,day:d};d.emner.forEach(m=>{idx[m.id]={kind:'emne',node:m,arr:d.emner,day:d};m.elementer.forEach(e=>idx[e.id]={kind:'el',node:e,arr:m.elementer,day:d,owner:m});m.underemner.forEach(u=>{idx[u.id]={kind:'ue',node:u,arr:m.underemner,day:d,owner:m};u.elementer.forEach(e=>idx[e.id]={kind:'el',node:e,arr:u.elementer,day:d,owner:u})})})});p.laeringsmaal.forEach(l=>idx[l.id]={kind:'lm',node:l,arr:p.laeringsmaal})}
 const daySum=d=>d.emner.reduce((a,m)=>a+m.elementer.reduce((b,e)=>b+(e.min||0),0)+m.underemner.reduce((b,u)=>b+u.elementer.reduce((c,e)=>c+(e.min||0),0),0),0);
-const lmLabel=id=>{const i=P().laeringsmaal.findIndex(l=>l.id===id);return i<0?null:'L'+(i+1)};
 
 /* ---------- Historik ---------- */
 function snap(key){const now=Date.now();if(key&&key===lastKey&&now-lastT<1200){lastT=now;return}lastKey=key||'';lastT=now;undo.push({id:cur,s:JSON.stringify(P())});if(undo.length>150)undo.shift();redo=[]}
@@ -310,7 +307,7 @@ function elSize(e){const g=typeOf(e).g;
  if(g.form==='circle'){const words=(e.titel||typeLabel(e)).split(/\s+/);let d=Math.max(104,Math.max(...words.map(w=>tw(w,14,600)))+40,e.min?Math.min(150,70+e.min*1.3):0);let ls;for(;;){ls=wrap(e.titel,d*0.7,14,600);if(ls.length*17+30<=d*0.82||d>=230)break;d+=14}return {h:d,d,ls}}
  const nl=wrap(e.note,g.form==='hex'?EW-60:EW-24,13).slice(0,3);const base=12+16+tl.length*19+(nl.length?4+nl.length*17:0)+12;
  return {h:Math.max(base,48,e.min?Math.min(260,26+e.min*1.2):0),tl,nl}}
-function tags(e,xr,y){let s='',x=xr;const ls=e.lm.map(lmLabel).filter(Boolean);for(let i=ls.length-1;i>=0;i--){const w=tw(ls[i],10.5,700)+10;x-=w;s+=`<rect x="${x}" y="${y}" width="${w}" height="16" rx="4" fill="#fff" stroke="#8d8a80"/><text x="${x+w/2}" y="${y+12}" font-size="10.5" font-weight="700" text-anchor="middle" fill="#3c4048">${esc(ls[i])}</text>`;x-=3}return s}
+function tags(){return ''}
 function drawEl(e,x,y,isSel){const t=typeOf(e),g=t.g,sz=elSize(e),h=sz.h;const sw=isSel?3:1.5,sc=isSel?'#16181d':g.st;const lab=typeLabel(e)+(e.min?' · '+e.min+' min':'');let s=`<g class="el" data-eid="${e.id}">`;
  if(g.form==='circle'||g.form==='diamond'){const r=h/2,cx=x+EW/2,cy=y+r;s+=g.form==='circle'?`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${g.fill}" stroke="${sc}" stroke-width="${sw}"/>`:`<polygon points="${cx},${y} ${cx+r},${cy} ${cx},${y+h} ${cx-r},${cy}" fill="${g.fill}" stroke="${sc}" stroke-width="${sw}" stroke-linejoin="round"/>`;const n=sz.ls.length;let ty=cy-(n*17+14)/2+10;s+=`<text x="${cx}" y="${ty}" font-size="11" text-anchor="middle" fill="#3a1d00">${esc(lab)}</text>`;sz.ls.forEach((l,i)=>s+=`<text x="${cx}" y="${ty+17+i*17}" font-size="14" font-weight="600" text-anchor="middle" fill="#1f1000">${esc(l)}</text>`);s+=tags(e,x+EW,cy-8)}
  else{let tx=x+12,tr=x+EW-6;if(g.form==='hex'){const k=22;s+=`<polygon points="${x+k},${y} ${x+EW-k},${y} ${x+EW},${y+h/2} ${x+EW-k},${y+h} ${x+k},${y+h} ${x},${y+h/2}" fill="${g.fill}" stroke="${sc}" stroke-width="${sw}"/>`;tx=x+28;tr=x+EW-20}
@@ -323,7 +320,7 @@ function layout(p,forExport){
  const sub=[p.dage.length+(p.dage.length===1?' dag':' dage'),fmtMin(p.dage.reduce((a,d)=>a+daySum(d),0))+' planlagt'];
  s+=`<text x="${X0}" y="72" font-size="15" class="t2">${esc(sub.join(' · '))}${p.beskrivelse?' · '+esc(wrap(p.beskrivelse,900,15)[0])+(wrap(p.beskrivelse,900,15).length>1?' …':''):''}</text>`;
  let lx=X0;[...GROUPS,...(p.typer||[]).map(t=>customType(t).g)].forEach(g=>{const y=104;if(g.form==='circle')s+=`<circle cx="${lx+11}" cy="${y}" r="10" fill="${g.fill}" stroke="${g.st}" stroke-width="1.5"/>`;else if(g.form==='diamond')s+=`<polygon points="${lx+12},${y-10} ${lx+24},${y} ${lx+12},${y+10} ${lx},${y}" fill="${g.fill}" stroke="${g.st}" stroke-width="1.5"/>`;else if(g.form==='hex')s+=`<polygon points="${lx+5},${y-9} ${lx+19},${y-9} ${lx+24},${y} ${lx+19},${y+9} ${lx+5},${y+9} ${lx},${y}" fill="${g.fill}" stroke="${g.st}" stroke-width="1.5"/>`;else s+=`<rect x="${lx}" y="${y-9}" width="24" height="18" rx="3" fill="${g.fill}" stroke="${g.st}" stroke-width="1.5"/>`;s+=`<text x="${lx+32}" y="${y+5}" font-size="14" class="t1">${esc(g.navn)}</text>`;lx+=32+tw(g.navn,14)+26});
- if(p.laeringsmaal.length){s+=`<rect x="${lx}" y="95" width="26" height="16" rx="4" fill="#fff" stroke="#8d8a80"/><text x="${lx+13}" y="107" font-size="10.5" font-weight="700" text-anchor="middle" fill="#3c4048">L1</text><text x="${lx+34}" y="109" font-size="14" class="t1">Læringsmål</text>`}
+ 
  let col=0;
  const hasG=p.laeringsmaal.length||p.instruktion||p.studieordning;
  if(hasG){const x=X0;let y=y0;s+=`<text x="${x}" y="${y+22}" font-size="21" font-weight="700" class="t1">Grundlag</text>`;
@@ -412,7 +409,6 @@ $('#pal').addEventListener('keydown',e=>{const it=e.target.closest('.pi');if(it&
 function moveEl(eid,owner,i){change(()=>{reindex();const from=idx[eid],to=idx[owner];if(!from||!to)return;const k=from.arr.indexOf(from.node);from.arr.splice(k,1);to.node.elementer.splice(Math.min(i,to.node.elementer.length),0,from.node)},'',true);sel=eid;renderPanel();renderBoard()}
 
 /* ---------- Panel ---------- */
-const lmAvail=()=>P().laeringsmaal;
 function crumb(x){const p=P();const di=p.dage.indexOf(x.day);const parts=['Dag '+(di+1)+(x.day.titel?' · '+x.day.titel:'')];if(x.kind==='emne'||x.kind==='ue'||x.kind==='el'){const em=x.kind==='emne'?null:(x.kind==='ue'?x.owner:(idx[x.owner.id].kind==='emne'?x.owner:idx[x.owner.id].owner));if(em)parts.push(em.titel||'Emne uden titel');if(x.kind==='el'&&idx[x.owner.id].kind==='ue')parts.push(x.owner.titel||'Underemne')}return parts.map(esc).join(' › ')}
 function moveTools(id,label){return `<button class="tb" data-act="up" data-id="${id}" aria-label="Flyt ${label} op" title="Flyt op">↑</button><button class="tb" data-act="down" data-id="${id}" aria-label="Flyt ${label} ned" title="Flyt ned">↓</button>`}
 function inspector(){const x=sel&&idx[sel];if(!x||x.kind==='lm')return `<div class="insp empty-insp"><b>Byg forløbet på tavlen</b><p>Træk <i>Dag</i>, <i>Emne</i>, <i>Underemne</i> og elementer ind fra paletten. Klik på noget på tavlen for at rette det her.</p></div>`;
@@ -423,7 +419,6 @@ function inspector(){const x=sel&&idx[sel];if(!x||x.kind==='lm')return `<div cla
   <div class="mn"><label class="f">Minutter</label><input class="in" data-id="${id}" data-f="min" type="number" min="0" step="5" inputmode="numeric" value="${n.min||''}" placeholder="–"></div></div>`;
   if(/andet/.test(t.k))h+=`<label class="f">Navn på typen</label><input class="in" data-id="${id}" data-f="navn" value="${esc(n.navn||'')}" placeholder="fx Rollespil">`;
   h+=`<label class="f">Note</label><textarea class="in" rows="3" data-id="${id}" data-f="note" placeholder="Formål, instruktion, materialer, link …">${esc(n.note)}</textarea>`;
-  if(lmAvail().length)h+=`<label class="f">Læringsmål</label><div class="lms">${lmAvail().map((l,i)=>`<label title="${esc(l.tekst)}"><input type="checkbox" data-lm="${l.id}" data-id="${id}"${n.lm.includes(l.id)?' checked':''}> L${i+1}</label>`).join('')}</div>`;
   h+=`<div class="ia">${moveTools(id,'elementet')}<button class="tb" data-act="dupEl" data-id="${id}" title="Dupliker">⧉ Dupliker</button><span class="sp"></span><button class="tb del" data-act="del" data-id="${id}">✕ Slet</button></div>`}
  else{const nm={dag:'Dag '+(P().dage.indexOf(n)+1),emne:'Emne',ue:'Underemne'}[x.kind];
   h+=`<div class="ih"><span>${nm}</span><small>${x.kind==='dag'?esc(fmtMin(daySum(n))+' planlagt'):crumb(x)}</small></div>
@@ -436,16 +431,16 @@ let drawer=null;try{drawer=localStorage.getItem('uplan.intro')?null:'intro'}catc
 function renderBar(){const p=P();if(!p)return;const tot=p.dage.reduce((a,d)=>a+daySum(d),0);const bt=(k,ic,l)=>`<button class="bt" data-act="drawer" data-id="${k}" aria-expanded="${drawer===k}" aria-controls="drawer">${ic} ${l} <span class="car">▾</span></button>`;
  $('#bar').innerHTML=bt('intro','ⓘ','Introduktion')+bt('forloeb','✎','Forløb og grundlag')+`<span class="sum">${esc(p.titel||'Uden titel')} · ${p.dage.length} ${p.dage.length===1?'dag':'dage'} · ${esc(fmtMin(tot))} planlagt · ${p.laeringsmaal.length} læringsmål${p.studieordning?' · studieordning':''}</span>`}
 function introHtml(){return `<div class="intro"><p class="lead"><b>Planlæg et undervisningsforløb som en tavle.</b> Hver dag er en kolonne. I den står emner, underemner og de didaktiske elementer i den rækkefølge, de studerende møder dem. Formen og farven viser, hvad slags element det er.</p>
-<ol class="steps"><li><b>Grundlag</b>Åbn <i>Forløb og grundlag</i>. Giv forløbet en titel, upload studieordningen, og skriv læringsmål, eller lad Claude foreslå dem.</li>
+<ol class="steps"><li><b>Grundlag</b>Åbn <i>Forløb og grundlag</i>. Giv forløbet en titel, upload studieordningen, og skriv, indsæt eller lad Claude foreslå læringsmål.</li>
 <li><b>Byg på tavlen</b>Træk <i>Dag</i>, <i>Emne</i>, <i>Underemne</i> og elementer ind fra paletten til venstre, eller klik på dem for at tilføje.</li>
-<li><b>Ret og kobl</b>Klik på noget på tavlen. I kortet til højre retter du titel, type, minutter og note og kobler elementet til læringsmål.</li>
+<li><b>Ret</b>Klik på noget på tavlen. I kortet til højre retter du titel, type, minutter og note.</li>
 <li><b>Byg website</b><i>✦ Byg website med AI</i> laver en byggeinstruks, som Claude, Gemini, Copilot eller ChatGPT kan bygge et website ud fra.</li></ol>
 <details><summary>Læs mere om tankegangen og funktionerne</summary><div class="dcols">
 <div><h3>Dag, emne, underemne og element</h3><p>Forløbet er bygget i fire niveauer. En <b>dag</b> er en undervisningsgang. Et <b>emne</b> er en sammenhængende del af dagen, og <b>underemner</b> deler emnet op. <b>Elementerne</b> er det, de studerende faktisk gør eller møder: et oplæg, en øvelse, en quiz. Rækkefølgen fra top til bund er rækkefølgen i undervisningen, så tavlen kan læses som en drejebog.</p>
 <h3>Formerne</h3><table class="ftab">${GROUPS.map(g=>`<tr><td>${shapeIcon(g)}</td><td><b>${g.navn}</b></td><td>${g.form==='circle'?'cirkel':g.form==='hex'?'sekskant':'rektangel'}</td></tr>`).join('')}</table>
 <p>Rektangler er indhold og aktiviteter, sekskanter er digitale værktøjer, og cirkler markerer, hvor de studerende samler op eller afleverer noget. Så kan man se med det samme, om en dag har for meget formidling og for lidt aktivitet, eller om der mangler en opsamling.</p>
 <h3>Egne elementtyper</h3><p>Mangler en type, fx rollespil, ekskursion eller milepæl, så opret den under <i>+ Ny elementtype</i> i paletten. Vælg navn, form (også rombe) og farve, og beskriv, hvordan elementet skal bygges. Beskrivelsen kommer med i byggeinstruksen.</p></div>
-<div><h3>Læringsmål og studieordning</h3><p>Studieordningen kan uploades som PDF, Word eller tekst. Teksten bruges, når Claude foreslår læringsmål, og den kan tages med i byggeinstruksen. Hvert element kan kobles til et eller flere læringsmål og får mærker (L1, L2 …) på tavlen. Så kan du se, om alle mål bliver trænet, og hvor.</p>
+<div><h3>Læringsmål og studieordning</h3><p>Studieordningen kan uploades som PDF, Word eller tekst. Teksten bruges, når Claude foreslår læringsmål, og den kan tages med i byggeinstruksen. Læringsmål kan også kopieres ind fra studieordningen eller et andet dokument med <i>Indsæt læringsmål</i>: hver linje eller hvert punkt bliver et mål, og du vælger, hvilke der skal med. Læringsmålene står i kolonnen <i>Grundlag</i> på tavlen.</p>
 <h3>Varighed</h3><p>Minutter er frivillige. Et element med minutter bliver højere på tavlen, og summen for dagen står over kolonnen.</p>
 <h3>Fra tavle til website</h3><p>Byggeinstruksen beskriver forløbet, læringsmålene, strukturen og rækkefølgen, hvad hver type element skal blive til på websitet og dine <i>Ønsker til websitet</i>. Ret gerne i den, før du kopierer den ind i en AI.</p>
 <h3>Gem, del og eksport</h3><p>Forløbene gemmes automatisk. På claude.ai kan alle, siden er delt med, se dem. Under <i>Eksport</i> kan tavlen hentes som PNG og forløbet som JSON, og et forløb kan indlæses fra JSON.</p>
@@ -455,7 +450,7 @@ function forloebHtml(p){let g=`<label class="f">Studieordning</label>`;
  if(p.studieordning)g+=`<div class="file"><span class="doc">${esc((p.studieordning.navn.split('.').pop()||'').toUpperCase().slice(0,4))}</span><span title="${esc(p.studieordning.navn)}">${esc(p.studieordning.navn)}</span><button class="tb" data-act="delSO" aria-label="Fjern studieordningen">✕</button></div><div class="hint">${p.studieordning.tegn.toLocaleString('da-DK')} tegn tekst er gemt.</div>`;
  g+=`<button class="add" data-act="upload">⇪ ${p.studieordning?'Upload en anden':'Upload studieordning'} (PDF, Word, tekst)</button>`;
  if(sampleFn)g+=`<button class="add pri" data-act="suggest">✦ Foreslå læringsmål${p.studieordning?' ud fra studieordningen':' ud fra forløbet'}</button>`;
- g+=`<label class="f">Læringsmål</label>${p.laeringsmaal.length?'':'<div class="empty">Ingen læringsmål endnu.</div>'}${p.laeringsmaal.map((l,i)=>`<div class="lm"><b>L${i+1}</b><textarea class="in" rows="2" data-id="${l.id}" data-f="tekst" placeholder="Kan …" aria-label="Læringsmål ${i+1}">${esc(l.tekst)}</textarea>${moveTools(l.id,'læringsmål')}<button class="tb" data-act="del" data-id="${l.id}" aria-label="Slet læringsmål">✕</button></div>`).join('')}<button class="add" data-act="addLm">+ læringsmål</button>`;
+ g+=`<label class="f">Læringsmål</label>${p.laeringsmaal.length?'':'<div class="empty">Ingen læringsmål endnu.</div>'}${p.laeringsmaal.map((l,i)=>`<div class="lm"><b>L${i+1}</b><textarea class="in" rows="2" data-id="${l.id}" data-f="tekst" placeholder="Kan …" aria-label="Læringsmål ${i+1}">${esc(l.tekst)}</textarea>${moveTools(l.id,'læringsmål')}<button class="tb" data-act="del" data-id="${l.id}" aria-label="Slet læringsmål">✕</button></div>`).join('')}<button class="add" data-act="addLm">+ læringsmål</button><button class="add pri" data-act="pasteLm">📋 Indsæt læringsmål</button>`;
  return `<div class="dcols"><div><h3>Forløbet</h3><label class="f">Titel</label><input class="in" data-pf="titel" value="${esc(p.titel)}" aria-label="Forløbets titel" style="font-weight:600">${p.eksempel?'<div class="hint">Eksempelforløb. Det gemmes, så snart du retter i det.</div>':''}
   <label class="f">Kort beskrivelse</label><textarea class="in" rows="2" data-pf="beskrivelse" placeholder="Uddannelse, omfang, ECTS …">${esc(p.beskrivelse)}</textarea>
   <label class="f">Instruktion og forklaring til forløbet</label><textarea class="in" rows="4" data-pf="instruktion" placeholder="Hvordan forløbet er tænkt, hvad de studerende skal vide, praktiske forhold …">${esc(p.instruktion)}</textarea>
@@ -481,7 +476,6 @@ $('#panel').addEventListener('input',e=>{const t=e.target;const p=P();
  change(()=>{x.node[f]=f==='min'?(+t.value>0?Math.round(+t.value):null):t.value},id+f,false);
  if(f==='min')updateSums();
  if(x.kind==='lm'){renderBoard()}});
-$('#panel').addEventListener('change',e=>{const t=e.target;if(t.dataset.lm){reindex();const x=idx[t.dataset.id];change(()=>{const s=new Set(x.node.lm);t.checked?s.add(t.dataset.lm):s.delete(t.dataset.lm);x.node.lm=P().laeringsmaal.map(l=>l.id).filter(i=>s.has(i))},'',false)}});
 
 /* ---------- Handlinger ---------- */
 function act(a,id,el){const p=P();reindex();const x=id&&idx[id];
@@ -500,6 +494,7 @@ function act(a,id,el){const p=P();reindex();const x=id&&idx[id];
  case 'upload':$('#fileIn').value='';$('#fileIn').click();break;
  case 'delSO':change(()=>p.studieordning=null);dropKilde(p.id);break;
  case 'suggest':suggest();break;
+ case 'pasteLm':pasteLmDlg();break;
  case 'newPlan':{const n=blankPlan();plans[n.id]=n;cur=n.id;changed(n.id);sel=null;drawer='forloeb';fitted=false;renderAll();focusPf('titel')}break;
  case 'dupPlan':{closeMenus();const c=normalize(clone(p));c.id=uid();delete c.eksempel;c.titel=p.titel.replace(/ \(eksempel\)$/,'')+' – kopi';reid(c);plans[c.id]=c;cur=c.id;changed(c.id);renderAll();copyKilde(p.id,c.id)}break;
  case 'delPlan':closeMenus();confirmDlg(`Slet forløbet »${p.titel}«?`,'Det kan ikke fortrydes. Hent det evt. som JSON først.','Slet forløbet',()=>{const id=p.id;delete plans[id];removeRemote(id);dropKilde(id);if(!Object.keys(plans).length){const n=blankPlan();plans[n.id]=n}cur=Object.keys(plans)[0];undo=undo.filter(h=>h.id!==id);redo=[];localSave();renderAll()});break;
@@ -556,6 +551,26 @@ async function getKilde(id){if(db){try{const s=await db.collection('kilder').doc
 function dropKilde(id){LS.del('uplan.kilde.'+id);if(db&&dbReady&&canWrite)db.collection('kilder').doc(id).delete().catch(()=>{})}
 async function copyKilde(a,b){const k=await getKilde(a);if(k)saveKilde(b,k)}
 
+/* ---------- Læringsmål kopieret ind ---------- */
+const LMBUL=/^(?:[-–—•●▪◦■□➢►✓*·]|\(?\d{1,2}[.)]|\(?[a-zæøå][.)]|[ivx]{1,4}[.)])\s+/i;
+function parseLm(txt){const lines=String(txt||'').replace(/\r/g,'').replace(/ /g,' ').split('\n').map(l=>l.replace(/\s+/g,' ').trim());
+ const hasB=lines.some(l=>LMBUL.test(l));const out=[];let open=false;
+ for(const l of lines){if(!l){open=false;continue}
+  if(/:$/.test(l)&&!LMBUL.test(l)){open=false;continue}
+  if(LMBUL.test(l)){out.push(l.replace(LMBUL,''));open=true;continue}
+  const last=out[out.length-1];
+  if(open&&last!=null&&(hasB||!/[.!?;:]$/.test(last)&&/^[a-zæøå(]/.test(l))){out[out.length-1]=last+' '+l;continue}
+  if(hasB){open=false;continue}
+  out.push(l);open=true}
+ const seen=new Set(P().laeringsmaal.map(l=>l.tekst.trim().toLowerCase()));
+ return out.map(t=>{let o;do{o=t;t=t.replace(/[;,.]\s*$/,'').replace(/\s+(og|samt|eller)$/i,'').trim()}while(t!==o);return t}).filter(t=>t.length>2).map(t=>t[0].toUpperCase()+t.slice(1)).filter(t=>{const k=t.toLowerCase();if(seen.has(k))return false;seen.add(k);return true})}
+function pasteLmDlg(){const p=P();const d=$('#dlg');d.className='wide';d.innerHTML=`<h2>Indsæt læringsmål</h2><p class="hint">Kopiér læringsmålene fra studieordningen eller et andet dokument, og sæt dem ind herunder. Hver linje eller hvert punkt bliver et læringsmål. Punkttegn og numre fjernes, og linjer, der er brudt midt i en sætning, sættes sammen. Overskrifter, der slutter med kolon, springes over.</p>
+ <textarea id="lmTxt" class="in" rows="8" placeholder="Fx&#10;Den studerende kan:&#10;• forklare, hvad der flytter udbuds- og efterspørgselskurven&#10;• finde ligevægtspris og -mængde grafisk"></textarea>
+ <div id="lmPrev" class="hint">Forhåndsvisningen kommer her.</div>
+ ${p.laeringsmaal.length?`<label class="opt"><input type="checkbox" id="lmRepl"> Erstat de ${p.laeringsmaal.length} nuværende læringsmål</label>`:''}
+ <div class="act"><button class="btn" data-x="close">Annullér</button><button class="btn pri" data-x="lmPaste" disabled>Tilføj valgte</button></div>`;
+ const upd=()=>{const list=parseLm($('#lmTxt').value);d._lm=list;const pv=$('#lmPrev');if(!list.length){pv.className='hint';pv.textContent=$('#lmTxt').value.trim()?'Der blev ikke fundet nogen læringsmål i teksten.':'Forhåndsvisningen kommer her.'}else{pv.className='';pv.innerHTML=`<div class="hint">${list.length} læringsmål fundet. Fjern fluebenet ved dem, der ikke skal med.</div>`+list.map((t,i)=>`<label class="sug"><input type="checkbox" checked data-i="${i}"><span class="t1x"></span></label>`).join('');pv.querySelectorAll('.t1x').forEach((n,i)=>n.textContent=list[i])}d.querySelector('[data-x=lmPaste]').disabled=!list.length};
+ $('#lmTxt').addEventListener('input',upd);d.showModal();$('#lmTxt').focus()}
 /* ---------- Læringsmål foreslået af Claude ---------- */
 let sugCtl=null;
 async function suggest(){const p=P();const dlg=$('#dlg');dlg.className='';dlg.innerHTML=`<h2>Forslag til læringsmål</h2><div id="sugBody" class="hint">Claude læser ${p.studieordning?'studieordningen':'forløbet'} … det kan tage et halvt minut.</div><div class="act"><button class="btn" data-x="close">Luk</button><button class="btn pri" data-x="add" disabled>Tilføj valgte</button></div>`;dlg.showModal();
@@ -581,6 +596,7 @@ $('#dlg').addEventListener('click',e=>{const x=e.target.dataset.x;const dlg=$('#
  if(x==='close'){sugCtl&&sugCtl.abort();dlg.close()}
  if(x==='add'){const p=P();const picks=[...dlg.querySelectorAll('.sug input:checked')].map(c=>dlg._list[+c.dataset.i].tekst);change(()=>picks.forEach(t=>p.laeringsmaal.push({id:uid(),tekst:String(t)})));dlg.close();toast(picks.length+' læringsmål tilføjet')}
  if(x==='ok'){dlg._ok&&dlg._ok();dlg.close()}
+ if(x==='lmPaste'){const p=P();const picks=[...dlg.querySelectorAll('#lmPrev input:checked')].map(c=>dlg._lm[+c.dataset.i]);const repl=$('#lmRepl')?.checked;if(!picks.length)return;change(()=>{if(repl){p.laeringsmaal=[];walkEls(p,e=>e.lm=[])}picks.forEach(t=>p.laeringsmaal.push({id:uid(),tekst:t}))});dlg.close();toast(picks.length+' læringsmål '+(repl?'sat ind i stedet for de gamle':'tilføjet'))}
  if(x==='import'){doImport($('#impTxt').value)}
  if(x==='impFile'){$('#jsonIn').value='';$('#jsonIn').click()}
  if(x==='aiCopy'){navigator.clipboard.writeText($('#aiTxt').value).then(()=>toast('Byggeinstruksen er kopieret',true),()=>{$('#aiTxt').select();toast('Markér teksten og kopiér med Ctrl+C',true)})}
@@ -604,7 +620,7 @@ refleksion:'Et refleksionsspørgsmål med et tekstfelt til svaret (gemmes i brow
 padlet:'En boks med link til Padlet (underviseren indsætter linket) og instruktion om, hvad der skal lægges op.',whiteboard:'En boks med link til et online whiteboard (underviseren indsætter linket) og instruktion til arbejdet.',menti:'En boks med link og kode til Mentimeter/Kahoot (indsættes af underviseren) og spørgsmålene, der stilles.','v-andet':'En boks med link til værktøjet og instruktion om brugen.',
 opsamling:'En tydelig opsamlingsboks, der samler dagens/emnets pointer og forbinder dem med læringsmålene.',leverance:'En tydelig afleveringsboks med hvad der skal afleveres, krav, tjekliste og frist.'};
 function aiMarkdown(p,kilde){const lm=id=>{const i=p.laeringsmaal.findIndex(l=>l.id===id);return i<0?null:'L'+(i+1)};const used=new Set();let n=0;
- const el=e=>{used.add(e.type);n++;const meta=[typeLabel(e),e.min?e.min+' min':null,...e.lm.map(lm).filter(Boolean)].filter(Boolean).join(' · ');return `${n}. **${e.titel||typeLabel(e)}** – ${meta}`+(e.note?`\n   Note: ${e.note.replace(/\n+/g,' ')}`:'')};
+ const el=e=>{used.add(e.type);n++;const meta=[typeLabel(e),e.min?e.min+' min':null].filter(Boolean).join(' · ');return `${n}. **${e.titel||typeLabel(e)}** – ${meta}`+(e.note?`\n   Note: ${e.note.replace(/\n+/g,' ')}`:'')};
  let m=`# Byg et undervisningswebsite: ${p.titel}\n\nByg et website til undervisningsforløbet nedenfor. Strukturen, rækkefølgen og typen af hvert didaktisk element er bestemt af underviseren og skal følges. Skriv indholdet (tekster, spørgsmål, cases, quizzer osv.) ud fra titler, noter og læringsmål. Indhold, du selv skriver, skal være fagligt korrekt og må gerne markeres som udkast, så underviseren kan rette det.\n`;
  if(p.beskrivelse)m+=`\n## Om forløbet\n\n${p.beskrivelse}\n`;
  if(p.instruktion)m+=`\n## Underviserens instruktion\n\n${p.instruktion}\n`;
