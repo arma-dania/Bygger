@@ -88,11 +88,6 @@ textarea.in{resize:vertical;line-height:1.45}
 .ia{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin-top:8px}
 .ia .sp{flex:1}
 .insp .done{display:block;margin:4px 0 0 auto;font-weight:600;color:var(--ink)}
-.ol{display:flex;align-items:center;gap:6px;width:100%;text-align:left;border:0;background:none;border-radius:6px;padding:3px 6px;font-size:13.5px;color:var(--ink)}
-.ol:hover{background:var(--soft)}.ol.on{background:var(--sel);outline:2px solid var(--acc)}
-.ol.d{font-weight:700;margin-top:8px}.ol.d small{margin-left:auto;font-weight:400;color:var(--mut)}
-.ol.m{font-weight:600;padding-left:14px}.ol.u{padding-left:24px;color:var(--mut)}.ol.e{padding-left:30px}
-.ol .ic{width:16px;height:13px}
 .add{border:1px dashed var(--secb);background:none;border-radius:8px;padding:5px 10px;font-size:13px;color:var(--mut);margin:6px 6px 0 0;min-height:32px}
 .add:hover{color:var(--ink);border-color:var(--ink)}
 .add.pri{border-style:solid;color:var(--ink)}
@@ -428,10 +423,6 @@ function inspector(){const x=sel&&idx[sel];if(!x||x.kind==='lm')return `<div cla
   if(x.kind==='dag')h+=`<label class="f">Dato</label><input class="in" data-id="${id}" data-f="dato" value="${esc(n.dato)}" placeholder="fx Mandag 7. dec.">`;
   h+=`<div class="ia">${moveTools(id,nm.toLowerCase())}${x.kind==='dag'?`<button class="tb" data-act="addEmne" data-id="${id}">+ emne</button>`:`<button class="tb" data-act="pick" data-id="${id}">+ element</button>`}${x.kind==='emne'?`<button class="tb" data-act="addUe" data-id="${id}">+ underemne</button>`:''}<span class="sp"></span><button class="tb del" data-act="del" data-id="${id}">✕ Slet</button></div>`}
  return h+`<button class="tb done" data-act="desel">Færdig</button></div>`}
-function outline(p){let h='';p.dage.forEach((d,di)=>{h+=`<button class="ol d${d.id===sel?' on':''}" data-act="sel" data-id="${d.id}">Dag ${di+1}${d.titel?' · '+esc(d.titel):''}<small>${esc(fmtMin(daySum(d)))}</small></button>`;
-  const els=arr=>arr.map(e=>`<button class="ol e${e.id===sel?' on':''}" data-act="sel" data-id="${e.id}">${shapeIcon(typeOf(e).g)}${esc(e.titel||typeLabel(e))}</button>`).join('');
-  d.emner.forEach(m=>{h+=`<button class="ol m${m.id===sel?' on':''}" data-act="sel" data-id="${m.id}">${esc(m.titel||'Emne uden titel')}</button>`+els(m.elementer);m.underemner.forEach(u=>{h+=`<button class="ol u${u.id===sel?' on':''}" data-act="sel" data-id="${u.id}">${esc(u.titel||'Underemne')}</button>`+els(u.elementer)})})});
- return h||'<div class="empty">Ingen dage endnu.</div>'}
 function card(key,title,small,body,defShut){const s=shut.has(key)!==!!defShut;return `<div class="card${s?' shut':''}" data-card="${key}"><div class="h" data-act="fold" data-id="${key}"><span class="car">▾</span>${title}<small>${small}</small></div><div class="b">${body}</div></div>`}
 let drawer=null;try{drawer=localStorage.getItem('uplan.intro')?null:'intro'}catch(e){}
 function renderBar(){const p=P();if(!p)return;const tot=p.dage.reduce((a,d)=>a+daySum(d),0);const bt=(k,ic,l)=>`<button class="bt" data-act="drawer" data-id="${k}" aria-expanded="${drawer===k}" aria-controls="drawer">${ic} ${l} <span class="car">▾</span></button>`;
@@ -462,8 +453,7 @@ function forloebHtml(p){let g=`<label class="f">Studieordning</label>`;
   <label class="f">Instruktion og forklaring til forløbet</label><textarea class="in" rows="4" data-pf="instruktion" placeholder="Hvordan forløbet er tænkt, hvad de studerende skal vide, praktiske forhold …">${esc(p.instruktion)}</textarea>
   <label class="f">Ønsker til websitet</label><textarea class="in" rows="3" data-pf="website" placeholder="Målgruppe, stil og farver, platform (fx Moodle eller én HTML-fil), sprog, særlige krav …">${esc(p.website||'')}</textarea></div>
  <div><h3>Studieordning og læringsmål</h3>${g}</div>
- <div><h3>Egne elementtyper</h3><div class="hint">Typer ud over de faste, fx Rollespil, Ekskursion eller Milepæl. De står i paletten og følger med i byggeinstruksen.</div>${(p.typer||[]).map(t=>{const c=customType(t);return `<div class="trow">${shapeIcon(c.g)}<span>${esc(c.label)}</span><button class="tb" data-act="editType" data-id="${t.k}" aria-label="Redigér typen">✎</button><button class="tb" data-act="delType" data-id="${t.k}" aria-label="Slet typen">✕</button></div>`}).join('')}<button class="add pri" data-act="newType">+ Ny elementtype</button>
-  <h3 style="margin-top:16px">Oversigt</h3><div class="hint">Klik for at vælge på tavlen.</div><div class="olist">${outline(p)}</div></div></div>`}
+ <div><h3>Egne elementtyper</h3><div class="hint">Typer ud over de faste, fx Rollespil, Ekskursion eller Milepæl. De står i paletten og følger med i byggeinstruksen.</div>${(p.typer||[]).map(t=>{const c=customType(t);return `<div class="trow">${shapeIcon(c.g)}<span>${esc(c.label)}</span><button class="tb" data-act="editType" data-id="${t.k}" aria-label="Redigér typen">✎</button><button class="tb" data-act="delType" data-id="${t.k}" aria-label="Slet typen">✕</button></div>`}).join('')}<button class="add pri" data-act="newType">+ Ny elementtype</button></div></div>`}
 function renderPanel(){const p=P();if(!p)return;reindex();const a=document.activeElement,ak=a&&a.dataset&&(a.dataset.id||a.dataset.pf)&&$('#panel').contains(a)?[a.dataset.id||a.dataset.pf,a.dataset.f,a.selectionStart]:null;
  const dr=$('#drawer'),st=dr.scrollTop;dr.hidden=!drawer;dr.innerHTML=drawer?(drawer==='intro'?introHtml():forloebHtml(p))+`<div class="dfoot"><button data-act="drawer" data-id="${drawer}">Luk ▴</button></div>`:'';dr.scrollTop=st;
  const x=sel&&idx[sel];const ip=$('#insp');ip.hidden=!x||x.kind==='lm';ip.innerHTML=ip.hidden?'':inspector();

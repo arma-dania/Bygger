@@ -54,8 +54,7 @@ await p.click('[data-act=undo]');await p.waitForTimeout(200);
 console.log('after undo',await cnt());
 // slet via panelet og fortryd
 await p.click('#sv .el');await p.click('.insp [data-act=del]');await p.waitForTimeout(150);const ad=await cnt();await p.click('[data-act=undo]');await p.waitForTimeout(150);console.log('slet/fortryd',ad,await cnt());
-// oversigt
-await p.click('#bar [data-id=forloeb]');await p.click('.ol.m');console.log('oversigt vælger',(await M()).sel);
+await p.click('#bar [data-id=forloeb]');console.log('ingen dage i skuffen',await p.locator('#drawer').getByText('Dag 1').count()===0);
 await p.waitForTimeout(1500);
 console.log('db writes',await p.evaluate(()=>window.__writes),'docs',await p.evaluate(()=>Object.keys(window.__store)));
 // export
