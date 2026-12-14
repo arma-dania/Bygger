@@ -165,29 +165,23 @@ const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return 
 /* ---------- Eksempel ---------- */
 function E(type,titel,min,lm,note){return {id:uid(),type,titel,min:min||null,lm:lm||[],note:note||''}}
 function sample(){
- const L=['l1','l2','l3','l4','l5'];
- return {id:uid(),eksempel:true,titel:'Innovation – Forløb 5 (eksempel)',beskrivelse:'Markedsføringsøkonom, 5 dage, 3,5 ECTS. Grupperne går hele Innovationscirklen igennem og pitcher i Løvens Hule.',
- instruktion:'Forløbet følger Innovationscirklen. Grupperne arbejder i eget tempo i fase 1–2 og går til underviseren for godkendelse, før de går videre. Fredag pitcher de i Løvens Hule.',
+ const L=['l1','l2','l3'];
+ return {id:uid(),eksempel:true,titel:'Eksempel: Udbud og efterspørgsel',beskrivelse:'Et lille forløb på to dage, der viser tankegangen. Ret i det, eller lav dit eget med + Nyt forløb.',
+ instruktion:'Hver dag har emner, og et emne kan have underemner. Under hvert emne står de didaktiske elementer i den rækkefølge, de bruges. Formen og farven viser typen. Mærkerne L1–L3 viser, hvilket læringsmål elementet træner. Cirklerne viser, hvor der samles op, eller hvor de studerende afleverer noget.',
  studieordning:null,
- laeringsmaal:[{id:L[0],tekst:'Kan identificere og formulere en reel innovationsudfordring'},{id:L[1],tekst:'Kan undersøge en udfordring med desk research og interview'},{id:L[2],tekst:'Kan anvende kreative metoder og vurdere idéer med VRIO'},{id:L[3],tekst:'Kan udvikle, teste og budgettere et koncept'},{id:L[4],tekst:'Kan pitche et koncept og give feedback'}],
+ laeringsmaal:[{id:L[0],tekst:'Kan forklare, hvad der flytter udbuds- og efterspørgselskurven'},{id:L[1],tekst:'Kan finde ligevægtspris og -mængde grafisk'},{id:L[2],tekst:'Kan anvende modellen på en aktuel markedssag'}],
  dage:[
-  {id:uid(),titel:'Problemformulering',dato:'Mandag 7. dec.',emner:[
-   {id:uid(),titel:'Design thinking',elementer:[E('oplaeg','Forløbet og dagens program',15),E('oevelse','Design en pung til sidemanden',30,[],'Fra gæt til indsigt: først design, så interview, så redesign.'),E('animation','Innovationscirklen bygges op',30),E('opsamling','Fra gæt til indsigt',5)],underemner:[]},
-   {id:uid(),titel:'Fase 1 · Udfordring',elementer:[],underemner:[
-    {id:uid(),titel:'Team og case',elementer:[E('padlet','Kortlæg teamets kompetencer',20,[L[0]]),E('case','Vælg case og spor',15,[L[0]])]},
-    {id:uid(),titel:'Problemformulering',elementer:[E('opgave','Find mulige udfordringer i casen',40,[L[0]]),E('refleksion','Er udfordringen reel?',10,[L[0]]),E('leverance','Problemformulering godkendt',5,[L[0]])]}]},
-   {id:uid(),titel:'Fase 2 · Undersøgelse',elementer:[E('opgave','Desk research med kilder',40,[L[1]]),E('oevelse','Interviewguide og interview',50,[L[1]]),E('opsamling','Problemformuleringen på ét minut',15,[L[0]])],underemner:[]}]},
-  {id:uid(),titel:'Idé og koncept',dato:'Tirsdag 8. dec.',emner:[
-   {id:uid(),titel:'Fase 3 · Idéudvikling',elementer:[],underemner:[
-    {id:uid(),titel:'Grøn zone',elementer:[E('oplaeg','De tre zoner og reglerne',20,[L[2]]),E('oevelse','Fem kreative øvelser – mindst 30 idéer',80,[L[2]])]},
-    {id:uid(),titel:'Rød zone',elementer:[E('graf','VRIO-trappen',15,[L[2]]),E('quiz','VRIO på kendte virksomheder',10,[L[2]]),E('opgave','Scor tre idéer, og vælg én',50,[L[2]])]}]},
-   {id:uid(),titel:'Koncept',elementer:[E('gruppe','Peer-to-peer: to styrker, to forbedringer, ét råd',30,[L[4]]),E('whiteboard','Business Model Canvas, første udgave',20,[L[3]]),E('leverance','Konceptet i én sætning',10,[L[3]])],underemner:[]}]},
-  {id:uid(),titel:'Prototype, test og budget',dato:'Onsdag 9. dec.',emner:[
-   {id:uid(),titel:'Fase 4 · Prototyping',elementer:[E('video','En ærlig prototype',15,[L[3]]),E('oevelse','Byg → test → justér, to runder',150,[L[3]]),E('simulering','Budget og break-even',60,[L[3]]),E('leverance','Testet prototype og budget',5,[L[3]])],underemner:[]}]},
-  {id:uid(),titel:'Pitchforberedelse',dato:'Torsdag 10. dec. · studiedag',emner:[
-   {id:uid(),titel:'Fase 5 · Handling',elementer:[E('tekst','Pitchens opbygning med NABC',15,[L[4]]),E('opgave','Udfyld NABC',60,[L[4]]),E('oevelse','Pitch for en anden gruppe',60,[L[4]]),E('opsamling','Justér pitchen med timeren',35,[L[4]])],underemner:[]}]},
-  {id:uid(),titel:'Løvens Hule',dato:'Fredag 11. dec.',emner:[
-   {id:uid(),titel:'Fase 6 · Evaluering',elementer:[E('leverance','Pitch i Løvens Hule',45,[L[4]]),E('menti','Point til de andre grupper',5,[L[4]]),E('refleksion','Evaluering af forløbet',15)],underemner:[]}]}]};
+  {id:uid(),titel:'Markedet',dato:'',emner:[
+   {id:uid(),titel:'Efterspørgsel',elementer:[],underemner:[
+    {id:uid(),titel:'Kurven',elementer:[E('oplaeg','Hvad er efterspørgsel?',15,[L[0]]),E('graf','Efterspørgselskurven',10,[L[0]])]},
+    {id:uid(),titel:'Skift i kurven',elementer:[E('oevelse','Hvad flytter kurven? Fem eksempler',20,[L[0]],'To og to: placér hvert eksempel som et skift eller en bevægelse langs kurven.'),E('quiz','Skift eller bevægelse?',10,[L[0]])]}]},
+   {id:uid(),titel:'Udbud',elementer:[E('video','Udbud på et fiskemarked',10,[L[0]]),E('simulering','Flyt udbudskurven',20,[L[0]])],underemner:[]},
+   {id:uid(),titel:'Ligevægt',elementer:[E('animation','Prisen finder ligevægt',10,[L[1]]),E('opgave','Find ligevægten i tre cases',30,[L[1]]),E('opsamling','Hvad lærte vi i dag?',10)],underemner:[]}]},
+  {id:uid(),titel:'Anvendelse',dato:'',emner:[
+   {id:uid(),titel:'Markedet i nyhederne',elementer:[],underemner:[
+    {id:uid(),titel:'Analyse',elementer:[E('case','Elprisen om vinteren',10,[L[2]]),E('gruppe','Analysér sagen i grupper',40,[L[2]]),E('padlet','Gruppernes grafer',15,[L[2]])]},
+    {id:uid(),titel:'Refleksion',elementer:[E('refleksion','Hvor holder modellen ikke?',15,[L[2]])]}]},
+   {id:uid(),titel:'Aflevering',elementer:[E('tekst','Krav til analysen',5,[L[2]]),E('leverance','Kort analyse af en markedssag',5,[L[2]])],underemner:[]}]}]};
 }
 function blankPlan(){return {id:uid(),titel:'Nyt forløb',beskrivelse:'',instruktion:'',studieordning:null,laeringsmaal:[],dage:[{id:uid(),titel:'',dato:'',emner:[]}]}}
 function normalize(p){
@@ -477,7 +471,7 @@ async function exportPng(){const L=layout(P(),true);const svg=`<svg xmlns="http:
 
 /* ---------- Start ---------- */
 const saved=LS.get('uplan.v1');
-if(saved&&saved.plans&&Object.keys(saved.plans).length){for(const id in saved.plans)plans[id]=normalize(saved.plans[id]);cur=plans[saved.cur]?saved.cur:Object.keys(plans)[0]}
+if(saved&&saved.plans&&Object.keys(saved.plans).length){let ex=false;for(const id in saved.plans){if(saved.plans[id].eksempel){ex=true;continue}plans[id]=normalize(saved.plans[id])}if(ex){const sp=sample();plans[sp.id]=sp;if(!plans[saved.cur])saved.cur=sp.id}cur=plans[saved.cur]?saved.cur:Object.keys(plans)[0]}
 else{const s=sample();plans[s.id]=s;cur=s.id}
 renderAll();
 (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{fitted=false;renderBoard()});
