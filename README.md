@@ -26,7 +26,7 @@ Grundlaget står i en første kolonne på tavlen.
 
 ## Brug
 
-- **Paletten** på tavlen: træk *Dag*, *Emne*, *Underemne* eller en elementtype ind, hvor den skal stå. Et klik tilføjer efter det valgte (eller sidst).
+- **Paletten** på tavlen er delt i grupper, der kan åbnes og lukkes (kun *Struktur* er åben fra start, og valget huskes i browseren). Træk *Dag*, *Emne*, *Underemne* eller en elementtype ind, hvor den skal stå. Et klik tilføjer efter det valgte (eller sidst).
 - Træk elementer, emner, underemner og dage på tavlen til en ny plads, også til en anden dag.
 - **Bjælken** under topbjælken har to knapper, der folder en skuffe ud over tavlen: *Introduktion* (kort vejledning i fire trin og *Læs mere* om tankegangen, formerne, læringsmål, varighed, AI-eksporten, gem og del og genveje) og *Forløb og grundlag* (titel, beskrivelse, instruktion, ønsker til websitet, studieordning, læringsmål, og egne elementtyper). Introduktionen er åben første gang siden besøges.
 - **Kortet for det valgte** svæver i højre side af tavlen (nederst på mobil): titel, type, minutter, note og læringsmål for et element, tema og dato for en dag, titel for et emne eller underemne. Delete sletter det valgte, Esc lukker.

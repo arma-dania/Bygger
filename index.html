@@ -113,10 +113,15 @@ textarea.in{resize:vertical;line-height:1.45}
 #pal.shut{width:auto}#pal.shut .palb{display:none}
 .palt{border:0;background:none;font-weight:600;padding:9px 12px;text-align:left;font-size:14px;border-radius:12px}
 .palb{overflow:auto;padding:0 10px 10px}
-.palb h4{font-size:11.5px;color:var(--mut);margin:10px 0 4px;font-weight:600}
+.pgh{display:flex;align-items:center;gap:6px;width:100%;border:0;background:none;border-radius:8px;padding:6px 4px;margin-top:2px;font-size:13px;font-weight:600;text-align:left;color:var(--ink)}
+.pgh:hover{background:var(--soft)}.pgh .nv{flex:1}.pgh small{color:var(--mut);font-weight:400}
+.pgh .car{font-size:10px;width:10px;color:var(--mut);transition:transform .15s}.pgh[aria-expanded=true] .car{transform:rotate(90deg)}
+.pgh .ic{cursor:pointer}.pgh .ic.st{display:inline-grid;place-items:center;font-size:13px;color:var(--mut)}
+.pgb{padding:0 0 6px 16px}
 .pi,#ghost{display:flex;align-items:center;gap:6px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;margin:3px 0;font-size:13px;background:var(--field);cursor:grab;touch-action:none;user-select:none;min-height:32px}
 .pi:hover{border-color:var(--ink)}.pi.st{border-style:dashed;font-weight:600}
 .pi .ic{pointer-events:none}
+.pi span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #ghost{position:fixed;pointer-events:none;z-index:50;display:none;box-shadow:0 8px 24px #0003;transform:translate(-20px,-50%);border-color:var(--acc)}
 .swatches{display:flex;flex-wrap:wrap;gap:6px}.swatches label,.forms label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:13.5px;cursor:pointer}
 .swatches input,.forms input{margin:0}.forms{display:flex;flex-wrap:wrap;gap:6px}
@@ -393,11 +398,14 @@ function quickAdd(d){const p=P();reindex();if(d.kind==='dag'){addAt('dag',null,n
  const lastEm=lastDay&&lastDay.emner[lastDay.emner.length-1];if(d.kind==='ue'){if(!lastEm){toast('Tilføj først et emne',true);return}addAt('ue',null,lastEm.id,lastEm.underemner.length);return}
  const sx=sel&&idx[sel];if(sx&&sx.kind==='el'){addAt('el',d.type,sx.owner.id,sx.arr.indexOf(sx.node)+1);return}if(sx&&(sx.kind==='emne'||sx.kind==='ue')){addAt('el',d.type,sel,sx.node.elementer.length);return}
  if(!lastEm){toast('Tilføj først et emne',true);return}const ow=lastEm.underemner.length?lastEm.underemner[lastEm.underemner.length-1]:lastEm;addAt('el',d.type,ow.id,ow.elementer.length)}
-let palOpen=innerWidth>820;
-function renderPalette(){const p=P();if(!p)return;const pi=(kind,type,icon,label,cls='')=>`<div class="pi${cls}" data-kind="${kind}"${type?` data-type="${type}"`:''} role="button" tabindex="0">${icon}<span>${esc(label)}</span></div>`;
- let h=`<button class="palt" data-act="palToggle" aria-expanded="${palOpen}">${palOpen?'▾':'▸'} Palet</button><div class="palb"><div class="hint" style="margin:0 0 4px">Træk ind på tavlen, eller klik for at tilføje.</div><h4>Struktur</h4>${pi('dag','','▥','Dag',' st')}${pi('emne','','▤','Emne',' st')}${pi('ue','','≡','Underemne',' st')}`;
- GROUPS.forEach(g=>{h+=`<h4>${g.navn}</h4>`+g.typer.map(([k,l])=>pi('el',k,shapeIcon(g),l)).join('')});
- h+=`<h4>Egne typer</h4>`+(p.typer||[]).map(t=>{const c=customType(t);return pi('el',t.k,shapeIcon(c.g),c.label)}).join('')+`<button class="add" data-act="newType" style="width:100%">+ Ny elementtype</button></div>`;
+let palOpen=innerWidth>820;let palOpenG=new Set(LS.get('uplan.palaben')||['struktur']);
+function renderPalette(){const p=P();if(!p)return;const pi=(kind,type,icon,label,cls='')=>`<div class="pi${cls}" data-kind="${kind}"${type?` data-type="${type}"`:''} role="button" tabindex="0" title="${esc(label)}">${icon}<span>${esc(label)}</span></div>`;
+ const grp=(key,icon,navn,n,body)=>{const o=palOpenG.has(key);return `<button class="pgh" data-act="palGrp" data-id="${key}" aria-expanded="${o}"><span class="car">▸</span>${icon}<span class="nv">${esc(navn)}</span><small>${n}</small></button>${o?`<div class="pgb">${body}</div>`:''}`};
+ let h=`<button class="palt" data-act="palToggle" aria-expanded="${palOpen}">${palOpen?'▾':'▸'} Palet</button><div class="palb"><div class="hint" style="margin:0 0 4px">Åbn en gruppe, og træk ind på tavlen, eller klik for at tilføje.</div>`;
+ h+=grp('struktur','<span class="ic st">▤</span>','Struktur',3,pi('dag','','▥','Dag',' st')+pi('emne','','▤','Emne',' st')+pi('ue','','≡','Underemne',' st'));
+ GROUPS.forEach(g=>{h+=grp(g.k,shapeIcon(g),g.navn,g.typer.length,g.typer.map(([k,l])=>pi('el',k,shapeIcon(g),l)).join(''))});
+ const ct=p.typer||[];h+=grp('c',shapeIcon({form:'diamond',fill:'#f3d9f7',st:'#9b4bb0'}),'Egne typer',ct.length,ct.map(t=>{const c=customType(t);return pi('el',t.k,shapeIcon(c.g),c.label)}).join('')+`<button class="add" data-act="newType" style="width:100%">+ Ny elementtype</button>`);
+ h+=`</div>`;
  const pal=$('#pal');pal.innerHTML=h;pal.classList.toggle('shut',!palOpen);$('#board').classList.toggle('palopen',palOpen)}
 $('#pal').addEventListener('pointerdown',e=>{const it=e.target.closest('.pi');if(!it)return;e.preventDefault();if(drawer){drawer=null;renderPanel()}const kind=it.dataset.kind,type=it.dataset.type;dd={kind,type,isNew:true,sx:e.clientX,sy:e.clientY,moved:false,label:it.textContent.trim(),icon:(it.querySelector('svg')||{}).outerHTML||''}});
 $('#pal').addEventListener('keydown',e=>{const it=e.target.closest('.pi');if(it&&(e.key==='Enter'||e.key===' ')){e.preventDefault();quickAdd({kind:it.dataset.kind,type:it.dataset.type})}});
@@ -504,6 +512,7 @@ function act(a,id,el){const p=P();reindex();const x=id&&idx[id];
  case 'importOpen':closeMenus();importDlg();break;
  case 'aiOpen':closeMenus();aiDlg();break;
  case 'palToggle':palOpen=!palOpen;renderPalette();break;
+ case 'palGrp':palOpenG.has(id)?palOpenG.delete(id):palOpenG.add(id);LS.set('uplan.palaben',[...palOpenG]);renderPalette();{const b=$(`.pgh[data-id="${id}"]`);b&&b.focus()}break;
  case 'newType':{const own=el&&el.closest('#pick')?pickOwner:null;closePick();typeDlg(null,own)}break;
  case 'editType':typeDlg(id);break;
  case 'delType':{const t=(p.typer||[]).find(x=>x.k===id);if(!t)return;change(()=>{walkEls(p,e=>{if(e.type===id){e.type='f-andet';e.navn=t.label}});p.typer=p.typer.filter(x=>x.k!==id)});toast('Typen er slettet. Dens elementer er nu »Andet«')}break;
@@ -583,7 +592,7 @@ function typeDlg(k,owner){const p=P();const old=k&&(p.typer||[]).find(x=>x.k===k
  <label class="f">Farve</label><div class="swatches">${Object.entries(FARVER).map(([c,v])=>`<label><input type="radio" name="tyC" value="${c}"${c===t.farve?' checked':''}><span class="sw" style="background:${v[0]};border-color:${v[1]}"></span>${v[2]}</label>`).join('')}</div>
  <label class="f">Hvad skal elementet blive på websitet? (til byggeinstruksen)</label><textarea class="in" id="tyB" rows="3" placeholder="Fx Et rollespil med roller, situation og spørgsmål til efterbehandling."></textarea>
  <div class="act"><button class="btn" data-x="close">Annullér</button><button class="btn pri" data-x="typeSave">${old?'Gem':'Opret typen'}</button></div>`;
- $('#tyN').value=t.label;$('#tyB').value=t.beskrivelse||'';d._save=()=>{const label=$('#tyN').value.trim();if(!label){$('#tyN').focus();return false}t.label=label.slice(0,60);t.form=(d.querySelector('[name=tyF]:checked')||{}).value||'rect';t.farve=(d.querySelector('[name=tyC]:checked')||{}).value||'lilla';t.beskrivelse=$('#tyB').value.trim();
+ $('#tyN').value=t.label;$('#tyB').value=t.beskrivelse||'';d._save=()=>{const label=$('#tyN').value.trim();if(!label){$('#tyN').focus();return false}palOpenG.add('c');LS.set('uplan.palaben',[...palOpenG]);t.label=label.slice(0,60);t.form=(d.querySelector('[name=tyF]:checked')||{}).value||'rect';t.farve=(d.querySelector('[name=tyC]:checked')||{}).value||'lilla';t.beskrivelse=$('#tyB').value.trim();
   change(()=>{p.typer=p.typer||[];const i=p.typer.findIndex(x=>x.k===t.k);if(i<0)p.typer.push(t);else p.typer[i]=t});if(owner&&!old){const n=newNode('el',t.k);change(()=>{const a=arrOf('el',owner);a&&a.push(n)});afterAdd('el',n)}return true};d.showModal();setTimeout(()=>$('#tyN').focus(),30)}
 function confirmDlg(title,body,okLabel,ok){const d=$('#dlg');d.className='';d.innerHTML=`<h2></h2><p></p><div class="act"><button class="btn" data-x="close">Annullér</button><button class="btn pri" data-x="ok"></button></div>`;d.querySelector('h2').textContent=title;d.querySelector('p').textContent=body;d.querySelector('[data-x=ok]').textContent=okLabel;d._ok=ok;d.showModal()}
 

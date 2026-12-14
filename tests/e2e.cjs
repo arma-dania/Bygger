@@ -20,6 +20,8 @@ await p.click('[data-act=newPlan]');await p.waitForTimeout(100);await p.keyboard
 console.log('forløb-skuffe åben ved nyt forløb',await p.isVisible('#drawer [data-pf=titel]'));
 await p.click('.pi[data-kind=emne]');await p.waitForTimeout(100);await p.keyboard.type('Emne A');
 await p.click('.insp [data-act=addUe]');await p.waitForTimeout(100);await p.keyboard.type('Under 1');
+console.log('kun struktur åben fra start',await p.evaluate(()=>[...document.querySelectorAll('.pgh[aria-expanded=true]')].map(b=>b.dataset.id).join()), 'quiz skjult',await p.isHidden('.pi[data-type=quiz]').catch(()=>true));
+for(const g of ['f','a','r','v','o']){await p.click(`.pgh[data-id=${g}]`)}
 const types=['oplaeg','oevelse','quiz','padlet','opsamling','leverance'];
 for(const t of types){await p.click(`.pi[data-type=${t}]`);await p.waitForTimeout(100);await p.keyboard.type('Element '+t);}
 await p.fill('.insp [data-f=min]','45');
@@ -79,6 +81,7 @@ await p.screenshot({path:path.join(__dirname,'out','6-ai.png')});await b.close()
 // Palet: træk og slip, egne typer
 (async()=>{const {chromium}=require('playwright');const path=require('path');const b=await chromium.launch();const p=await b.newPage({viewport:{width:1440,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto('file://'+path.resolve(__dirname,'../index.html'));await p.waitForTimeout(900);
+await p.click('.pgh[data-id=r]');await p.click('.pgh[data-id=c]');
 const dragTo=async(sel,x,y)=>{if(x<0)return;const h=await p.$(sel);await h.scrollIntoViewIfNeeded();const bb=await h.boundingBox();await p.mouse.move(bb.x+20,bb.y+bb.height/2);await p.mouse.down();await p.mouse.move(bb.x+60,bb.y+20,{steps:4});await p.mouse.move(x,y,{steps:12});await p.mouse.up();await p.waitForTimeout(250)};
 const st=()=>p.evaluate(()=>{const q=__plan.P();let el=0,ue=0,em=0;q.dage.forEach(d=>d.emner.forEach(m=>{em++;el+=m.elementer.length;m.underemner.forEach(u=>{ue++;el+=u.elementer.length})}));return {dage:q.dage.length,emner:em,ue,rows:el}});
 const s0=await st();
