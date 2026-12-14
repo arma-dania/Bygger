@@ -27,7 +27,8 @@ Grundlaget står i en første kolonne på tavlen.
 ## Brug
 
 - **Paletten** på tavlen: træk *Dag*, *Emne*, *Underemne* eller en elementtype ind, hvor den skal stå. Et klik tilføjer efter det valgte (eller sidst).
-- Træk elementer, emner, underemner og dage på tavlen til en ny plads, også til en anden dag. Klik på et element for at rette det i panelet.
+- Træk elementer, emner, underemner og dage på tavlen til en ny plads, også til en anden dag.
+- **Panelet** til venstre retter det, der er valgt på tavlen: titel, type, minutter, note og læringsmål for et element, titel og dato for en dag, titel for et emne eller underemne. Herunder ligger forløbets grundlag, egne elementtyper og en sammenfoldet *Oversigt* (klik for at vælge). Delete sletter det valgte.
 - Fortryd og gentag: Ctrl+Z og Ctrl+Y.
 - Eksport: tavlen som PNG og forløbet som JSON (capability `downloads`), Kopiér som JSON og Indlæs fra JSON.
 - Mobil: panelet og tavlen er to faner.
@@ -46,6 +47,6 @@ På claude.ai gemmes forløbene i artifactens database (capability `db`): samlin
 node tests/e2e.cjs
 ```
 
-Røgtesten kører i Chromium med Playwright og efterligner claude.ai-funktionerne (db, sample, downloads). Den laver et forløb med alle formerne, kobler læringsmål, lægger en studieordning ind, beder om forslag, trækker et element til en anden dag, fortryder, henter PNG, indlæser JSON og genindlæser siden. Skærmbilleder lægges i `tests/out/`.
+Røgtesten kører i Chromium med Playwright og efterligner claude.ai-funktionerne (db, sample, downloads). Den bygger et forløb med paletten og panelet for det valgte, med alle formerne,, kobler læringsmål, lægger en studieordning ind, beder om forslag, trækker et element til en anden dag, fortryder, henter PNG, indlæser JSON og genindlæser siden. Skærmbilleder lægges i `tests/out/`.
 
 En ny version udgives ved at publicere `index.html` til samme artifact. Siden erklærer capabilities `db`, `sample` og `downloads`.

@@ -32,7 +32,7 @@ dialog.wide{width:min(820px,calc(100vw - 24px))}
 .menu>div button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;font-size:14px}
 .menu>div button:hover{background:var(--soft)}
 nav.tabs{display:none}
-main{display:grid;grid-template-columns:400px minmax(0,1fr);min-height:0}
+main{display:grid;grid-template-columns:340px minmax(0,1fr);min-height:0}
 aside{background:var(--pan);border-right:1px solid var(--line);overflow:auto;padding:14px 14px 60px}
 label.f{display:block;font-size:12px;color:var(--mut);margin:10px 0 4px}
 .in{width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--field);font-size:15px}
@@ -46,22 +46,27 @@ textarea.in{resize:vertical;line-height:1.45}
 .card.shut>.b{display:none}
 .card>.h small{font-weight:400;color:var(--mut);margin-left:auto;white-space:nowrap}
 .card>.b{padding:6px 12px 12px}
-.emne{border-left:3px solid var(--ink);padding:2px 0 6px 10px;margin:10px 0 14px}
-.ue{margin:8px 0 4px 4px;padding-left:10px;border-left:2px dashed var(--secb)}
 .t{display:flex;gap:2px;align-items:center}
-.emne>.t .in{font-weight:600}
-.ue>.t .in{font-size:14px}
-.tb{border:0;background:none;color:var(--mut);font-size:15px;min-width:30px;height:32px;border-radius:6px;padding:0 4px}
+.tb{border:0;background:none;color:var(--mut);font-size:14px;min-width:30px;height:32px;border-radius:6px;padding:0 6px}
 .tb:hover{background:var(--soft);color:var(--ink)}
-.row{display:flex;align-items:center;gap:4px;padding:3px 4px;border-radius:8px;margin:2px 0}
-.row.sel{background:var(--sel);outline:2px solid var(--acc)}
-.row .ti{flex:1;border:1px solid transparent;background:transparent;padding:5px 6px;border-radius:6px;font-size:14.5px}
-.row .ti:hover,.row .ti:focus{border-color:var(--line);background:var(--field)}
-.row .mi{width:54px;border:1px solid var(--line);border-radius:6px;padding:4px 6px;text-align:right;font-size:13px;background:var(--field)}
-.ic{width:22px;height:18px;flex:none;cursor:grab}
-.det{margin:2px 0 8px 30px;display:grid;gap:6px;padding:8px;border-radius:8px;background:var(--soft)}
-.det .lms{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px}
-.det .lms label{display:flex;gap:4px;align-items:center}
+.tb.del:hover{color:#c43d2b}
+.ic{width:22px;height:18px;flex:none}
+.insp{border:2px solid var(--acc);border-radius:12px;margin:14px 0;padding:10px 12px 8px;background:var(--pan)}
+.insp.empty-insp{border:1px dashed var(--secb);color:var(--mut);font-size:14px}
+.insp.empty-insp p{margin:4px 0 2px}.insp.empty-insp b{color:var(--ink)}
+.ih{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-weight:600}
+.ih small{flex-basis:100%;font-weight:400;color:var(--mut);font-size:12.5px}
+.two{display:grid;grid-template-columns:1fr 96px;gap:8px}
+.lms{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px}
+.lms label{display:flex;gap:4px;align-items:center}
+.ia{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin-top:8px}
+.ia .sp{flex:1}
+.insp .done{display:block;margin:4px 0 0 auto;font-weight:600;color:var(--ink)}
+.ol{display:flex;align-items:center;gap:6px;width:100%;text-align:left;border:0;background:none;border-radius:6px;padding:3px 6px;font-size:13.5px;color:var(--ink)}
+.ol:hover{background:var(--soft)}.ol.on{background:var(--sel);outline:2px solid var(--acc)}
+.ol.d{font-weight:700;margin-top:8px}.ol.d small{margin-left:auto;font-weight:400;color:var(--mut)}
+.ol.m{font-weight:600;padding-left:14px}.ol.u{padding-left:24px;color:var(--mut)}.ol.e{padding-left:30px}
+.ol .ic{width:16px;height:13px}
 .add{border:1px dashed var(--secb);background:none;border-radius:8px;padding:5px 10px;font-size:13px;color:var(--mut);margin:6px 6px 0 0;min-height:32px}
 .add:hover{color:var(--ink);border-color:var(--ink)}
 .add.pri{border-style:solid;color:var(--ink)}
@@ -77,6 +82,7 @@ textarea.in{resize:vertical;line-height:1.45}
 #sv.pan{cursor:grabbing}
 #sv .el{cursor:pointer}
 #sv .dh{cursor:pointer}
+.hsel{stroke:var(--acc)!important;stroke-width:3!important}
 .t1{fill:var(--ink)}.t2{fill:var(--mut)}.sec{fill:var(--sec);stroke:var(--secb)}.grd{fill:var(--gr);stroke:var(--secb)}.ln{stroke:var(--ink)}.ph{fill:none;stroke:var(--secb);stroke-dasharray:5 5}.lmb{fill:var(--ink)}.lmt{fill:var(--pan)}
 .zoom{position:absolute;right:14px;bottom:14px;display:flex;gap:2px;background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:3px;box-shadow:0 2px 8px #0002}
 .zoom button{border:0;background:none;font-size:15px;min-width:40px;height:36px;border-radius:7px}
@@ -304,15 +310,15 @@ function layout(p,forExport){
  p.dage.forEach((d,di)=>{const x=X0+(col+di)*(COLW+GAP);let y=y0;const tot=daySum(d);
   const ht=wrap(`Dag ${di+1}${d.titel?' · '+d.titel:''}`,COLW,21,700);
   s+=`<g class="dh" data-did="${d.id}">`;ht.slice(0,2).forEach((t,i)=>s+=`<text x="${x}" y="${y+22+i*26}" font-size="21" font-weight="700" class="t1">${esc(t)}</text>`);const off=(Math.min(ht.length,2)-1)*26;
-  s+=`<text x="${x}" y="${y+46+off}" font-size="14" class="t2">${esc([d.dato,fmtMin(tot)+(tot?' planlagt':'')].filter(Boolean).join(' · '))}</text><rect x="${x}" y="${y}" width="${COLW}" height="${56+off}" fill="transparent"/></g><line x1="${x}" x2="${x+COLW}" y1="${y+60+off}" y2="${y+60+off}" class="ln" stroke-width="2"/>`;y+=78+off;
+  s+=`<text x="${x}" y="${y+46+off}" font-size="14" class="t2">${esc([d.dato,fmtMin(tot)+(tot?' planlagt':'')].filter(Boolean).join(' · '))}</text><rect x="${x-8}" y="${y-4}" width="${COLW+16}" height="${64+off}" rx="8" fill="transparent"${d.id===sel&&!forExport?' class="hsel"':''}/></g><line x1="${x}" x2="${x+COLW}" y1="${y+60+off}" y2="${y+60+off}" class="ln" stroke-width="2"/>`;y+=78+off;
   const D={id:d.id,x0:x,x1:x+COLW,y0:y,emner:[]};days.push(D);
   if(!d.emner.length){s+=`<rect x="${x}" y="${y}" width="${COLW}" height="70" rx="12" class="ph"/><text x="${x+COLW/2}" y="${y+40}" font-size="14" text-anchor="middle" class="t2">Træk et emne hertil</text>`;y+=88}
   d.emner.forEach(m=>{const top=y;let inner='',yy=y+14;const tl=wrap(m.titel||'Emne uden titel',COLW-2*PAD,17,700);tl.forEach((t,i)=>inner+=`<text x="${x+PAD}" y="${yy+16+i*22}" font-size="17" font-weight="700" class="t1">${esc(t)}</text>`);inner+=`<rect class="emh" data-mid="${m.id}" x="${x}" y="${top}" width="${COLW}" height="${tl.length*22+22}" fill="transparent"/>`;yy+=tl.length*22+12;const M={id:m.id,x0:x,x1:x+COLW,y0:top,ues:[]};
    const list=(arr,owner,ph)=>{const L={owner,x0:x,x1:x+COLW,y0:yy,items:[]};if(!arr.length&&ph){inner+=`<rect x="${x+PAD}" y="${yy}" width="${EW}" height="34" rx="6" class="ph"/><text x="${x+PAD+12}" y="${yy+22}" font-size="13" class="t2">Træk et element hertil</text>`;yy+=42}
     arr.forEach(e=>{const [es,h]=drawEl(e,x+PAD,yy,e.id===sel&&!forExport);inner+=es;L.items.push({id:e.id,y0:yy,y1:yy+h});yy+=h+8});L.y1=yy;lists.push(L)};
    list(m.elementer,m.id,!m.underemner.length);
-   m.underemner.forEach(u=>{yy+=4;const u0=yy;const ul=wrap(u.titel||'Underemne',EW,14,600);ul.forEach((t,i)=>inner+=`<text x="${x+PAD}" y="${yy+14+i*18}" font-size="14" font-weight="600" class="t2">${esc(t)}</text>`);inner+=`<rect class="ueh" data-uid="${u.id}" x="${x+PAD}" y="${yy-2}" width="${EW}" height="${ul.length*18+8}" fill="transparent"/>`;yy+=ul.length*18+8;list(u.elementer,u.id,true);yy+=2;M.ues.push({id:u.id,y0:u0,y1:yy})});
-   yy+=8;s+=`<rect x="${x}" y="${top}" width="${COLW}" height="${yy-top}" rx="12" class="sec"/>`+inner;M.y1=yy;emRecs.push(M);D.emner.push({id:m.id,y0:top,y1:yy});y=yy+18});
+   m.underemner.forEach(u=>{yy+=4;const u0=yy;const ul=wrap(u.titel||'Underemne',EW,14,600);ul.forEach((t,i)=>inner+=`<text x="${x+PAD}" y="${yy+14+i*18}" font-size="14" font-weight="600" class="t2">${esc(t)}</text>`);inner+=`<rect class="ueh" data-uid="${u.id}" x="${x+PAD}" y="${yy-2}" width="${EW}" height="${ul.length*18+8}" fill="transparent"/>`;yy+=ul.length*18+8;list(u.elementer,u.id,true);yy+=2;if(u.id===sel&&!forExport)inner+=`<rect x="${x+PAD-6}" y="${u0-6}" width="${EW+12}" height="${yy-u0+4}" rx="8" fill="none" class="hsel"/>`;M.ues.push({id:u.id,y0:u0,y1:yy})});
+   yy+=8;s+=`<rect x="${x}" y="${top}" width="${COLW}" height="${yy-top}" rx="12" class="sec${m.id===sel&&!forExport?' hsel':''}"/>`+inner;M.y1=yy;emRecs.push(M);D.emner.push({id:m.id,y0:top,y1:yy});y=yy+18});
   maxY=Math.max(maxY,y)});
  if(!p.dage.length&&!forExport){const x=X0+col*(COLW+GAP);s+=`<rect x="${x}" y="${y0}" width="${COLW}" height="120" rx="12" class="ph"/><text x="${x+COLW/2}" y="${y0+66}" font-size="15" text-anchor="middle" class="t2">Træk en dag ind på tavlen</text>`;maxY=Math.max(maxY,y0+140)}
  const ncol=col+Math.max(1,p.dage.length);return {svg:s,w:Math.max(X0*2+ncol*(COLW+GAP)-GAP,lx+200),h:maxY+30,lists,days,emner:emRecs,dayX:i=>X0+(col+i)*(COLW+GAP)}}
@@ -336,7 +342,7 @@ sv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(
  if(drag.eid){const g=vp.querySelector(`[data-eid="${drag.eid}"]`);if(g){g.setAttribute('transform',`translate(${dx/view.k} ${dy/view.k})`);g.style.opacity=.75;g.style.pointerEvents='none'}const t=dropTarget(toB(e.clientX,e.clientY));drag.t=t;ov.innerHTML=t?`<line x1="${t.x0+PAD-6}" x2="${t.x0+COLW-PAD+6}" y1="${t.y}" y2="${t.y}" stroke="#f08a24" stroke-width="4" stroke-linecap="round"/>`:''}
  else{sv.classList.add('pan');view.x=drag.vx+dx;view.y=drag.vy+dy;applyView()}});
 function endPtr(e){ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(!drag)return;const d=drag;drag=null;sv.classList.remove('pan');ov.innerHTML='';
- if(!d.moved){if(d.eid)select(d.eid,true);else if(d.mid||d.uid){const id=d.mid||d.uid;reindex();shut.delete(idx[id]?.day?.id);renderPanel();showTab('plan');focusField(id,'titel')}else if(d.did){shut.delete(d.did);renderPanel();showTab('plan');const n=$(`[data-card="${d.did}"]`);n&&n.scrollIntoView({block:'start',behavior:'smooth'})}else if(sel){sel=null;renderPanel();renderBoard()}return}
+ if(!d.moved){const id=d.eid||d.uid||d.mid||d.did;if(id){select(id,true);if(innerWidth<=820)showTab('plan')}else if(sel){sel=null;renderPanel();renderBoard()}return}
  if(d.eid&&d.t)moveEl(d.eid,d.t.owner,d.t.i);else renderBoard()}
 sv.addEventListener('pointerup',endPtr);sv.addEventListener('pointercancel',endPtr);
 function dropTarget(pt){if(!LAY)return null;const cands=LAY.lists.filter(L=>pt.x>=L.x0-20&&pt.x<=L.x1+20);if(!cands.length)return null;let best=null,bd=1e9;
@@ -359,12 +365,12 @@ addEventListener('pointerup',()=>{if(dd)ddEnd()});addEventListener('pointercance
 function newNode(kind,type){return kind==='el'?{id:uid(),type,titel:'',min:null,lm:[],note:''}:kind==='ue'?{id:uid(),titel:'',elementer:[]}:kind==='emne'?{id:uid(),titel:'',elementer:[],underemner:[]}:{id:uid(),titel:'',dato:'',emner:[]}}
 function arrOf(kind,par){reindex();if(kind==='dag')return P().dage;const x=idx[par];if(!x)return null;return kind==='el'?x.node.elementer:kind==='ue'?x.node.underemner:x.node.emner}
 function addAt(kind,type,par,i){const n=newNode(kind,type);change(()=>{const a=arrOf(kind,par);if(a)a.splice(Math.min(i,a.length),0,n)});afterAdd(kind,n)}
-function afterAdd(kind,n){reindex();const x=idx[n.id];if(x&&x.day)shut.delete(x.day.id);if(kind==='el')sel=n.id;renderPanel();renderBoard();if(innerWidth>820)focusField(n.id,'titel')}
+function afterAdd(kind,n){sel=n.id;renderPanel();renderBoard();if(innerWidth>820)focusField(n.id,'titel')}
 function moveNode(kind,id,par,i){if(kind==='el'){moveEl(id,par,i);return}change(()=>{reindex();const from=idx[id];const to=arrOf(kind,par);if(!from||!to)return;from.arr.splice(from.arr.indexOf(from.node),1);to.splice(Math.min(i,to.length),0,from.node)})}
 function quickAdd(d){const p=P();reindex();if(d.kind==='dag'){addAt('dag',null,null,p.dage.length);return}
  const lastDay=p.dage[p.dage.length-1];if(d.kind==='emne'){if(!lastDay){toast('Tilføj først en dag',true);return}addAt('emne',null,lastDay.id,lastDay.emner.length);return}
  const lastEm=lastDay&&lastDay.emner[lastDay.emner.length-1];if(d.kind==='ue'){if(!lastEm){toast('Tilføj først et emne',true);return}addAt('ue',null,lastEm.id,lastEm.underemner.length);return}
- const sx=sel&&idx[sel];if(sx){const ow=sx.owner.id;addAt('el',d.type,ow,sx.arr.indexOf(sx.node)+1);return}
+ const sx=sel&&idx[sel];if(sx&&sx.kind==='el'){addAt('el',d.type,sx.owner.id,sx.arr.indexOf(sx.node)+1);return}if(sx&&(sx.kind==='emne'||sx.kind==='ue')){addAt('el',d.type,sel,sx.node.elementer.length);return}
  if(!lastEm){toast('Tilføj først et emne',true);return}const ow=lastEm.underemner.length?lastEm.underemner[lastEm.underemner.length-1]:lastEm;addAt('el',d.type,ow.id,ow.elementer.length)}
 let palOpen=innerWidth>820;
 function renderPalette(){const p=P();if(!p)return;const pi=(kind,type,icon,label,cls='')=>`<div class="pi${cls}" data-kind="${kind}"${type?` data-type="${type}"`:''} role="button" tabindex="0">${icon}<span>${esc(label)}</span></div>`;
@@ -378,42 +384,49 @@ function moveEl(eid,owner,i){change(()=>{reindex();const from=idx[eid],to=idx[ow
 
 /* ---------- Panel ---------- */
 const lmAvail=()=>P().laeringsmaal;
-function rowHtml(e){const g=typeOf(e).g,isSel=e.id===sel;let h=`<div class="row${isSel?' sel':''}" data-row="${e.id}">${shapeIcon(g)}<input class="ti" data-id="${e.id}" data-f="titel" value="${esc(e.titel)}" placeholder="${esc(typeLabel(e))}" aria-label="Titel på ${esc(typeLabel(e))}"><input class="mi" data-id="${e.id}" data-f="min" type="number" min="0" step="5" inputmode="numeric" value="${e.min||''}" placeholder="min" aria-label="Minutter"><button class="tb" data-act="sel" data-id="${e.id}" aria-label="Detaljer" aria-expanded="${isSel}">${isSel?'▴':'▾'}</button></div>`;
- if(isSel){const t=typeOf(e);h+=`<div class="det"><select class="in" data-id="${e.id}" data-f="type" aria-label="Type">${GROUPS.map(g=>`<optgroup label="${g.navn}">${g.typer.map(([k,l])=>`<option value="${k}"${k===e.type?' selected':''}>${l}</option>`).join('')}</optgroup>`).join('')}${(P().typer||[]).length?`<optgroup label="Egne typer">${P().typer.map(t=>`<option value="${t.k}"${t.k===e.type?' selected':''}>${esc(t.label)}</option>`).join('')}</optgroup>`:''}</select>`;
-  if(/andet/.test(t.k))h+=`<input class="in" data-id="${e.id}" data-f="navn" value="${esc(e.navn||'')}" placeholder="Navn på typen, fx Rollespil">`;
-  h+=`<textarea class="in" rows="2" data-id="${e.id}" data-f="note" placeholder="Note: formål, instruktion, materialer …">${esc(e.note)}</textarea>`;
-  if(lmAvail().length)h+=`<div class="lms"><span>Læringsmål:</span>${lmAvail().map((l,i)=>`<label title="${esc(l.tekst)}"><input type="checkbox" data-lm="${l.id}" data-id="${e.id}"${e.lm.includes(l.id)?' checked':''}> L${i+1}</label>`).join('')}</div>`;
-  h+=`<div><button class="tb" data-act="up" data-id="${e.id}" aria-label="Flyt op">↑</button><button class="tb" data-act="down" data-id="${e.id}" aria-label="Flyt ned">↓</button><button class="tb" data-act="dupEl" data-id="${e.id}" aria-label="Dupliker">⧉</button><button class="tb" data-act="del" data-id="${e.id}" aria-label="Slet element">✕ Slet</button></div></div>`}
- return h}
-function tools(id,label){return `<button class="tb" data-act="up" data-id="${id}" aria-label="Flyt ${label} op">↑</button><button class="tb" data-act="down" data-id="${id}" aria-label="Flyt ${label} ned">↓</button><button class="tb" data-act="del" data-id="${id}" aria-label="Slet ${label}">✕</button>`}
+function crumb(x){const p=P();const di=p.dage.indexOf(x.day);const parts=['Dag '+(di+1)+(x.day.titel?' · '+x.day.titel:'')];if(x.kind==='emne'||x.kind==='ue'||x.kind==='el'){const em=x.kind==='emne'?null:(x.kind==='ue'?x.owner:(idx[x.owner.id].kind==='emne'?x.owner:idx[x.owner.id].owner));if(em)parts.push(em.titel||'Emne uden titel');if(x.kind==='el'&&idx[x.owner.id].kind==='ue')parts.push(x.owner.titel||'Underemne')}return parts.map(esc).join(' › ')}
+function moveTools(id,label){return `<button class="tb" data-act="up" data-id="${id}" aria-label="Flyt ${label} op" title="Flyt op">↑</button><button class="tb" data-act="down" data-id="${id}" aria-label="Flyt ${label} ned" title="Flyt ned">↓</button>`}
+function inspector(){const x=sel&&idx[sel];if(!x||x.kind==='lm')return `<div class="insp empty-insp"><b>Byg forløbet på tavlen</b><p>Træk <i>Dag</i>, <i>Emne</i>, <i>Underemne</i> og elementer ind fra paletten. Klik på noget på tavlen for at rette det her.</p></div>`;
+ const n=x.node,id=n.id;let h=`<div class="insp" data-insp="${id}">`;
+ if(x.kind==='el'){const t=typeOf(n);h+=`<div class="ih">${shapeIcon(t.g)}<span>${esc(typeLabel(n))}</span><small>${crumb(x)}</small></div>
+  <label class="f">Titel</label><input class="in" data-id="${id}" data-f="titel" value="${esc(n.titel)}" placeholder="${esc(typeLabel(n))}">
+  <div class="two"><div><label class="f">Type</label><select class="in" data-id="${id}" data-f="type" aria-label="Type">${GROUPS.map(g=>`<optgroup label="${g.navn}">${g.typer.map(([k,l])=>`<option value="${k}"${k===n.type?' selected':''}>${l}</option>`).join('')}</optgroup>`).join('')}${(P().typer||[]).length?`<optgroup label="Egne typer">${P().typer.map(c=>`<option value="${c.k}"${c.k===n.type?' selected':''}>${esc(c.label)}</option>`).join('')}</optgroup>`:''}</select></div>
+  <div class="mn"><label class="f">Minutter</label><input class="in" data-id="${id}" data-f="min" type="number" min="0" step="5" inputmode="numeric" value="${n.min||''}" placeholder="–"></div></div>`;
+  if(/andet/.test(t.k))h+=`<label class="f">Navn på typen</label><input class="in" data-id="${id}" data-f="navn" value="${esc(n.navn||'')}" placeholder="fx Rollespil">`;
+  h+=`<label class="f">Note</label><textarea class="in" rows="3" data-id="${id}" data-f="note" placeholder="Formål, instruktion, materialer, link …">${esc(n.note)}</textarea>`;
+  if(lmAvail().length)h+=`<label class="f">Læringsmål</label><div class="lms">${lmAvail().map((l,i)=>`<label title="${esc(l.tekst)}"><input type="checkbox" data-lm="${l.id}" data-id="${id}"${n.lm.includes(l.id)?' checked':''}> L${i+1}</label>`).join('')}</div>`;
+  h+=`<div class="ia">${moveTools(id,'elementet')}<button class="tb" data-act="dupEl" data-id="${id}" title="Dupliker">⧉ Dupliker</button><span class="sp"></span><button class="tb del" data-act="del" data-id="${id}">✕ Slet</button></div>`}
+ else{const nm={dag:'Dag '+(P().dage.indexOf(n)+1),emne:'Emne',ue:'Underemne'}[x.kind];
+  h+=`<div class="ih"><span>${nm}</span><small>${x.kind==='dag'?esc(fmtMin(daySum(n))+' planlagt'):crumb(x)}</small></div>
+  <label class="f">${x.kind==='dag'?'Dagens tema':'Titel'}</label><input class="in" data-id="${id}" data-f="titel" value="${esc(n.titel)}" placeholder="${x.kind==='dag'?'fx Markedet':x.kind==='emne'?'Emne':'Underemne'}">`;
+  if(x.kind==='dag')h+=`<label class="f">Dato</label><input class="in" data-id="${id}" data-f="dato" value="${esc(n.dato)}" placeholder="fx Mandag 7. dec.">`;
+  h+=`<div class="ia">${moveTools(id,nm.toLowerCase())}${x.kind==='dag'?`<button class="tb" data-act="addEmne" data-id="${id}">+ emne</button>`:`<button class="tb" data-act="pick" data-id="${id}">+ element</button>`}${x.kind==='emne'?`<button class="tb" data-act="addUe" data-id="${id}">+ underemne</button>`:''}<span class="sp"></span><button class="tb del" data-act="del" data-id="${id}">✕ Slet</button></div>`}
+ return h+`<button class="tb done" data-act="desel">Færdig</button></div>`}
+function outline(p){let h='';p.dage.forEach((d,di)=>{h+=`<button class="ol d${d.id===sel?' on':''}" data-act="sel" data-id="${d.id}">Dag ${di+1}${d.titel?' · '+esc(d.titel):''}<small>${esc(fmtMin(daySum(d)))}</small></button>`;
+  const els=arr=>arr.map(e=>`<button class="ol e${e.id===sel?' on':''}" data-act="sel" data-id="${e.id}">${shapeIcon(typeOf(e).g)}${esc(e.titel||typeLabel(e))}</button>`).join('');
+  d.emner.forEach(m=>{h+=`<button class="ol m${m.id===sel?' on':''}" data-act="sel" data-id="${m.id}">${esc(m.titel||'Emne uden titel')}</button>`+els(m.elementer);m.underemner.forEach(u=>{h+=`<button class="ol u${u.id===sel?' on':''}" data-act="sel" data-id="${u.id}">${esc(u.titel||'Underemne')}</button>`+els(u.elementer)})})});
+ return h||'<div class="empty">Ingen dage endnu.</div>'}
+function card(key,title,small,body,defShut){const s=shut.has(key)!==!!defShut;return `<div class="card${s?' shut':''}" data-card="${key}"><div class="h" data-act="fold" data-id="${key}"><span class="car">▾</span>${title}<small>${small}</small></div><div class="b">${body}</div></div>`}
 function renderPanel(){const p=P();if(!p)return;reindex();const a=document.activeElement,ak=a&&a.dataset&&(a.dataset.id||a.dataset.pf)?[a.dataset.id||a.dataset.pf,a.dataset.f,a.selectionStart]:null;const st=$('#panel').scrollTop;
  let h=`<label class="f">Forløb</label><input class="in big" data-pf="titel" value="${esc(p.titel)}" aria-label="Forløbets titel">${p.eksempel?'<div class="hint">Eksempelforløb. Det gemmes, så snart du retter i det.</div>':''}
- <textarea class="in" rows="3" data-pf="beskrivelse" placeholder="Kort beskrivelse: uddannelse, omfang, ECTS …" style="margin-top:4px">${esc(p.beskrivelse)}</textarea>`;
- const gs=shut.has('grund');
- h+=`<div class="card${gs?' shut':''}" data-card="grund"><div class="h" data-act="fold" data-id="grund"><span class="car">▾</span>Forløbets grundlag<small>${p.laeringsmaal.length} læringsmål</small></div><div class="b">
-  <label class="f">Studieordning</label>`;
- if(p.studieordning)h+=`<div class="file"><span class="doc">${esc((p.studieordning.navn.split('.').pop()||'').toUpperCase().slice(0,4))}</span><span title="${esc(p.studieordning.navn)}">${esc(p.studieordning.navn)}</span><button class="tb" data-act="delSO" aria-label="Fjern studieordningen">✕</button></div><div class="hint">${p.studieordning.tegn.toLocaleString('da-DK')} tegn tekst er gemt.</div>`;
- h+=`<button class="add" data-act="upload">⇪ ${p.studieordning?'Upload en anden':'Upload studieordning'} (PDF, Word, tekst)</button>`;
- if(sampleFn)h+=`<button class="add pri" data-act="suggest">✦ Foreslå læringsmål${p.studieordning?' ud fra studieordningen':' ud fra forløbet'}</button>`;
- h+=`<label class="f">Læringsmål</label>${p.laeringsmaal.length?'':'<div class="empty">Ingen læringsmål endnu.</div>'}${p.laeringsmaal.map((l,i)=>`<div class="lm"><b>L${i+1}</b><textarea class="in" rows="2" data-id="${l.id}" data-f="tekst" placeholder="Kan …" aria-label="Læringsmål ${i+1}">${esc(l.tekst)}</textarea>${tools(l.id,'læringsmål')}</div>`).join('')}<button class="add" data-act="addLm">+ læringsmål</button>
+ <textarea class="in" rows="2" data-pf="beskrivelse" placeholder="Kort beskrivelse: uddannelse, omfang, ECTS …" style="margin-top:4px">${esc(p.beskrivelse)}</textarea>`;
+ h+=inspector();
+ let g=`<label class="f">Studieordning</label>`;
+ if(p.studieordning)g+=`<div class="file"><span class="doc">${esc((p.studieordning.navn.split('.').pop()||'').toUpperCase().slice(0,4))}</span><span title="${esc(p.studieordning.navn)}">${esc(p.studieordning.navn)}</span><button class="tb" data-act="delSO" aria-label="Fjern studieordningen">✕</button></div><div class="hint">${p.studieordning.tegn.toLocaleString('da-DK')} tegn tekst er gemt.</div>`;
+ g+=`<button class="add" data-act="upload">⇪ ${p.studieordning?'Upload en anden':'Upload studieordning'} (PDF, Word, tekst)</button>`;
+ if(sampleFn)g+=`<button class="add pri" data-act="suggest">✦ Foreslå læringsmål${p.studieordning?' ud fra studieordningen':' ud fra forløbet'}</button>`;
+ g+=`<label class="f">Læringsmål</label>${p.laeringsmaal.length?'':'<div class="empty">Ingen læringsmål endnu.</div>'}${p.laeringsmaal.map((l,i)=>`<div class="lm"><b>L${i+1}</b><textarea class="in" rows="2" data-id="${l.id}" data-f="tekst" placeholder="Kan …" aria-label="Læringsmål ${i+1}">${esc(l.tekst)}</textarea>${moveTools(l.id,'læringsmål')}<button class="tb" data-act="del" data-id="${l.id}" aria-label="Slet læringsmål">✕</button></div>`).join('')}<button class="add" data-act="addLm">+ læringsmål</button>
   <label class="f">Instruktion og forklaring til forløbet</label><textarea class="in" rows="4" data-pf="instruktion" placeholder="Hvordan forløbet er tænkt, hvad de studerende skal vide, praktiske forhold …">${esc(p.instruktion)}</textarea>
-  <label class="f">Ønsker til websitet</label><textarea class="in" rows="3" data-pf="website" placeholder="Målgruppe, stil og farver, platform (fx Moodle eller én HTML-fil), sprog, særlige krav …">${esc(p.website||'')}</textarea></div></div>`;
- const ts=shut.has('typer');
- h+=`<div class="card${ts?' shut':''}" data-card="typer"><div class="h" data-act="fold" data-id="typer"><span class="car">▾</span>Egne elementtyper<small>${(p.typer||[]).length}</small></div><div class="b"><div class="hint">Opret typer ud over de faste, fx Rollespil, Ekskursion eller Milepæl. De følger med forløbet, i JSON og i byggeinstruksen.</div>${(p.typer||[]).map(t=>{const c=customType(t);return `<div class="trow">${shapeIcon(c.g)}<span>${esc(c.label)}</span><button class="tb" data-act="editType" data-id="${t.k}" aria-label="Redigér typen">✎</button><button class="tb" data-act="delType" data-id="${t.k}" aria-label="Slet typen">✕</button></div>`}).join('')}<button class="add pri" data-act="newType">+ Ny elementtype</button></div></div>`;
- p.dage.forEach((d,di)=>{const s=shut.has(d.id);h+=`<div class="card${s?' shut':''}" data-card="${d.id}"><div class="h" data-act="fold" data-id="${d.id}"><span class="car">▾</span>Dag ${di+1}${d.titel?' · '+esc(d.titel):''}<small class="sum" data-sum="${d.id}">${esc(fmtMin(daySum(d)))}</small></div><div class="b">
-  <div class="t" style="margin-top:6px"><input class="in" data-id="${d.id}" data-f="titel" value="${esc(d.titel)}" placeholder="Dagens tema" aria-label="Dagens tema">${tools(d.id,'dagen')}</div>
-  <input class="in" data-id="${d.id}" data-f="dato" value="${esc(d.dato)}" placeholder="Dato, fx Mandag 7. dec." aria-label="Dato" style="margin-top:6px;font-size:14px">`;
-  d.emner.forEach(m=>{h+=`<div class="emne"><div class="t"><input class="in" data-id="${m.id}" data-f="titel" value="${esc(m.titel)}" placeholder="Emne" aria-label="Emne">${tools(m.id,'emnet')}</div>${m.elementer.map(rowHtml).join('')}<button class="add" data-act="pick" data-id="${m.id}">+ element</button><button class="add" data-act="addUe" data-id="${m.id}">+ underemne</button>`;
-   m.underemner.forEach(u=>{h+=`<div class="ue"><div class="t"><input class="in" data-id="${u.id}" data-f="titel" value="${esc(u.titel)}" placeholder="Underemne" aria-label="Underemne">${tools(u.id,'underemnet')}</div>${u.elementer.map(rowHtml).join('')}<button class="add" data-act="pick" data-id="${u.id}">+ element</button></div>`});
-   h+='</div>'});
-  h+=`<button class="add pri" data-act="addEmne" data-id="${d.id}">+ emne</button></div></div>`});
- h+=`<button class="add pri" data-act="addDag">+ dag</button>`;
+  <label class="f">Ønsker til websitet</label><textarea class="in" rows="3" data-pf="website" placeholder="Målgruppe, stil og farver, platform (fx Moodle eller én HTML-fil), sprog, særlige krav …">${esc(p.website||'')}</textarea>`;
+ h+=card('grund','Forløbets grundlag',p.laeringsmaal.length+' læringsmål',g);
+ h+=card('typer','Egne elementtyper',(p.typer||[]).length,`<div class="hint">Typer ud over de faste, fx Rollespil, Ekskursion eller Milepæl. De står i paletten og følger med i byggeinstruksen.</div>${(p.typer||[]).map(t=>{const c=customType(t);return `<div class="trow">${shapeIcon(c.g)}<span>${esc(c.label)}</span><button class="tb" data-act="editType" data-id="${t.k}" aria-label="Redigér typen">✎</button><button class="tb" data-act="delType" data-id="${t.k}" aria-label="Slet typen">✕</button></div>`}).join('')}<button class="add pri" data-act="newType">+ Ny elementtype</button>`,true);
+ h+=card('oversigt','Oversigt',p.dage.length+(p.dage.length===1?' dag':' dage'),`<div class="hint">Klik for at vælge. Rækkefølgen ændres ved at trække på tavlen.</div>${outline(p)}`,true);
  $('#panel').innerHTML=h;$('#panel').scrollTop=st;renderPalette();
  if(ak){const q=ak[1]?`[data-id="${ak[0]}"][data-f="${ak[1]}"]`:`[data-pf="${ak[0]}"]`;const n=$('#panel').querySelector(q);if(n){n.focus();try{if(ak[2]!=null)n.setSelectionRange(ak[2],ak[2])}catch(e){}}}}
-function updateSums(){P().dage.forEach(d=>{const n=$(`[data-sum="${d.id}"]`);if(n)n.textContent=fmtMin(daySum(d))})}
+function updateSums(){}
 function renderPlanSel(){const ids=Object.keys(plans).sort((a,b)=>(plans[a].titel||'').localeCompare(plans[b].titel||'','da'));$('#planSel').innerHTML=ids.map(id=>`<option value="${id}"${id===cur?' selected':''}>${esc(plans[id].titel||'Uden titel')}</option>`).join('')}
 function renderAll(){if(!plans[cur])cur=Object.keys(plans)[0];reindex();if(sel&&!idx[sel])sel=null;renderPlanSel();renderPanel();renderBoard()}
-function select(id,fromBoard){sel=sel===id&&!fromBoard?null:id;reindex();const x=idx[id];if(x)shut.delete(x.day.id);renderPanel();renderBoard();if(fromBoard&&sel){const r=$(`[data-row="${id}"]`);if(r&&innerWidth>820)r.scrollIntoView({block:'center',behavior:'smooth'})}}
+function select(id,fromBoard){sel=sel===id&&!fromBoard?null:id;renderPanel();renderBoard();if(sel)$('#panel').scrollTop=0}
 
 /* input i panelet */
 $('#panel').addEventListener('input',e=>{const t=e.target;const p=P();
@@ -421,25 +434,24 @@ $('#panel').addEventListener('input',e=>{const t=e.target;const p=P();
  if(t.dataset.lm)return;const id=t.dataset.id,f=t.dataset.f;if(!id||!f)return;reindex();const x=idx[id];if(!x)return;
  if(f==='type'){change(()=>x.node.type=t.value,'',true);return}
  change(()=>{x.node[f]=f==='min'?(+t.value>0?Math.round(+t.value):null):t.value},id+f,false);
- if(f==='min')updateSums();if(x.kind==='dag'&&f==='titel'){const c=$(`[data-card="${id}"] .h`);if(c){const i=P().dage.indexOf(x.node);c.childNodes[1].textContent='Dag '+(i+1)+(t.value?' · '+t.value:'')}}
+ if(f==='min')updateSums();
  if(x.kind==='lm'){renderBoard()}});
 $('#panel').addEventListener('change',e=>{const t=e.target;if(t.dataset.lm){reindex();const x=idx[t.dataset.id];change(()=>{const s=new Set(x.node.lm);t.checked?s.add(t.dataset.lm):s.delete(t.dataset.lm);x.node.lm=P().laeringsmaal.map(l=>l.id).filter(i=>s.has(i))},'',false)}});
-$('#panel').addEventListener('focusin',e=>{const r=e.target.tagName==='INPUT'&&e.target.closest('.row');if(r&&r.dataset.row!==sel){sel=r.dataset.row;document.querySelectorAll('.row.sel').forEach(n=>n.classList.remove('sel'));r.classList.add('sel');renderBoard()}});
 
 /* ---------- Handlinger ---------- */
 function act(a,id,el){const p=P();reindex();const x=id&&idx[id];
  switch(a){
  case 'fold':shut.has(id)?shut.delete(id):shut.add(id);el.closest('.card').classList.toggle('shut');break;
- case 'sel':select(id);break;
+ case 'sel':select(id,true);break;
+ case 'desel':sel=null;renderPanel();renderBoard();break;
  case 'up':case 'down':if(!x)return;change(()=>{const i=x.arr.indexOf(x.node),j=i+(a==='up'?-1:1);if(j<0||j>=x.arr.length)return;x.arr.splice(i,1);x.arr.splice(j,0,x.node)});break;
  case 'del':if(!x)return;{const what={el:'Elementet',emne:'Emnet',ue:'Underemnet',dag:'Dagen',lm:'Læringsmålet'}[x.kind];change(()=>{x.arr.splice(x.arr.indexOf(x.node),1);if(x.kind==='lm')walkEls(p,e=>e.lm=e.lm.filter(l=>l!==id))});if(sel===id)sel=null;toast(what+' er slettet')}break;
  case 'dupEl':if(!x)return;{const c=clone(x.node);c.id=uid();change(()=>x.arr.splice(x.arr.indexOf(x.node)+1,0,c));select(c.id,true)}break;
- case 'addDag':{const d={id:uid(),titel:'',dato:'',emner:[]};change(()=>p.dage.push(d));focusField(d.id,'titel')}break;
- case 'addEmne':{const m={id:uid(),titel:'',elementer:[],underemner:[]};change(()=>x.node.emner.push(m));focusField(m.id,'titel')}break;
- case 'addUe':{const u={id:uid(),titel:'',elementer:[]};change(()=>x.node.underemner.push(u));focusField(u.id,'titel')}break;
+ case 'addEmne':addAt('emne',null,id,x.node.emner.length);break;
+ case 'addUe':addAt('ue',null,id,x.node.underemner.length);break;
  case 'addLm':{const l={id:uid(),tekst:''};change(()=>p.laeringsmaal.push(l));focusField(l.id,'tekst')}break;
  case 'pick':openPick(id,el);break;
- case 'addEl':{closePick();const owner=pickOwner;const e={id:uid(),type:id,titel:'',min:null,lm:[],note:''};change(()=>idx[owner].node.elementer.push(e));sel=e.id;renderPanel();renderBoard();focusField(e.id,'titel')}break;
+ case 'addEl':{closePick();const owner=pickOwner;const e={id:uid(),type:id,titel:'',min:null,lm:[],note:''};change(()=>idx[owner].node.elementer.push(e));afterAdd('el',e)}break;
  case 'upload':$('#fileIn').value='';$('#fileIn').click();break;
  case 'delSO':change(()=>p.studieordning=null);dropKilde(p.id);break;
  case 'suggest':suggest();break;
@@ -580,6 +592,7 @@ if(saved&&saved.plans&&Object.keys(saved.plans).length){let ex=false;for(const i
 else{const s=sample();plans[s.id]=s;cur=s.id}
 renderAll();
 (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{fitted=false;renderBoard()});
+window.__plan={P:()=>plans[cur],sel:()=>sel,kind:id=>idx[id]&&idx[id].kind,node:id=>idx[id]&&idx[id].node};/* til test */
 startDb();
 }
 </script>

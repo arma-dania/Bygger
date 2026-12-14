@@ -14,35 +14,47 @@ window.claude={use:async n=>n==='db'?db:n==='sample'?sample:n==='downloads'?{sav
 await ctx.addInitScript(MOCK);const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&errs.push(m.text()));
 await p.goto(URL);await p.waitForTimeout(1500);
 await p.screenshot({path:OUT+'1-start.png'});
-// new plan
+// nyt forløb bygget med paletten (klik) og panelet for det valgte
+const M=()=>p.evaluate(()=>{const q=__plan.P();let el=0,ue=0,em=0;q.dage.forEach(d=>d.emner.forEach(m=>{em++;el+=m.elementer.length;m.underemner.forEach(u=>{ue++;el+=u.elementer.length})}));return {dage:q.dage.length,em,ue,el,sel:__plan.kind(__plan.sel())}});
 await p.click('[data-act=newPlan]');await p.waitForTimeout(100);await p.keyboard.type('Testforløb');
-await p.click('[data-act=addEmne]');await p.waitForTimeout(100);await p.keyboard.type('Emne A');
-await p.click('.emne [data-act=addUe]');await p.waitForTimeout(100);await p.keyboard.type('Under 1');
+console.log('tomt panel har hjælp',await p.isVisible('.empty-insp'));
+await p.click('.pi[data-kind=emne]');await p.waitForTimeout(100);await p.keyboard.type('Emne A');
+await p.click('.insp [data-act=addUe]');await p.waitForTimeout(100);await p.keyboard.type('Under 1');
 const types=['oplaeg','oevelse','quiz','padlet','opsamling','leverance'];
-for(const t of types){await p.click('.ue [data-act=pick]');await p.click(`#pick [data-id=${t}]`);await p.waitForTimeout(100);await p.keyboard.type('Element '+t);}
-await p.fill('.row:nth-of-type(1) .mi','30').catch(()=>{});
-const mis=await p.$$('.mi');await mis[1].fill('45');
-await p.click('[data-act=addDag]');await p.waitForTimeout(100);await p.keyboard.type('Dag to');
-await p.click('[data-card]:last-of-type [data-act=addEmne]').catch(async()=>{const bs=await p.$$('[data-act=addEmne]');await bs[bs.length-1].click()});await p.waitForTimeout(100);await p.keyboard.type('Emne B');
+for(const t of types){await p.click(`.pi[data-type=${t}]`);await p.waitForTimeout(100);await p.keyboard.type('Element '+t);}
+await p.fill('.insp [data-f=min]','45');
+console.log('efter elementer',JSON.stringify(await M()));
+await p.click('.pi[data-kind=dag]');await p.waitForTimeout(100);await p.keyboard.type('Dag to');
+await p.click('.insp [data-act=addEmne]');await p.waitForTimeout(100);await p.keyboard.type('Emne B');
+console.log('efter dag to',JSON.stringify(await M()));
 await p.waitForTimeout(400);
 // LM + grundlag
 await p.click('[data-act=addLm]');await p.waitForTimeout(100);await p.keyboard.type('Kan teste ting');
 await p.setInputFiles('#fileIn',OUT+'so.txt');await p.waitForTimeout(500);
 await p.click('[data-act=suggest]');await p.waitForTimeout(500);await p.click('#dlg [data-x=add]');
 console.log('prompt has SO:',/Studieordning for markeds/.test(await p.evaluate(()=>window.__prompt)));
-// select first element and tick L1
-await p.click('.row [data-act=sel]');await p.click('.lms input');await p.waitForTimeout(300);
+// vælg første element på tavlen og sæt L1
 await p.click('[data-act=fit]');await p.waitForTimeout(300);
+await p.click('#sv .el');await p.waitForTimeout(150);console.log('valgt på tavlen',(await M()).sel);
+await p.click('.insp .lms input');await p.waitForTimeout(300);
+console.log('L1 sat',await p.evaluate(()=>__plan.node(__plan.sel()).lm.length));
+// emne vælges fra tavlen
+await p.click('#sv .emh');await p.waitForTimeout(150);console.log('emne valgt',(await M()).sel,await p.inputValue('.insp [data-f=titel]'));
+await p.click('#sv .el');await p.waitForTimeout(150);
 await p.screenshot({path:OUT+'2-test.png'});
-// drag element on board to second day
-const before=await p.evaluate(()=>document.querySelectorAll('.ue .row').length);
+// træk element på tavlen til anden dag
+const cnt=()=>p.evaluate(()=>__plan.P().dage[0].emner[0].underemner[0].elementer.length);
+const before=await cnt();
 const el=await p.$('#sv .el');const bb=await el.boundingBox();
 const ph=await p.$$('#sv .ph');const tb=await ph[ph.length-1].boundingBox();
 await p.mouse.move(bb.x+20,bb.y+10);await p.mouse.down();await p.mouse.move(bb.x+40,bb.y+30,{steps:5});await p.mouse.move(tb.x+30,tb.y+15,{steps:10});await p.mouse.up();await p.waitForTimeout(300);
-const after=await p.evaluate(()=>document.querySelectorAll('.ue .row').length);
-console.log('drag rows in ue',before,'->',after);
+console.log('drag rows in ue',before,'->',await cnt());
 await p.click('[data-act=undo]');await p.waitForTimeout(200);
-console.log('after undo',await p.evaluate(()=>document.querySelectorAll('.ue .row').length));
+console.log('after undo',await cnt());
+// slet via panelet og fortryd
+await p.click('#sv .el');await p.click('.insp [data-act=del]');await p.waitForTimeout(150);const ad=await cnt();await p.click('[data-act=undo]');await p.waitForTimeout(150);console.log('slet/fortryd',ad,await cnt());
+// oversigt
+await p.click('[data-card=oversigt] .h');await p.click('.ol.m');console.log('oversigt vælger',(await M()).sel);
 await p.waitForTimeout(1500);
 console.log('db writes',await p.evaluate(()=>window.__writes),'docs',await p.evaluate(()=>Object.keys(window.__store)));
 // export
@@ -68,8 +80,7 @@ await p.screenshot({path:path.join(__dirname,'out','6-ai.png')});await b.close()
 (async()=>{const {chromium}=require('playwright');const path=require('path');const b=await chromium.launch();const p=await b.newPage({viewport:{width:1440,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto('file://'+path.resolve(__dirname,'../index.html'));await p.waitForTimeout(900);
 const dragTo=async(sel,x,y)=>{if(x<0)return;const h=await p.$(sel);await h.scrollIntoViewIfNeeded();const bb=await h.boundingBox();await p.mouse.move(bb.x+20,bb.y+bb.height/2);await p.mouse.down();await p.mouse.move(bb.x+60,bb.y+20,{steps:4});await p.mouse.move(x,y,{steps:12});await p.mouse.up();await p.waitForTimeout(250)};
-const count=()=>p.evaluate(()=>{const pl=Object.values(JSON.parse(localStorage.getItem('uplan.v1')||'{"plans":{}}').plans);return null});
-const st=()=>p.evaluate(()=>({dage:document.querySelectorAll('[data-card]').length-2,emner:document.querySelectorAll('.emne').length,ue:document.querySelectorAll('.ue').length,rows:document.querySelectorAll('.row').length}));
+const st=()=>p.evaluate(()=>{const q=__plan.P();let el=0,ue=0,em=0;q.dage.forEach(d=>d.emner.forEach(m=>{em++;el+=m.elementer.length;m.underemner.forEach(u=>{ue++;el+=u.elementer.length})}));return {dage:q.dage.length,emner:em,ue,rows:el}});
 const s0=await st();
 // ny dag til højre
 const svb=await (await p.$('#sv')).boundingBox();
@@ -93,7 +104,7 @@ const s4=await st();
 // flyt første emne til sidste dag
 const em=await p.$('#sv .emh');const emb=await em.boundingBox();const ph3=(await p.$$('#sv .sec')).pop();const lb=await ph3.boundingBox();
 await p.mouse.move(emb.x+40,emb.y+10);await p.mouse.down();await p.mouse.move(emb.x+80,emb.y+30,{steps:4});await p.mouse.move(lb.x+lb.width/2,lb.y+lb.height+20,{steps:12});await p.mouse.up();await p.waitForTimeout(300);
-const lastDayEmner=await p.evaluate(()=>{const c=[...document.querySelectorAll('[data-card]')].pop();return c.querySelectorAll('.emne').length});
+const lastDayEmner=await p.evaluate(()=>__plan.P().dage[__plan.P().dage.length-1].emner.length);
 console.log('palet',JSON.stringify([s0,s1,s2,s3,s4]),'emner i sidste dag',lastDayEmner);
 await p.click('[data-act=aiOpen]');const t=await p.inputValue('#aiTxt');console.log('egen type i AI',/Rollespil\*\* \(egen type, rombe\): Et rollespil/.test(t));await p.click('[data-x=close]');
 await p.click('[data-act=fit]');await p.waitForTimeout(200);await p.screenshot({path:path.join(__dirname,'out','7-palet.png')});console.log('palet fejl',errs);await b.close()})();
