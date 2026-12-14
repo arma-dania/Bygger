@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Undervisningsplanlægger</title>
-<meta name="claude:search" content="En undervisningsplanlægger, der tegner et forløb på flere dage som et whiteboard. Man skriver dage, emner og underemner, vælger didaktiske elementer som oplæg, øvelse, quiz, Padlet eller opsamling og ser dem som rektangler, sekskanter og cirkler i kolonner. Studieordning, læringsmål og instruktion kan lægges ind, og elementer kobles til læringsmål. Ligner et kanban- eller storyboard-værktøj til lektionsplanlægning.">
+<meta name="claude:search" content="En undervisningsplanlægger, der tegner et forløb på flere dage som et whiteboard. Man skriver dage, emner og underemner, vælger didaktiske elementer som oplæg, øvelse, quiz, Padlet eller opsamling og ser dem som rektangler, sekskanter og cirkler i kolonner. Studieordning, læringsmål og instruktion kan lægges ind, og elementer kobles til læringsmål. Strukturen kan eksporteres som en byggeinstruks til en AI, der bygger et undervisningswebsite. Ligner et kanban- eller storyboard-værktøj til lektionsplanlægning.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -21,6 +21,10 @@ header h1{font-size:19px;margin:0 8px 0 0;font-weight:600;white-space:nowrap}
 header select,header .hb{font-size:14px;border-radius:8px;border:1px solid #3a3e46;background:#22252c;color:#fff;padding:7px 11px;min-height:36px}
 header select{max-width:260px}
 header .sp{flex:1}
+header .hb.ai{background:#f08a24;border-color:#f08a24;color:#16181d;font-weight:600}
+#aiTxt{font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;min-height:280px;white-space:pre}
+dialog.wide{width:min(820px,calc(100vw - 24px))}
+.opt{display:flex;gap:8px;align-items:center;font-size:14px;margin:6px 0}
 #status{font-size:13px;color:#b9bcc4;white-space:nowrap}
 .menu{position:relative}
 .menu>div{position:absolute;right:0;top:calc(100% + 6px);background:var(--pan);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px #0003;padding:6px;min-width:200px;z-index:20;display:none}
@@ -113,6 +117,7 @@ dialog .act{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-w
   <h1>Undervisningsplanlægger</h1>
   <select id="planSel" aria-label="Vælg forløb"></select>
   <button class="hb" data-act="newPlan">+ Nyt forløb</button>
+  <button class="hb ai" data-act="aiOpen" title="Lav en byggeinstruks til Claude, Gemini, Copilot eller ChatGPT">✦ Byg website med AI</button>
   <span class="menu" id="planMenu"><button class="hb" data-act="menu" aria-label="Flere valg for forløbet">⋯</button><div>
     <button data-act="dupPlan">Dupliker forløbet</button>
     <button data-act="delPlan">Slet forløbet</button>
@@ -125,6 +130,7 @@ dialog .act{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-w
     <button data-act="png" class="dl">Hent tavlen som PNG</button>
     <button data-act="json" class="dl">Hent forløbet som JSON</button>
     <button data-act="copyJson">Kopiér forløbet som JSON</button>
+    <button data-act="aiOpen">Byggeinstruks til AI (website) …</button>
     <button data-act="importOpen">Indlæs forløb fra JSON</button>
   </div></span>
 </header>
@@ -183,9 +189,9 @@ function sample(){
     {id:uid(),titel:'Refleksion',elementer:[E('refleksion','Hvor holder modellen ikke?',15,[L[2]])]}]},
    {id:uid(),titel:'Aflevering',elementer:[E('tekst','Krav til analysen',5,[L[2]]),E('leverance','Kort analyse af en markedssag',5,[L[2]])],underemner:[]}]}]};
 }
-function blankPlan(){return {id:uid(),titel:'Nyt forløb',beskrivelse:'',instruktion:'',studieordning:null,laeringsmaal:[],dage:[{id:uid(),titel:'',dato:'',emner:[]}]}}
+function blankPlan(){return {id:uid(),titel:'Nyt forløb',beskrivelse:'',instruktion:'',website:'',studieordning:null,laeringsmaal:[],dage:[{id:uid(),titel:'',dato:'',emner:[]}]}}
 function normalize(p){
- const o={id:p.id||uid(),titel:String(p.titel||'Forløb'),beskrivelse:String(p.beskrivelse||''),instruktion:String(p.instruktion||''),studieordning:p.studieordning&&p.studieordning.navn?{navn:String(p.studieordning.navn),tegn:+p.studieordning.tegn||0}:null,
+ const o={id:p.id||uid(),titel:String(p.titel||'Forløb'),beskrivelse:String(p.beskrivelse||''),instruktion:String(p.instruktion||''),website:String(p.website||''),studieordning:p.studieordning&&p.studieordning.navn?{navn:String(p.studieordning.navn),tegn:+p.studieordning.tegn||0}:null,
   laeringsmaal:(p.laeringsmaal||[]).map(l=>({id:l.id||uid(),tekst:String(l.tekst||'')})),dage:[]};
  if(p.eksempel)o.eksempel=true;
  const el=a=>(a||[]).map(e=>({id:e.id||uid(),type:TYPES[e.type]?e.type:'f-andet',titel:String(e.titel||''),min:+e.min>0?Math.round(+e.min):null,lm:Array.isArray(e.lm)?e.lm.map(String):[],note:String(e.note||''),...(e.navn?{navn:String(e.navn)}:{})}));
@@ -334,7 +340,8 @@ function renderPanel(){const p=P();if(!p)return;reindex();const a=document.activ
  h+=`<button class="add" data-act="upload">⇪ ${p.studieordning?'Upload en anden':'Upload studieordning'} (PDF, Word, tekst)</button>`;
  if(sampleFn)h+=`<button class="add pri" data-act="suggest">✦ Foreslå læringsmål${p.studieordning?' ud fra studieordningen':' ud fra forløbet'}</button>`;
  h+=`<label class="f">Læringsmål</label>${p.laeringsmaal.length?'':'<div class="empty">Ingen læringsmål endnu.</div>'}${p.laeringsmaal.map((l,i)=>`<div class="lm"><b>L${i+1}</b><textarea class="in" rows="2" data-id="${l.id}" data-f="tekst" placeholder="Kan …" aria-label="Læringsmål ${i+1}">${esc(l.tekst)}</textarea>${tools(l.id,'læringsmål')}</div>`).join('')}<button class="add" data-act="addLm">+ læringsmål</button>
-  <label class="f">Instruktion og forklaring til forløbet</label><textarea class="in" rows="4" data-pf="instruktion" placeholder="Hvordan forløbet er tænkt, hvad de studerende skal vide, praktiske forhold …">${esc(p.instruktion)}</textarea></div></div>`;
+  <label class="f">Instruktion og forklaring til forløbet</label><textarea class="in" rows="4" data-pf="instruktion" placeholder="Hvordan forløbet er tænkt, hvad de studerende skal vide, praktiske forhold …">${esc(p.instruktion)}</textarea>
+  <label class="f">Ønsker til websitet</label><textarea class="in" rows="3" data-pf="website" placeholder="Målgruppe, stil og farver, platform (fx Moodle eller én HTML-fil), sprog, særlige krav …">${esc(p.website||'')}</textarea></div></div>`;
  p.dage.forEach((d,di)=>{const s=shut.has(d.id);h+=`<div class="card${s?' shut':''}" data-card="${d.id}"><div class="h" data-act="fold" data-id="${d.id}"><span class="car">▾</span>Dag ${di+1}${d.titel?' · '+esc(d.titel):''}<small class="sum" data-sum="${d.id}">${esc(fmtMin(daySum(d)))}</small></div><div class="b">
   <div class="t" style="margin-top:6px"><input class="in" data-id="${d.id}" data-f="titel" value="${esc(d.titel)}" placeholder="Dagens tema" aria-label="Dagens tema">${tools(d.id,'dagen')}</div>
   <input class="in" data-id="${d.id}" data-f="dato" value="${esc(d.dato)}" placeholder="Dato, fx Mandag 7. dec." aria-label="Dato" style="margin-top:6px;font-size:14px">`;
@@ -388,6 +395,7 @@ function act(a,id,el){const p=P();reindex();const x=id&&idx[id];
  case 'json':closeMenus();saveFile(fname('json'),JSON.stringify(exportObj(),null,2));break;
  case 'copyJson':closeMenus();navigator.clipboard.writeText(JSON.stringify(exportObj(),null,2)).then(()=>toast('Forløbet er kopieret som JSON',true),()=>toast('Kunne ikke kopiere',true));break;
  case 'importOpen':closeMenus();importDlg();break;
+ case 'aiOpen':closeMenus();aiDlg();break;
  case 'zin':zoomAt(1.2,sv.clientWidth/2,sv.clientHeight/2);break;case 'zout':zoomAt(1/1.2,sv.clientWidth/2,sv.clientHeight/2);break;
  case 'z100':zoomAt(1/view.k,sv.clientWidth/2,sv.clientHeight/2);break;case 'fit':fit(true);break;
  case 'tab':showTab(el.dataset.v);break;
@@ -431,7 +439,7 @@ async function copyKilde(a,b){const k=await getKilde(a);if(k)saveKilde(b,k)}
 
 /* ---------- Læringsmål foreslået af Claude ---------- */
 let sugCtl=null;
-async function suggest(){const p=P();const dlg=$('#dlg');dlg.innerHTML=`<h2>Forslag til læringsmål</h2><div id="sugBody" class="hint">Claude læser ${p.studieordning?'studieordningen':'forløbet'} … det kan tage et halvt minut.</div><div class="act"><button class="btn" data-x="close">Luk</button><button class="btn pri" data-x="add" disabled>Tilføj valgte</button></div>`;dlg.showModal();
+async function suggest(){const p=P();const dlg=$('#dlg');dlg.className='';dlg.innerHTML=`<h2>Forslag til læringsmål</h2><div id="sugBody" class="hint">Claude læser ${p.studieordning?'studieordningen':'forløbet'} … det kan tage et halvt minut.</div><div class="act"><button class="btn" data-x="close">Luk</button><button class="btn pri" data-x="add" disabled>Tilføj valgte</button></div>`;dlg.showModal();
  sugCtl=new AbortController();const k=p.studieordning?await getKilde(p.id):null;
  const plan=p.dage.map((d,i)=>`Dag ${i+1} ${d.titel}: `+d.emner.map(m=>m.titel+(m.underemner.length?' ('+m.underemner.map(u=>u.titel).join(', ')+')':'')).join('; ')).join('\n');
  const prompt=`Du hjælper en underviser på en videregående uddannelse med at formulere læringsmål til et forløb.
@@ -455,14 +463,40 @@ $('#dlg').addEventListener('click',e=>{const x=e.target.dataset.x;const dlg=$('#
  if(x==='add'){const p=P();const picks=[...dlg.querySelectorAll('.sug input:checked')].map(c=>dlg._list[+c.dataset.i].tekst);change(()=>picks.forEach(t=>p.laeringsmaal.push({id:uid(),tekst:String(t)})));dlg.close();toast(picks.length+' læringsmål tilføjet')}
  if(x==='ok'){dlg._ok&&dlg._ok();dlg.close()}
  if(x==='import'){doImport($('#impTxt').value)}
- if(x==='impFile'){$('#jsonIn').value='';$('#jsonIn').click()}});
-function confirmDlg(title,body,okLabel,ok){const d=$('#dlg');d.innerHTML=`<h2></h2><p></p><div class="act"><button class="btn" data-x="close">Annullér</button><button class="btn pri" data-x="ok"></button></div>`;d.querySelector('h2').textContent=title;d.querySelector('p').textContent=body;d.querySelector('[data-x=ok]').textContent=okLabel;d._ok=ok;d.showModal()}
+ if(x==='impFile'){$('#jsonIn').value='';$('#jsonIn').click()}
+ if(x==='aiCopy'){navigator.clipboard.writeText($('#aiTxt').value).then(()=>toast('Byggeinstruksen er kopieret',true),()=>{$('#aiTxt').select();toast('Markér teksten og kopiér med Ctrl+C',true)})}
+ if(x==='aiDl'){saveFile(fname('md'),$('#aiTxt').value)}});
+function confirmDlg(title,body,okLabel,ok){const d=$('#dlg');d.className='';d.innerHTML=`<h2></h2><p></p><div class="act"><button class="btn" data-x="close">Annullér</button><button class="btn pri" data-x="ok"></button></div>`;d.querySelector('h2').textContent=title;d.querySelector('p').textContent=body;d.querySelector('[data-x=ok]').textContent=okLabel;d._ok=ok;d.showModal()}
 
 /* ---------- Import og eksport ---------- */
+/* ---------- Byggeinstruks til AI ---------- */
+const BUILD={tekst:'En læsevenlig tekstsektion, der forklarer begrebet trin for trin med eksempler.',oplaeg:'En oplægssektion med nøglepunkter, gerne som korte slides eller trin, som underviseren kan gennemgå.',video:'En videoboks med plads til en indlejret video (link indsættes af underviseren) og 2–3 spørgsmål til videoen.',animation:'En animation (SVG eller CSS) der viser processen bevæge sig trin for trin, med afspil/pause og en kort tekst.',graf:'En figur eller graf tegnet som SVG med akser, forklaring og en kort billedtekst.',case:'Et case-kort med en kort, realistisk case og spørgsmål, der kobler den til begreberne.','f-andet':'En formidlingssektion, der passer til typens navn.',
+oevelse:'Et interaktivt arbejdsark med felter, hvor de studerende skriver svar (svar gemmes i browseren), og en vejledning.',opgave:'En opgavebeskrivelse med formål, fremgangsmåde, krav og tidsramme.',simulering:'En interaktiv simulering med skydere eller knapper, hvor de studerende ændrer forudsætninger og ser resultatet ændre sig.',gruppe:'En gruppeopgave med roller, diskussionsspørgsmål og hvad gruppen skal nå frem til.','a-andet':'En aktivitet, der passer til typens navn.',
+refleksion:'Et refleksionsspørgsmål med et tekstfelt til svaret (gemmes i browseren).',quiz:'En quiz med 4–6 spørgsmål, svarmuligheder og øjeblikkelig feedback med forklaring.','r-andet':'En refleksions- eller testaktivitet, der passer til typens navn.',
+padlet:'En boks med link til Padlet (underviseren indsætter linket) og instruktion om, hvad der skal lægges op.',whiteboard:'En boks med link til et online whiteboard (underviseren indsætter linket) og instruktion til arbejdet.',menti:'En boks med link og kode til Mentimeter/Kahoot (indsættes af underviseren) og spørgsmålene, der stilles.','v-andet':'En boks med link til værktøjet og instruktion om brugen.',
+opsamling:'En tydelig opsamlingsboks, der samler dagens/emnets pointer og forbinder dem med læringsmålene.',leverance:'En tydelig afleveringsboks med hvad der skal afleveres, krav, tjekliste og frist.'};
+function aiMarkdown(p,kilde){const lm=id=>{const i=p.laeringsmaal.findIndex(l=>l.id===id);return i<0?null:'L'+(i+1)};const used=new Set();let n=0;
+ const el=e=>{used.add(e.type);n++;const meta=[typeLabel(e),e.min?e.min+' min':null,...e.lm.map(lm).filter(Boolean)].filter(Boolean).join(' · ');return `${n}. **${e.titel||typeLabel(e)}** – ${meta}`+(e.note?`\n   Note: ${e.note.replace(/\n+/g,' ')}`:'')};
+ let m=`# Byg et undervisningswebsite: ${p.titel}\n\nByg et website til undervisningsforløbet nedenfor. Strukturen, rækkefølgen og typen af hvert didaktisk element er bestemt af underviseren og skal følges. Skriv indholdet (tekster, spørgsmål, cases, quizzer osv.) ud fra titler, noter og læringsmål. Indhold, du selv skriver, skal være fagligt korrekt og må gerne markeres som udkast, så underviseren kan rette det.\n`;
+ if(p.beskrivelse)m+=`\n## Om forløbet\n\n${p.beskrivelse}\n`;
+ if(p.instruktion)m+=`\n## Underviserens instruktion\n\n${p.instruktion}\n`;
+ if(p.laeringsmaal.length)m+=`\n## Læringsmål\n\n${p.laeringsmaal.map((l,i)=>`- **L${i+1}:** ${l.tekst}`).join('\n')}\n`;
+ m+=`\n## Struktur og rækkefølge\n\n${p.dage.length} dage. Hver dag har emner, og et emne kan have underemner. Elementerne står i den rækkefølge, de skal bruges. L-mærkerne viser, hvilke læringsmål elementet træner.\n`;
+ p.dage.forEach((d,di)=>{n=0;const tot=daySum(d);m+=`\n### Dag ${di+1}${d.titel?' · '+d.titel:''}\n`;const sub=[d.dato,tot?fmtMin(tot)+' planlagt':null].filter(Boolean).join(' · ');if(sub)m+=`_${sub}_\n`;
+  d.emner.forEach(em=>{m+=`\n#### Emne: ${em.titel||'Uden titel'}\n\n`;if(em.elementer.length)m+=em.elementer.map(el).join('\n')+'\n';em.underemner.forEach(u=>{m+=`\n**Underemne: ${u.titel||'Uden titel'}**\n\n`+(u.elementer.length?u.elementer.map(el).join('\n')+'\n':'(ingen elementer endnu)\n')})})});
+ m+=`\n## Sådan bygges hvert element\n\n`+[...used].map(t=>`- **${TYPES[t].label}** (${TYPES[t].g.navn.toLowerCase()}): ${BUILD[t]}`).join('\n')+'\n';
+ m+=`\n## Krav til websitet\n\n- Forside med forløbets titel, beskrivelse, læringsmål og en oversigt over dagene.\n- Én side eller sektion pr. dag, emner som overskrifter, underemner som underoverskrifter og elementerne i præcis den rækkefølge, de står ovenfor.\n- Vis hvert elements type, varighed og læringsmål (L1, L2 …) diskret ved elementet.\n- Giv de fem grupper hver sit visuelle udtryk: formidling, aktivitet, refleksion og test, værktøj, samt opsamling og leverance (fremhævet, fx rund eller med stærk farve).\n- Navigation mellem dagene, fremgang pr. dag og afkrydsning af elementer, der er gennemført (gemmes i browseren).\n- Mobilvenligt, tilgængeligt (WCAG 2.1 AA), på dansk, uden login og uden eksterne afhængigheder, der ikke er nødvendige.\n- Hvor et link mangler (video, Padlet, Mentimeter …), lav en tydelig pladsholder, som underviseren kan udfylde.\n`;
+ if(p.website)m+=`\n## Underviserens ønsker til websitet\n\n${p.website}\n`;
+ if(kilde&&kilde.tekst)m+=`\n## Uddrag af studieordningen (${kilde.navn})\n\nBrug det til at sikre, at indholdet passer til uddannelsens niveau og krav.\n\n"""\n${kilde.tekst.slice(0,40000)}\n"""\n`;
+ const data=clone(p);delete data.eksempel;delete data.id;
+ m+=`\n## Data (JSON)\n\nSamme forløb som data, hvis du vil læse strukturen maskinelt.\n\n\`\`\`json\n${JSON.stringify({format:'undervisningsplanlaegger',version:1,forloeb:data})}\n\`\`\`\n`;
+ return m}
+async function aiDlg(){const p=P();const d=$('#dlg');d.className='wide';d.innerHTML=`<h2>Byg website med AI</h2><p class="hint">Kopiér byggeinstruksen, og sæt den ind i Claude, Gemini, Copilot eller ChatGPT. Den beskriver forløbets struktur, rækkefølge, læringsmål og hvad hvert element skal blive på websitet. Ret gerne i teksten, før du kopierer.</p>${p.studieordning?`<label class="opt"><input type="checkbox" id="aiSO"> Medtag uddrag af studieordningen (${esc(p.studieordning.navn)})</label>`:''}<textarea id="aiTxt" class="in" spellcheck="false" aria-label="Byggeinstruks"></textarea><div class="act"><button class="btn" data-x="close">Luk</button>${downloads?'<button class="btn" data-x="aiDl">Hent som .md</button>':''}<button class="btn pri" data-x="aiCopy">Kopiér instruksen</button></div>`;
+ const fill=async()=>{const k=$('#aiSO')&&$('#aiSO').checked?await getKilde(p.id):null;$('#aiTxt').value=aiMarkdown(p,k)};await fill();$('#aiSO')&&$('#aiSO').addEventListener('change',fill);d.showModal()}
 function exportObj(){const p=clone(P());delete p.eksempel;return {format:'undervisningsplanlaegger',version:1,forloeb:p}}
 const fname=ext=>(P().titel||'forloeb').replace(/[^\wæøåÆØÅ -]+/g,'').trim().replace(/\s+/g,'-').slice(0,60)+'.'+ext;
 async function saveFile(name,data){if(!downloads){toast('Hentning er ikke mulig her. Brug Kopiér som JSON.',true);return}try{await downloads.save({filename:name,data});}catch(e){if(e&&e.code!=='declined')toast('Filen kunne ikke hentes',true)}}
-function importDlg(){const d=$('#dlg');d.innerHTML=`<h2>Indlæs forløb fra JSON</h2><p class="hint">Indsæt JSON, som er kopieret fra planlæggeren, eller vælg en fil. Forløbet lægges ind som et nyt forløb.</p><textarea id="impTxt" class="in" rows="8" placeholder='{"format":"undervisningsplanlaegger", …}'></textarea><div class="act"><button class="btn" data-x="impFile">Vælg fil …</button><button class="btn" data-x="close">Annullér</button><button class="btn pri" data-x="import">Indlæs</button></div>`;d.showModal()}
+function importDlg(){const d=$('#dlg');d.className='';d.innerHTML=`<h2>Indlæs forløb fra JSON</h2><p class="hint">Indsæt JSON, som er kopieret fra planlæggeren, eller vælg en fil. Forløbet lægges ind som et nyt forløb.</p><textarea id="impTxt" class="in" rows="8" placeholder='{"format":"undervisningsplanlaegger", …}'></textarea><div class="act"><button class="btn" data-x="impFile">Vælg fil …</button><button class="btn" data-x="close">Annullér</button><button class="btn pri" data-x="import">Indlæs</button></div>`;d.showModal()}
 $('#jsonIn').addEventListener('change',async e=>{const f=e.target.files[0];if(f){$('#impTxt').value=await f.text()}});
 function doImport(txt){try{const o=JSON.parse(txt);const raw=o.forloeb||o;if(!raw||!Array.isArray(raw.dage))throw 0;const p=normalize(raw);p.id=uid();delete p.eksempel;reid(p);if(plans[cur]&&p.titel===plans[cur].titel)p.titel+=' (indlæst)';plans[p.id]=p;cur=p.id;changed(p.id);$('#dlg').close();fitted=false;renderAll();toast('Forløbet er indlæst',true)}catch(e){toast('Det er ikke et gyldigt forløb i JSON',true)}}
 const EXPORT_CSS=`.t1{fill:#16181d}.t2{fill:#62666f}.sec{fill:#fff;stroke:#dedbd2}.grd{fill:#efede6;stroke:#dedbd2}.ln{stroke:#16181d}.ph{fill:none;stroke:#cfccc2;stroke-dasharray:5 5}.lmb{fill:#16181d}.lmt{fill:#fff}text{font-family:Outfit,'Segoe UI',Helvetica,Arial,sans-serif}`;

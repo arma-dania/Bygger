@@ -59,3 +59,8 @@ const m=await b.newPage({viewport:{width:390,height:800},deviceScaleFactor:1});a
 console.log('mobile overflow',await m.evaluate(()=>document.documentElement.scrollWidth));
 const d=await b.newPage({viewport:{width:1440,height:900},colorScheme:'dark'});await d.goto(URL);await d.waitForTimeout(1200);await d.screenshot({path:OUT+'5-dark.png'});
 await b.close()})();
+// Byggeinstruks til AI
+(async()=>{const {chromium}=require('playwright');const path=require('path');const b=await chromium.launch();const p=await b.newPage({viewport:{width:1280,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+path.resolve(__dirname,'../index.html'));await p.waitForTimeout(800);await p.click('[data-act=aiOpen]');await p.waitForTimeout(300);
+const t=await p.inputValue('#aiTxt');console.log('ai prompt ok',/## Struktur og rækkefølge/.test(t)&&/### Dag 1/.test(t)&&/\*\*Quiz\*\*/.test(t)&&/```json/.test(t),'længde',t.length,'fejl',errs);
+await p.screenshot({path:path.join(__dirname,'out','6-ai.png')});await b.close()})();
