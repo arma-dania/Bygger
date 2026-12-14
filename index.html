@@ -81,7 +81,8 @@ textarea.in{resize:vertical;line-height:1.45}
 .insp.empty-insp{border:1px dashed var(--secb);color:var(--mut);font-size:14px}
 .insp.empty-insp p{margin:4px 0 2px}.insp.empty-insp b{color:var(--ink)}
 .ih{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-weight:600}
-.ih small{flex-basis:100%;font-weight:400;color:var(--mut);font-size:12.5px}
+.ih .in{flex:1;font-size:19px;font-weight:600;border-color:transparent;background:transparent;padding:4px 6px;margin-left:-6px}
+.ih .in:hover,.ih .in:focus{border-color:var(--line);background:var(--field)}
 .two{display:grid;grid-template-columns:1fr 96px;gap:8px}
 .ia{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin-top:8px}
 .ia .sp{flex:1}
@@ -409,22 +410,19 @@ $('#pal').addEventListener('keydown',e=>{const it=e.target.closest('.pi');if(it&
 function moveEl(eid,owner,i){change(()=>{reindex();const from=idx[eid],to=idx[owner];if(!from||!to)return;const k=from.arr.indexOf(from.node);from.arr.splice(k,1);to.node.elementer.splice(Math.min(i,to.node.elementer.length),0,from.node)},'',true);sel=eid;renderPanel();renderBoard()}
 
 /* ---------- Panel ---------- */
-function crumb(x){const p=P();const di=p.dage.indexOf(x.day);const parts=['Dag '+(di+1)+(x.day.titel?' · '+x.day.titel:'')];if(x.kind==='emne'||x.kind==='ue'||x.kind==='el'){const em=x.kind==='emne'?null:(x.kind==='ue'?x.owner:(idx[x.owner.id].kind==='emne'?x.owner:idx[x.owner.id].owner));if(em)parts.push(em.titel||'Emne uden titel');if(x.kind==='el'&&idx[x.owner.id].kind==='ue')parts.push(x.owner.titel||'Underemne')}return parts.map(esc).join(' › ')}
 function moveTools(id,label){return `<button class="tb" data-act="up" data-id="${id}" aria-label="Flyt ${label} op" title="Flyt op">↑</button><button class="tb" data-act="down" data-id="${id}" aria-label="Flyt ${label} ned" title="Flyt ned">↓</button>`}
 function inspector(){const x=sel&&idx[sel];if(!x||x.kind==='lm')return `<div class="insp empty-insp"><b>Byg forløbet på tavlen</b><p>Træk <i>Dag</i>, <i>Emne</i>, <i>Underemne</i> og elementer ind fra paletten. Klik på noget på tavlen for at rette det her.</p></div>`;
  const n=x.node,id=n.id;let h=`<div class="insp" data-insp="${id}">`;
- if(x.kind==='el'){const t=typeOf(n);h+=`<div class="ih">${shapeIcon(t.g)}<span>${esc(typeLabel(n))}</span><small>${crumb(x)}</small></div>
-  <label class="f">Titel</label><input class="in" data-id="${id}" data-f="titel" value="${esc(n.titel)}" placeholder="${esc(typeLabel(n))}">
+ if(x.kind==='el'){const t=typeOf(n);h+=`<div class="ih">${shapeIcon(t.g)}<input class="in" data-id="${id}" data-f="titel" value="${esc(n.titel)}" placeholder="${esc(typeLabel(n))}" aria-label="Titel"></div>
   <div class="two"><div><label class="f">Type</label><select class="in" data-id="${id}" data-f="type" aria-label="Type">${GROUPS.map(g=>`<optgroup label="${g.navn}">${g.typer.map(([k,l])=>`<option value="${k}"${k===n.type?' selected':''}>${l}</option>`).join('')}</optgroup>`).join('')}${(P().typer||[]).length?`<optgroup label="Egne typer">${P().typer.map(c=>`<option value="${c.k}"${c.k===n.type?' selected':''}>${esc(c.label)}</option>`).join('')}</optgroup>`:''}</select></div>
   <div class="mn"><label class="f">Minutter</label><input class="in" data-id="${id}" data-f="min" type="number" min="0" step="5" inputmode="numeric" value="${n.min||''}" placeholder="–"></div></div>`;
   if(/andet/.test(t.k))h+=`<label class="f">Navn på typen</label><input class="in" data-id="${id}" data-f="navn" value="${esc(n.navn||'')}" placeholder="fx Rollespil">`;
   h+=`<label class="f">Note</label><textarea class="in" rows="3" data-id="${id}" data-f="note" placeholder="Formål, instruktion, materialer, link …">${esc(n.note)}</textarea>`;
   h+=`<div class="ia">${moveTools(id,'elementet')}<button class="tb" data-act="dupEl" data-id="${id}" title="Dupliker">⧉ Dupliker</button><span class="sp"></span><button class="tb del" data-act="del" data-id="${id}">✕ Slet</button></div>`}
- else{const nm={dag:'Dag '+(P().dage.indexOf(n)+1),emne:'Emne',ue:'Underemne'}[x.kind];
-  h+=`<div class="ih"><span>${nm}</span><small>${x.kind==='dag'?esc(fmtMin(daySum(n))+' planlagt'):crumb(x)}</small></div>
-  <label class="f">${x.kind==='dag'?'Dagens tema':'Titel'}</label><input class="in" data-id="${id}" data-f="titel" value="${esc(n.titel)}" placeholder="${x.kind==='dag'?'fx Markedet':x.kind==='emne'?'Emne':'Underemne'}">`;
+ else{const nm={dag:'dagen',emne:'emnet',ue:'underemnet'}[x.kind];
+  h+=`<div class="ih"><input class="in" data-id="${id}" data-f="titel" value="${esc(n.titel)}" placeholder="${x.kind==='dag'?'Dagens tema':x.kind==='emne'?'Emne':'Underemne'}" aria-label="Titel"></div>`;
   if(x.kind==='dag')h+=`<label class="f">Dato</label><input class="in" data-id="${id}" data-f="dato" value="${esc(n.dato)}" placeholder="fx Mandag 7. dec.">`;
-  h+=`<div class="ia">${moveTools(id,nm.toLowerCase())}${x.kind==='dag'?`<button class="tb" data-act="addEmne" data-id="${id}">+ emne</button>`:`<button class="tb" data-act="pick" data-id="${id}">+ element</button>`}${x.kind==='emne'?`<button class="tb" data-act="addUe" data-id="${id}">+ underemne</button>`:''}<span class="sp"></span><button class="tb del" data-act="del" data-id="${id}">✕ Slet</button></div>`}
+  h+=`<div class="ia">${moveTools(id,nm)}${x.kind==='dag'?`<button class="tb" data-act="addEmne" data-id="${id}">+ emne</button>`:`<button class="tb" data-act="pick" data-id="${id}">+ element</button>`}${x.kind==='emne'?`<button class="tb" data-act="addUe" data-id="${id}">+ underemne</button>`:''}<span class="sp"></span><button class="tb del" data-act="del" data-id="${id}">✕ Slet</button></div>`}
  return h+`<button class="tb done" data-act="desel">Færdig</button></div>`}
 function card(key,title,small,body,defShut){const s=shut.has(key)!==!!defShut;return `<div class="card${s?' shut':''}" data-card="${key}"><div class="h" data-act="fold" data-id="${key}"><span class="car">▾</span>${title}<small>${small}</small></div><div class="b">${body}</div></div>`}
 let drawer=null;try{drawer=localStorage.getItem('uplan.intro')?null:'intro'}catch(e){}

@@ -39,6 +39,7 @@ console.log('prompt has SO:',/Studieordning for markeds/.test(await p.evaluate((
 await p.click('#bar [data-id=forloeb]');await p.waitForTimeout(100);console.log('skuffe lukket',await p.isHidden('#drawer'));
 await p.click('[data-act=fit]');await p.waitForTimeout(300);
 await p.click('#sv .el');await p.waitForTimeout(150);console.log('valgt på tavlen',(await M()).sel);
+console.log('titel i overskriften',await p.isVisible('.insp .ih input[data-f=titel]'),'ingen sti',!/Dag \d/.test(await p.textContent('#insp')));
 console.log('ingen LM ved elementet',await p.isHidden('.insp .lms').catch(()=>true),'ingen LM-mærker på tavlen',(await p.$$eval('#sv .el text',ts=>ts.filter(t=>/^L\d$/.test(t.textContent)).length))===0);
 // indsæt læringsmål fra tekst
 await p.click('#bar [data-id=forloeb]');await p.waitForTimeout(100);await p.click('[data-act=pasteLm]');
