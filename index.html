@@ -256,7 +256,8 @@ let db=null,dbReady=false,canWrite=true,pend={},writing={},deferred=null,downloa
 const P=()=>plans[cur];
 let idx={};
 function reindex(){idx={};CUSTOM={};const p=P();if(!p)return;(p.typer||[]).forEach(t=>CUSTOM[t.k]=customType(t));p.dage.forEach((d,di)=>{idx[d.id]={kind:'dag',node:d,arr:p.dage,day:d};d.emner.forEach(m=>{idx[m.id]={kind:'emne',node:m,arr:d.emner,day:d};m.elementer.forEach(e=>idx[e.id]={kind:'el',node:e,arr:m.elementer,day:d,owner:m});m.underemner.forEach(u=>{idx[u.id]={kind:'ue',node:u,arr:m.underemner,day:d,owner:m};u.elementer.forEach(e=>idx[e.id]={kind:'el',node:e,arr:u.elementer,day:d,owner:u})})})});p.laeringsmaal.forEach(l=>idx[l.id]={kind:'lm',node:l,arr:p.laeringsmaal})}
-const daySum=d=>d.emner.reduce((a,m)=>a+m.elementer.reduce((b,e)=>b+(e.min||0),0)+m.underemner.reduce((b,u)=>b+u.elementer.reduce((c,e)=>c+(e.min||0),0),0),0);
+const emneSum=m=>m.elementer.reduce((b,e)=>b+(e.min||0),0)+m.underemner.reduce((b,u)=>b+u.elementer.reduce((c,e)=>c+(e.min||0),0),0);
+const daySum=d=>d.emner.reduce((a,m)=>a+emneSum(m),0);
 
 /* ---------- Historik ---------- */
 function snap(key){const now=Date.now();if(key&&key===lastKey&&now-lastT<1200){lastT=now;return}lastKey=key||'';lastT=now;undo.push({id:cur,s:JSON.stringify(P())});if(undo.length>150)undo.shift();redo=[]}
@@ -337,7 +338,7 @@ function layout(p,forExport){
   s+=`<text x="${x}" y="${y+46+off}" font-size="14" class="t2">${esc([d.dato,fmtMin(tot)+(tot?' planlagt':'')].filter(Boolean).join(' · '))}</text><rect x="${x-8}" y="${y-4}" width="${COLW+16}" height="${64+off}" rx="8" fill="transparent"${d.id===sel&&!forExport?' class="hsel"':''}/></g><line x1="${x}" x2="${x+COLW}" y1="${y+60+off}" y2="${y+60+off}" class="ln" stroke-width="2"/>`;y+=78+off;
   const D={id:d.id,x0:x,x1:x+COLW,y0:y,emner:[]};days.push(D);
   if(!d.emner.length){s+=`<rect x="${x}" y="${y}" width="${COLW}" height="70" rx="12" class="ph"/><text x="${x+COLW/2}" y="${y+40}" font-size="14" text-anchor="middle" class="t2">Træk et emne hertil</text>`;y+=88}
-  d.emner.forEach(m=>{const top=y;let inner='',yy=y+14;const tl=wrap(m.titel||'Emne uden titel',COLW-2*PAD,17,700);tl.forEach((t,i)=>inner+=`<text x="${x+PAD}" y="${yy+16+i*22}" font-size="17" font-weight="700" class="t1">${esc(t)}</text>`);inner+=`<rect class="emh" data-mid="${m.id}" x="${x}" y="${top}" width="${COLW}" height="${tl.length*22+22}" fill="transparent"/>`;yy+=tl.length*22+12;const M={id:m.id,x0:x,x1:x+COLW,y0:top,ues:[]};
+  d.emner.forEach(m=>{const top=y;let inner='',yy=y+14;const ms=emneSum(m);const tl=wrap(m.titel||'Emne uden titel',COLW-2*PAD-(ms?84:0),17,700);tl.forEach((t,i)=>inner+=`<text x="${x+PAD}" y="${yy+16+i*22}" font-size="17" font-weight="700" class="t1">${esc(t)}</text>`);if(ms)inner+=`<text x="${x+COLW-PAD}" y="${yy+15}" font-size="13" text-anchor="end" class="t2 emsum">${esc(fmtMin(ms))}</text>`;inner+=`<rect class="emh" data-mid="${m.id}" x="${x}" y="${top}" width="${COLW}" height="${tl.length*22+22}" fill="transparent"/>`;yy+=tl.length*22+12;const M={id:m.id,x0:x,x1:x+COLW,y0:top,ues:[]};
    const list=(arr,owner,ph)=>{const L={owner,x0:x,x1:x+COLW,y0:yy,items:[]};if(!arr.length&&ph){inner+=`<rect x="${x+PAD}" y="${yy}" width="${EW}" height="34" rx="6" class="ph"/><text x="${x+PAD+12}" y="${yy+22}" font-size="13" class="t2">Træk et element hertil</text>`;yy+=42}
     arr.forEach(e=>{const [es,h]=drawEl(e,x+PAD,yy,e.id===sel&&!forExport);inner+=es;L.items.push({id:e.id,y0:yy,y1:yy+h});yy+=h+8});L.y1=yy;lists.push(L)};
    list(m.elementer,m.id,!m.underemner.length);
