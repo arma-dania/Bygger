@@ -103,7 +103,7 @@ textarea.in{resize:vertical;line-height:1.45}
 #sv .el{cursor:pointer}
 #sv .dh{cursor:pointer}
 .hsel{stroke:var(--acc)!important;stroke-width:3!important}
-.t1{fill:var(--ink)}.t2{fill:var(--mut)}.sec{fill:var(--sec);stroke:var(--secb)}.grd{fill:var(--gr);stroke:var(--secb)}.ln{stroke:var(--ink)}.ph{fill:none;stroke:var(--secb);stroke-dasharray:5 5}.lmb{fill:var(--ink)}.lmt{fill:var(--pan)}
+.t1{fill:var(--ink)}.t2{fill:var(--mut)}.sec{fill:var(--sec);stroke:var(--secb)}.grd{fill:var(--gr);stroke:var(--secb)}.ln{stroke:var(--ink)}.ph{fill:none;stroke:var(--secb);stroke-dasharray:5 5}.lmb{fill:var(--ink)}.lmt{fill:var(--pan)}.t2.over{fill:#c0392b;font-weight:600}
 .zoom{position:absolute;right:14px;bottom:14px;display:flex;gap:2px;background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:3px;box-shadow:0 2px 8px #0002}
 .zoom button{border:0;background:none;font-size:15px;min-width:40px;height:36px;border-radius:7px}
 .zoom button:hover{background:var(--soft)}
@@ -143,6 +143,22 @@ dialog .act{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-w
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#16181d;color:#fff;padding:10px 14px;border-radius:10px;font-size:14px;display:none;gap:12px;align-items:center;z-index:40;box-shadow:0 8px 24px #0004}
 #toast button{background:none;border:0;color:#ffb366;font-weight:600}
 .empty{color:var(--mut);font-size:13.5px;margin:6px 0}
+header .hb.vd{border-color:#f08a24;color:#ffb366;font-weight:600}
+.tl{display:inline-flex;gap:3px;padding:3px 4px;background:#16181d;border-radius:8px;flex:none;margin-top:2px}.tl i{width:9px;height:9px;border-radius:50%;background:#3b3e45}
+.tl.s-roed i:nth-child(1){background:#e5483a}.tl.s-gul i:nth-child(2){background:#f2b705}.tl.s-groen i:nth-child(3){background:#3cb75a}
+.dots{display:inline-flex;gap:3px;margin-left:2px}.dots i{width:9px;height:9px;border-radius:50%;border:1px solid #0003}
+.krow{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.krow p{margin:2px 0;font-size:14px}
+.aref{display:inline-block;border:0;background:var(--soft);border-radius:6px;padding:0 7px;font-size:12.5px;margin:1px 3px 1px 0;color:var(--ink);text-align:left}.aref:hover{background:var(--sel)}.aref.gone{opacity:.6}
+.kom{font-size:13.5px;margin:5px 0;display:flex;gap:7px;align-items:baseline}.sd{width:9px;height:9px;border-radius:50%;flex:none;transform:translateY(-1px)}
+.fs{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0;font-size:14px;background:var(--pan)}.fs.done{border-color:#2e8b47;background:light-dark(#eef8f0,#16261b)}.fs.afvist{opacity:.6}
+.fs .kk{display:block;color:var(--mut);font-size:12px}.fs b{display:block}.fs ul{margin:4px 0;padding-left:18px;font-size:13px;color:var(--mut)}.fs .fa{display:flex;gap:4px;flex-wrap:wrap;align-items:center}.fs .add{margin:2px 0}.okt{color:#2e8b47;font-weight:600;font-size:13.5px;margin-right:4px}
+.vtop{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-bottom:6px}.vtop>div{flex:1 1 380px}.vtop .opt{margin:6px 0}
+.vbusy{display:flex;gap:10px;align-items:center;padding:20px 0;font-size:15px}
+.prog{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:13.5px}.prog .arr{color:var(--mut)}
+.aisec{border-top:1px solid var(--line);margin-top:10px;padding-top:6px}.aih{font-weight:600;font-size:13px;color:var(--mut)}
+.ask{display:flex;flex-direction:column;gap:4px}.ask .in{font-size:14px;padding:6px 9px}.ask .add{margin:0;align-self:flex-start}
+.svar{font-size:14px;white-space:pre-wrap;background:var(--soft);border-radius:8px;padding:8px 10px;margin-top:6px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;flex:none}@keyframes sp{to{transform:rotate(360deg)}}
 @media (max-width:820px){
   header h1{font-size:17px}
   header select{max-width:100%;flex:1 1 160px}
@@ -163,6 +179,7 @@ dialog .act{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-w
   <select id="planSel" aria-label="Vælg forløb"></select>
   <button class="hb" data-act="newPlan">+ Nyt forløb</button>
   <button class="hb ai" data-act="aiOpen" title="Lav en byggeinstruks til Claude, Gemini, Copilot eller ChatGPT">✦ Byg website med AI</button>
+  <button class="hb vd" data-act="aiReview" title="Få forløbet vurderet ud fra fem didaktiske kriterier">✦ Vurdér didaktikken</button>
   <span class="menu" id="planMenu"><button class="hb" data-act="menu" aria-label="Flere valg for forløbet">⋯</button><div>
     <button data-act="dupPlan">Dupliker forløbet</button>
     <button data-act="delPlan">Slet forløbet</button>
@@ -228,13 +245,13 @@ function sample(){
  studieordning:null,
  laeringsmaal:[{id:L[0],tekst:'Kan forklare, hvad der flytter udbuds- og efterspørgselskurven'},{id:L[1],tekst:'Kan finde ligevægtspris og -mængde grafisk'},{id:L[2],tekst:'Kan anvende modellen på en aktuel markedssag'}],
  dage:[
-  {id:uid(),titel:'Markedet',dato:'',emner:[
+  {id:uid(),titel:'Markedet',dato:'',raadig:180,emner:[
    {id:uid(),titel:'Efterspørgsel',elementer:[],underemner:[
     {id:uid(),titel:'Kurven',elementer:[E('oplaeg','Hvad er efterspørgsel?',15,[L[0]]),E('graf','Efterspørgselskurven',10,[L[0]])]},
     {id:uid(),titel:'Skift i kurven',elementer:[E('oevelse','Hvad flytter kurven? Fem eksempler',20,[L[0]],'To og to: placér hvert eksempel som et skift eller en bevægelse langs kurven.'),E('quiz','Skift eller bevægelse?',10,[L[0]])]}]},
    {id:uid(),titel:'Udbud',elementer:[E('video','Udbud på et fiskemarked',10,[L[0]]),E('simulering','Flyt udbudskurven',20,[L[0]])],underemner:[]},
    {id:uid(),titel:'Ligevægt',elementer:[E('animation','Prisen finder ligevægt',10,[L[1]]),E('opgave','Find ligevægten i tre cases',30,[L[1]]),E('opsamling','Hvad lærte vi i dag?',10)],underemner:[]}]},
-  {id:uid(),titel:'Anvendelse',dato:'',emner:[
+  {id:uid(),titel:'Anvendelse',dato:'',raadig:120,emner:[
    {id:uid(),titel:'Markedet i nyhederne',elementer:[],underemner:[
     {id:uid(),titel:'Analyse',elementer:[E('case','Elprisen om vinteren',10,[L[2]]),E('gruppe','Analysér sagen i grupper',40,[L[2]]),E('padlet','Gruppernes grafer',15,[L[2]])]},
     {id:uid(),titel:'Refleksion',elementer:[E('refleksion','Hvor holder modellen ikke?',15,[L[2]])]}]},
@@ -247,7 +264,7 @@ function normalize(p){
  const ck=new Set(o.typer.map(t=>t.k));
  if(p.eksempel)o.eksempel=true;
  const el=a=>(a||[]).map(e=>({id:e.id||uid(),type:TYPES[e.type]||ck.has(e.type)?e.type:'f-andet',titel:String(e.titel||''),min:+e.min>0?Math.round(+e.min):null,lm:Array.isArray(e.lm)?e.lm.map(String):[],note:String(e.note||''),...(e.navn?{navn:String(e.navn)}:{})}));
- o.dage=(p.dage||[]).map(d=>({id:d.id||uid(),titel:String(d.titel||''),dato:String(d.dato||''),emner:(d.emner||[]).map(m=>({id:m.id||uid(),titel:String(m.titel||''),elementer:el(m.elementer),underemner:(m.underemner||[]).map(u=>({id:u.id||uid(),titel:String(u.titel||''),elementer:el(u.elementer)}))}))}));
+ o.dage=(p.dage||[]).map(d=>({id:d.id||uid(),titel:String(d.titel||''),dato:String(d.dato||''),raadig:+d.raadig>0?Math.round(+d.raadig):null,emner:(d.emner||[]).map(m=>({id:m.id||uid(),titel:String(m.titel||''),elementer:el(m.elementer),underemner:(m.underemner||[]).map(u=>({id:u.id||uid(),titel:String(u.titel||''),elementer:el(u.elementer)}))}))}));
  return o}
 
 /* ---------- Tilstand ---------- */
@@ -311,13 +328,13 @@ function elSize(e){const g=typeOf(e).g;
  return {h:Math.max(base,48,e.min?Math.min(260,26+e.min*1.2):0),tl,nl}}
 function tags(){return ''}
 function drawEl(e,x,y,isSel){const t=typeOf(e),g=t.g,sz=elSize(e),h=sz.h;const sw=isSel?3:1.5,sc=isSel?'#16181d':g.st;const lab=typeLabel(e)+(e.min?' · '+e.min+' min':'');let s=`<g class="el" data-eid="${e.id}">`;
- if(g.form==='circle'||g.form==='diamond'){const r=h/2,cx=x+EW/2,cy=y+r;s+=g.form==='circle'?`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${g.fill}" stroke="${sc}" stroke-width="${sw}"/>`:`<polygon points="${cx},${y} ${cx+r},${cy} ${cx},${y+h} ${cx-r},${cy}" fill="${g.fill}" stroke="${sc}" stroke-width="${sw}" stroke-linejoin="round"/>`;const n=sz.ls.length;let ty=cy-(n*17+14)/2+10;s+=`<text x="${cx}" y="${ty}" font-size="11" text-anchor="middle" fill="#3a1d00">${esc(lab)}</text>`;sz.ls.forEach((l,i)=>s+=`<text x="${cx}" y="${ty+17+i*17}" font-size="14" font-weight="600" text-anchor="middle" fill="#1f1000">${esc(l)}</text>`);s+=tags(e,x+EW,cy-8)}
+ if(g.form==='circle'||g.form==='diamond'){const r=h/2,cx=x+EW/2,cy=y+r;s+=g.form==='circle'?`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${g.fill}" stroke="${sc}" stroke-width="${sw}"/>`:`<polygon points="${cx},${y} ${cx+r},${cy} ${cx},${y+h} ${cx-r},${cy}" fill="${g.fill}" stroke="${sc}" stroke-width="${sw}" stroke-linejoin="round"/>`;const n=sz.ls.length;let ty=cy-(n*17+14)/2+10;s+=`<text x="${cx}" y="${ty}" font-size="11" text-anchor="middle" fill="#3a1d00">${esc(lab)}</text>`;sz.ls.forEach((l,i)=>s+=`<text x="${cx}" y="${ty+17+i*17}" font-size="14" font-weight="600" text-anchor="middle" fill="#1f1000">${esc(l)}</text>`);s+=aiBadge(e.id,cx+r*.72,y+r*.28)}
  else{let tx=x+12,tr=x+EW-6;if(g.form==='hex'){const k=22;s+=`<polygon points="${x+k},${y} ${x+EW-k},${y} ${x+EW},${y+h/2} ${x+EW-k},${y+h} ${x+k},${y+h} ${x},${y+h/2}" fill="${g.fill}" stroke="${sc}" stroke-width="${sw}"/>`;tx=x+28;tr=x+EW-20}
   else s+=`<rect x="${x}" y="${y}" width="${EW}" height="${h}" rx="6" fill="${g.fill}" stroke="${sc}" stroke-width="${sw}"/>`;
-  s+=`<text x="${tx}" y="${y+22}" font-size="12" fill="#4a4e57">${esc(lab)}</text>`;let yy=y+42;sz.tl.forEach(l=>{s+=`<text x="${tx}" y="${yy}" font-size="15" font-weight="500" fill="#16181d">${esc(l)}</text>`;yy+=19});if(sz.nl.length){yy+=2;sz.nl.forEach(l=>{s+=`<text x="${tx}" y="${yy}" font-size="13" fill="#4a4e57">${esc(l)}</text>`;yy+=17})}s+=tags(e,tr,y+9)}
+  s+=`<text x="${tx}" y="${y+22}" font-size="12" fill="#4a4e57">${esc(lab)}</text>`;let yy=y+42;sz.tl.forEach(l=>{s+=`<text x="${tx}" y="${yy}" font-size="15" font-weight="500" fill="#16181d">${esc(l)}</text>`;yy+=19});if(sz.nl.length){yy+=2;sz.nl.forEach(l=>{s+=`<text x="${tx}" y="${yy}" font-size="13" fill="#4a4e57">${esc(l)}</text>`;yy+=17})}s+=aiBadge(e.id,x+EW-8,y+8)}
  return [s+'</g>',h]}
 function layout(p,forExport){
- let s='',lists=[],days=[],emRecs=[],maxY=0;const y0=150;
+ let s='',lists=[],days=[],emRecs=[],maxY=0;const y0=150;MK=forExport?{}:aiMarks();
  s+=`<text x="${X0}" y="44" font-size="30" font-weight="700" class="t1">${esc(p.titel||'Forløb')}</text>`;
  const sub=[p.dage.length+(p.dage.length===1?' dag':' dage'),fmtMin(p.dage.reduce((a,d)=>a+daySum(d),0))+' planlagt'];
  s+=`<text x="${X0}" y="72" font-size="15" class="t2">${esc(sub.join(' · '))}${p.beskrivelse?' · '+esc(wrap(p.beskrivelse,900,15)[0])+(wrap(p.beskrivelse,900,15).length>1?' …':''):''}</text>`;
@@ -333,16 +350,16 @@ function layout(p,forExport){
   if(p.instruktion){inner+=`<text x="${x+PAD}" y="${yy+16}" font-size="17" font-weight="700" class="t1">Instruktion</text>`;yy+=30;wrap(p.instruktion,COLW-2*PAD,14).forEach(t=>{inner+=`<text x="${x+PAD}" y="${yy+13}" font-size="14" class="t1">${esc(t)}</text>`;yy+=19});yy+=6}
   yy+=8;s+=`<rect x="${x}" y="${y}" width="${COLW}" height="${yy-y}" rx="12" class="grd"/>`+inner;maxY=yy;col=1}
  p.dage.forEach((d,di)=>{const x=X0+(col+di)*(COLW+GAP);let y=y0;const tot=daySum(d);
-  const ht=wrap(`Dag ${di+1}${d.titel?' · '+d.titel:''}`,COLW,21,700);
+  const ht=wrap(`Dag ${di+1}${d.titel?' · '+d.titel:''}`,COLW-(MK[d.id]?30:0),21,700);
   s+=`<g class="dh" data-did="${d.id}">`;ht.slice(0,2).forEach((t,i)=>s+=`<text x="${x}" y="${y+22+i*26}" font-size="21" font-weight="700" class="t1">${esc(t)}</text>`);const off=(Math.min(ht.length,2)-1)*26;
-  s+=`<text x="${x}" y="${y+46+off}" font-size="14" class="t2">${esc([d.dato,fmtMin(tot)+(tot?' planlagt':'')].filter(Boolean).join(' · '))}</text><rect x="${x-8}" y="${y-4}" width="${COLW+16}" height="${64+off}" rx="8" fill="transparent"${d.id===sel&&!forExport?' class="hsel"':''}/></g><line x1="${x}" x2="${x+COLW}" y1="${y+60+off}" y2="${y+60+off}" class="ln" stroke-width="2"/>`;y+=78+off;
+  s+=aiBadge(d.id,x+COLW-12,y+14)+`<text x="${x}" y="${y+46+off}" font-size="14" class="t2${d.raadig&&tot>d.raadig?' over':''}">${esc([d.dato,fmtMin(tot)+(tot?' planlagt':'')+(d.raadig?' af '+fmtMin(d.raadig):'')].filter(Boolean).join(' · '))}</text><rect x="${x-8}" y="${y-4}" width="${COLW+16}" height="${64+off}" rx="8" fill="transparent"${d.id===sel&&!forExport?' class="hsel"':''}/></g><line x1="${x}" x2="${x+COLW}" y1="${y+60+off}" y2="${y+60+off}" class="ln" stroke-width="2"/>`;y+=78+off;
   const D={id:d.id,x0:x,x1:x+COLW,y0:y,emner:[]};days.push(D);
   if(!d.emner.length){s+=`<rect x="${x}" y="${y}" width="${COLW}" height="70" rx="12" class="ph"/><text x="${x+COLW/2}" y="${y+40}" font-size="14" text-anchor="middle" class="t2">Træk et emne hertil</text>`;y+=88}
-  d.emner.forEach(m=>{const top=y;let inner='',yy=y+14;const ms=emneSum(m);const tl=wrap(m.titel||'Emne uden titel',COLW-2*PAD-(ms?84:0),17,700);tl.forEach((t,i)=>inner+=`<text x="${x+PAD}" y="${yy+16+i*22}" font-size="17" font-weight="700" class="t1">${esc(t)}</text>`);if(ms)inner+=`<text x="${x+COLW-PAD}" y="${yy+15}" font-size="13" text-anchor="end" class="t2 emsum">${esc(fmtMin(ms))}</text>`;inner+=`<rect class="emh" data-mid="${m.id}" x="${x}" y="${top}" width="${COLW}" height="${tl.length*22+22}" fill="transparent"/>`;yy+=tl.length*22+12;const M={id:m.id,x0:x,x1:x+COLW,y0:top,ues:[]};
+  d.emner.forEach(m=>{const top=y;let inner='',yy=y+14;const ms=emneSum(m);const tl=wrap(m.titel||'Emne uden titel',COLW-2*PAD-(ms?84:0)-(MK[m.id]?28:0),17,700);tl.forEach((t,i)=>inner+=`<text x="${x+PAD}" y="${yy+16+i*22}" font-size="17" font-weight="700" class="t1">${esc(t)}</text>`);if(ms)inner+=`<text x="${x+COLW-PAD}" y="${yy+15}" font-size="13" text-anchor="end" class="t2 emsum">${esc(fmtMin(ms))}</text>`;if(MK[m.id])inner+=aiBadge(m.id,x+COLW-PAD-(ms?tw(fmtMin(ms),13)+16:4),yy+10);inner+=`<rect class="emh" data-mid="${m.id}" x="${x}" y="${top}" width="${COLW}" height="${tl.length*22+22}" fill="transparent"/>`;yy+=tl.length*22+12;const M={id:m.id,x0:x,x1:x+COLW,y0:top,ues:[]};
    const list=(arr,owner,ph)=>{const L={owner,x0:x,x1:x+COLW,y0:yy,items:[]};if(!arr.length&&ph){inner+=`<rect x="${x+PAD}" y="${yy}" width="${EW}" height="34" rx="6" class="ph"/><text x="${x+PAD+12}" y="${yy+22}" font-size="13" class="t2">Træk et element hertil</text>`;yy+=42}
     arr.forEach(e=>{const [es,h]=drawEl(e,x+PAD,yy,e.id===sel&&!forExport);inner+=es;L.items.push({id:e.id,y0:yy,y1:yy+h});yy+=h+8});L.y1=yy;lists.push(L)};
    list(m.elementer,m.id,!m.underemner.length);
-   m.underemner.forEach(u=>{yy+=4;const u0=yy;const ul=wrap(u.titel||'Underemne',EW,14,600);ul.forEach((t,i)=>inner+=`<text x="${x+PAD}" y="${yy+14+i*18}" font-size="14" font-weight="600" class="t2">${esc(t)}</text>`);inner+=`<rect class="ueh" data-uid="${u.id}" x="${x+PAD}" y="${yy-2}" width="${EW}" height="${ul.length*18+8}" fill="transparent"/>`;yy+=ul.length*18+8;list(u.elementer,u.id,true);yy+=2;if(u.id===sel&&!forExport)inner+=`<rect x="${x+PAD-6}" y="${u0-6}" width="${EW+12}" height="${yy-u0+4}" rx="8" fill="none" class="hsel"/>`;M.ues.push({id:u.id,y0:u0,y1:yy})});
+   m.underemner.forEach(u=>{yy+=4;const u0=yy;const ul=wrap(u.titel||'Underemne',EW-(MK[u.id]?28:0),14,600);if(MK[u.id])inner+=aiBadge(u.id,x+PAD+EW-10,yy+9);ul.forEach((t,i)=>inner+=`<text x="${x+PAD}" y="${yy+14+i*18}" font-size="14" font-weight="600" class="t2">${esc(t)}</text>`);inner+=`<rect class="ueh" data-uid="${u.id}" x="${x+PAD}" y="${yy-2}" width="${EW}" height="${ul.length*18+8}" fill="transparent"/>`;yy+=ul.length*18+8;list(u.elementer,u.id,true);yy+=2;if(u.id===sel&&!forExport)inner+=`<rect x="${x+PAD-6}" y="${u0-6}" width="${EW+12}" height="${yy-u0+4}" rx="8" fill="none" class="hsel"/>`;M.ues.push({id:u.id,y0:u0,y1:yy})});
    yy+=8;s+=`<rect x="${x}" y="${top}" width="${COLW}" height="${yy-top}" rx="12" class="sec${m.id===sel&&!forExport?' hsel':''}"/>`+inner;M.y1=yy;emRecs.push(M);D.emner.push({id:m.id,y0:top,y1:yy});y=yy+18});
   maxY=Math.max(maxY,y)});
  if(!p.dage.length&&!forExport){const x=X0+col*(COLW+GAP);s+=`<rect x="${x}" y="${y0}" width="${COLW}" height="120" rx="12" class="ph"/><text x="${x+COLW/2}" y="${y0+66}" font-size="15" text-anchor="middle" class="t2">Træk en dag ind på tavlen</text>`;maxY=Math.max(maxY,y0+140)}
@@ -387,7 +404,7 @@ function ddEnd(){const d=dd;dd=null;$('#ghost').style.display='none';ov.innerHTM
  if(d.isNew)addAt(d.kind,d.type,d.t.par,d.t.i);else moveNode(d.kind,d.id,d.t.par,d.t.i)}
 addEventListener('pointermove',e=>{if(!dd)return;if(!dd.moved){if(Math.hypot(e.clientX-dd.sx,e.clientY-dd.sy)<5)return;dd.moved=true;ghostShow(dd,e)}ddMove(e)});
 addEventListener('pointerup',()=>{if(dd)ddEnd()});addEventListener('pointercancel',()=>{if(dd){dd.t=null;ddEnd()}});
-function newNode(kind,type){return kind==='el'?{id:uid(),type,titel:'',min:null,lm:[],note:''}:kind==='ue'?{id:uid(),titel:'',elementer:[]}:kind==='emne'?{id:uid(),titel:'',elementer:[],underemner:[]}:{id:uid(),titel:'',dato:'',emner:[]}}
+function newNode(kind,type){return kind==='el'?{id:uid(),type,titel:'',min:null,lm:[],note:''}:kind==='ue'?{id:uid(),titel:'',elementer:[]}:kind==='emne'?{id:uid(),titel:'',elementer:[],underemner:[]}:{id:uid(),titel:'',dato:'',raadig:null,emner:[]}}
 function arrOf(kind,par){reindex();if(kind==='dag')return P().dage;const x=idx[par];if(!x)return null;return kind==='el'?x.node.elementer:kind==='ue'?x.node.underemner:x.node.emner}
 function addAt(kind,type,par,i){const n=newNode(kind,type);change(()=>{const a=arrOf(kind,par);if(a)a.splice(Math.min(i,a.length),0,n)});afterAdd(kind,n)}
 function afterAdd(kind,n){sel=n.id;renderPanel();renderBoard();if(innerWidth>820)focusField(n.id,'titel')}
@@ -419,16 +436,17 @@ function inspector(){const x=sel&&idx[sel];if(!x||x.kind==='lm')return `<div cla
   <div class="mn"><label class="f">Minutter</label><input class="in" data-id="${id}" data-f="min" type="number" min="0" step="5" inputmode="numeric" value="${n.min||''}" placeholder="–"></div></div>`;
   if(/andet/.test(t.k))h+=`<label class="f">Navn på typen</label><input class="in" data-id="${id}" data-f="navn" value="${esc(n.navn||'')}" placeholder="fx Rollespil">`;
   h+=`<label class="f">Note</label><textarea class="in" rows="3" data-id="${id}" data-f="note" placeholder="Formål, instruktion, materialer, link …">${esc(n.note)}</textarea>`;
-  h+=`<div class="ia">${moveTools(id,'elementet')}<button class="tb" data-act="dupEl" data-id="${id}" title="Dupliker">⧉ Dupliker</button><span class="sp"></span><button class="tb del" data-act="del" data-id="${id}">✕ Slet</button></div>`}
+  h+=`${aiInsp(x)}<div class="ia">${moveTools(id,'elementet')}<button class="tb" data-act="dupEl" data-id="${id}" title="Dupliker">⧉ Dupliker</button><span class="sp"></span><button class="tb del" data-act="del" data-id="${id}">✕ Slet</button></div>`}
  else{const nm={dag:'dagen',emne:'emnet',ue:'underemnet'}[x.kind];
   h+=`<div class="ih"><input class="in" data-id="${id}" data-f="titel" value="${esc(n.titel)}" placeholder="${x.kind==='dag'?'Dagens tema':x.kind==='emne'?'Emne':'Underemne'}" aria-label="Titel"></div>`;
-  if(x.kind==='dag')h+=`<label class="f">Dato</label><input class="in" data-id="${id}" data-f="dato" value="${esc(n.dato)}" placeholder="fx Mandag 7. dec.">`;
+  if(x.kind==='dag')h+=`<div class="two" style="grid-template-columns:1fr 120px"><div><label class="f">Dato</label><input class="in" data-id="${id}" data-f="dato" value="${esc(n.dato)}" placeholder="fx Mandag 7. dec."></div><div><label class="f">Tid til rådighed</label><input class="in" data-id="${id}" data-f="raadig" type="number" min="0" step="15" inputmode="numeric" value="${n.raadig||''}" placeholder="min"></div></div>`;
+  h+=aiInsp(x);
   h+=`<div class="ia">${moveTools(id,nm)}${x.kind==='dag'?`<button class="tb" data-act="addEmne" data-id="${id}">+ emne</button>`:`<button class="tb" data-act="pick" data-id="${id}">+ element</button>`}${x.kind==='emne'?`<button class="tb" data-act="addUe" data-id="${id}">+ underemne</button>`:''}<span class="sp"></span><button class="tb del" data-act="del" data-id="${id}">✕ Slet</button></div>`}
  return h+`<button class="tb done" data-act="desel">Færdig</button></div>`}
 function card(key,title,small,body,defShut){const s=shut.has(key)!==!!defShut;return `<div class="card${s?' shut':''}" data-card="${key}"><div class="h" data-act="fold" data-id="${key}"><span class="car">▾</span>${title}<small>${small}</small></div><div class="b">${body}</div></div>`}
 let drawer=null;try{drawer=localStorage.getItem('uplan.intro')?null:'intro'}catch(e){}
 function renderBar(){const p=P();if(!p)return;const tot=p.dage.reduce((a,d)=>a+daySum(d),0);const bt=(k,ic,l)=>`<button class="bt" data-act="drawer" data-id="${k}" aria-expanded="${drawer===k}" aria-controls="drawer">${ic} ${l} <span class="car">▾</span></button>`;
- $('#bar').innerHTML=bt('intro','ⓘ','Introduktion')+bt('forloeb','✎','Forløb og grundlag')+`<span class="sum">${esc(p.titel||'Uden titel')} · ${p.dage.length} ${p.dage.length===1?'dag':'dage'} · ${esc(fmtMin(tot))} planlagt · ${p.laeringsmaal.length} læringsmål${p.studieordning?' · studieordning':''}</span>`}
+ const A=getAIR(p.id);$('#bar').innerHTML=bt('intro','ⓘ','Introduktion')+bt('forloeb','✎','Forløb og grundlag')+bt('vurdering','✦','Didaktisk vurdering'+(A?` <span class="dots" aria-label="Scorekort">${A.res.kriterier.map(k=>`<i style="background:${SCOL[k.status]}" title="${esc(KN[k.id]+': '+SNAVN[k.status])}"></i>`).join('')}</span>`:(AIBUSY?' <span class="spin"></span>':'')))+`<span class="sum">${esc(p.titel||'Uden titel')} · ${p.dage.length} ${p.dage.length===1?'dag':'dage'} · ${esc(fmtMin(tot))} planlagt · ${p.laeringsmaal.length} læringsmål${p.studieordning?' · studieordning':''}</span>`}
 function introHtml(){return `<div class="intro"><p class="lead"><b>Planlæg et undervisningsforløb som en tavle.</b> Hver dag er en kolonne. I den står emner, underemner og de didaktiske elementer i den rækkefølge, de studerende møder dem. Formen og farven viser, hvad slags element det er.</p>
 <ol class="steps"><li><b>Grundlag</b>Åbn <i>Forløb og grundlag</i>. Giv forløbet en titel, upload studieordningen, og skriv, indsæt eller lad Claude foreslå læringsmål.</li>
 <li><b>Byg på tavlen</b>Træk <i>Dag</i>, <i>Emne</i>, <i>Underemne</i> og elementer ind fra paletten til venstre, eller klik på dem for at tilføje.</li>
@@ -440,7 +458,8 @@ function introHtml(){return `<div class="intro"><p class="lead"><b>Planlæg et u
 <p>Rektangler er indhold og aktiviteter, sekskanter er digitale værktøjer, og cirkler markerer, hvor de studerende samler op eller afleverer noget. Så kan man se med det samme, om en dag har for meget formidling og for lidt aktivitet, eller om der mangler en opsamling.</p>
 <h3>Egne elementtyper</h3><p>Mangler en type, fx rollespil, ekskursion eller milepæl, så opret den under <i>+ Ny elementtype</i> i paletten. Vælg navn, form (også rombe) og farve, og beskriv, hvordan elementet skal bygges. Beskrivelsen kommer med i byggeinstruksen.</p></div>
 <div><h3>Læringsmål og studieordning</h3><p>Studieordningen kan uploades som PDF, Word eller tekst. Teksten bruges, når Claude foreslår læringsmål, og den kan tages med i byggeinstruksen. Læringsmål kan også kopieres ind fra studieordningen eller et andet dokument med <i>Indsæt læringsmål</i>: hver linje eller hvert punkt bliver et mål, og du vælger, hvilke der skal med. Læringsmålene står i kolonnen <i>Grundlag</i> på tavlen.</p>
-<h3>Varighed</h3><p>Minutter er frivillige. Et element med minutter bliver højere på tavlen, og summen for dagen står over kolonnen.</p>
+<h3>Varighed</h3><p>Minutter er frivillige. Et element med minutter bliver højere på tavlen, og summen for dagen står over kolonnen. Under hver dag kan du angive, hvor meget tid der er til rådighed.</p>
+<h3>Didaktisk vurdering</h3><p><i>✦ Vurdér didaktikken</i> beder Claude vurdere forløbet ud fra fem kriterier: alignment, variation og rytme, progression, feedback og opsamling samt tid. Du får et scorekort med trafiklys, kommentarer på tavlen og konkrete forslag, som du godkender med ét klik og kan fortryde. Klik på et element, og vælg <i>Spørg AI</i> for at få råd om netop det. AI'en ændrer intet, før du har godkendt det.</p>
 <h3>Fra tavle til website</h3><p>Byggeinstruksen beskriver forløbet, læringsmålene, strukturen og rækkefølgen, hvad hver type element skal blive til på websitet og dine <i>Ønsker til websitet</i>. Ret gerne i den, før du kopierer den ind i en AI.</p>
 <h3>Gem, del og eksport</h3><p>Forløbene gemmes automatisk. På claude.ai kan alle, siden er delt med, se dem. Under <i>Eksport</i> kan tavlen hentes som PNG og forløbet som JSON, og et forløb kan indlæses fra JSON.</p>
 <h3>Genveje</h3><p><kbd>Ctrl</kbd>+<kbd>Z</kbd> fortryd, <kbd>Ctrl</kbd>+<kbd>Y</kbd> gentag, <kbd>Delete</kbd> slet det valgte, <kbd>Esc</kbd> luk. Træk på tavlen for at flytte den, og brug hjul eller knib for at zoome.</p></div>
@@ -457,7 +476,7 @@ function forloebHtml(p){let g=`<label class="f">Studieordning</label>`;
  <div><h3>Studieordning og læringsmål</h3>${g}</div>
  <div><h3>Egne elementtyper</h3><div class="hint">Typer ud over de faste, fx Rollespil, Ekskursion eller Milepæl. De står i paletten og følger med i byggeinstruksen.</div>${(p.typer||[]).map(t=>{const c=customType(t);return `<div class="trow">${shapeIcon(c.g)}<span>${esc(c.label)}</span><button class="tb" data-act="editType" data-id="${t.k}" aria-label="Redigér typen">✎</button><button class="tb" data-act="delType" data-id="${t.k}" aria-label="Slet typen">✕</button></div>`}).join('')}<button class="add pri" data-act="newType">+ Ny elementtype</button></div></div>`}
 function renderPanel(){const p=P();if(!p)return;reindex();const a=document.activeElement,ak=a&&a.dataset&&(a.dataset.id||a.dataset.pf)&&$('#panel').contains(a)?[a.dataset.id||a.dataset.pf,a.dataset.f,a.selectionStart]:null;
- const dr=$('#drawer'),st=dr.scrollTop;dr.hidden=!drawer;dr.innerHTML=drawer?(drawer==='intro'?introHtml():forloebHtml(p))+`<div class="dfoot"><button data-act="drawer" data-id="${drawer}">Luk ▴</button></div>`:'';dr.scrollTop=st;
+ const dr=$('#drawer'),st=dr.scrollTop;dr.hidden=!drawer;dr.innerHTML=drawer?(drawer==='intro'?introHtml():drawer==='vurdering'?vurdHtml(p):forloebHtml(p))+`<div class="dfoot"><button data-act="drawer" data-id="${drawer}">Luk ▴</button></div>`:'';dr.scrollTop=st;
  const x=sel&&idx[sel];const ip=$('#insp');ip.hidden=!x||x.kind==='lm';ip.innerHTML=ip.hidden?'':inspector();
  renderBar();renderPalette();
  if(ak){const q=ak[1]?`[data-id="${ak[0]}"][data-f="${ak[1]}"]`:`[data-pf="${ak[0]}"]`;const n=$('#panel').querySelector(q);if(n){n.focus();try{if(ak[2]!=null)n.setSelectionRange(ak[2],ak[2])}catch(e){}}}}
@@ -472,7 +491,7 @@ $('#panel').addEventListener('input',e=>{const t=e.target;const p=P();
  if(t.dataset.pf){change(()=>p[t.dataset.pf]=t.value,'p'+t.dataset.pf,false);if(t.dataset.pf==='titel'){renderPlanSel();renderBar()}return}
  if(t.dataset.lm)return;const id=t.dataset.id,f=t.dataset.f;if(!id||!f)return;reindex();const x=idx[id];if(!x)return;
  if(f==='type'){change(()=>x.node.type=t.value,'',true);return}
- change(()=>{x.node[f]=f==='min'?(+t.value>0?Math.round(+t.value):null):t.value},id+f,false);
+ change(()=>{x.node[f]=f==='min'||f==='raadig'?(+t.value>0?Math.round(+t.value):null):t.value},id+f,false);
  if(f==='min')updateSums();
  if(x.kind==='lm'){renderBoard()}});
 
@@ -496,7 +515,7 @@ function act(a,id,el){const p=P();reindex();const x=id&&idx[id];
  case 'pasteLm':pasteLmDlg();break;
  case 'newPlan':{const n=blankPlan();plans[n.id]=n;cur=n.id;changed(n.id);sel=null;drawer='forloeb';fitted=false;renderAll();focusPf('titel')}break;
  case 'dupPlan':{closeMenus();const c=normalize(clone(p));c.id=uid();delete c.eksempel;c.titel=p.titel.replace(/ \(eksempel\)$/,'')+' – kopi';reid(c);plans[c.id]=c;cur=c.id;changed(c.id);renderAll();copyKilde(p.id,c.id)}break;
- case 'delPlan':closeMenus();confirmDlg(`Slet forløbet »${p.titel}«?`,'Det kan ikke fortrydes. Hent det evt. som JSON først.','Slet forløbet',()=>{const id=p.id;delete plans[id];removeRemote(id);dropKilde(id);if(!Object.keys(plans).length){const n=blankPlan();plans[n.id]=n}cur=Object.keys(plans)[0];undo=undo.filter(h=>h.id!==id);redo=[];localSave();renderAll()});break;
+ case 'delPlan':closeMenus();confirmDlg(`Slet forløbet »${p.titel}«?`,'Det kan ikke fortrydes. Hent det evt. som JSON først.','Slet forløbet',()=>{const id=p.id;delete plans[id];removeRemote(id);LS.del('uplan.vurd.'+id);dropKilde(id);if(!Object.keys(plans).length){const n=blankPlan();plans[n.id]=n}cur=Object.keys(plans)[0];undo=undo.filter(h=>h.id!==id);redo=[];localSave();renderAll()});break;
  case 'undo':doUndo(undo,redo);break;case 'redo':doUndo(redo,undo);break;
  case 'toastUndo':$('#toast').style.display='none';doUndo(undo,redo);break;
  case 'menu':{const m=el.closest('.menu');const o=m.classList.contains('open');closeMenus();if(!o)m.classList.add('open')}break;
@@ -513,6 +532,12 @@ function act(a,id,el){const p=P();reindex();const x=id&&idx[id];
  case 'zin':zoomAt(1.2,sv.clientWidth/2,sv.clientHeight/2);break;case 'zout':zoomAt(1/1.2,sv.clientWidth/2,sv.clientHeight/2);break;
  case 'z100':zoomAt(1/view.k,sv.clientWidth/2,sv.clientHeight/2);break;case 'fit':fit(true);break;
  case 'drawer':setDrawer(id);break;
+ case 'aiReview':closeMenus();aiReview();break;
+ case 'aiCancel':AIBUSY&&AIBUSY.ctl.abort();AIBUSY=null;renderPanel();break;
+ case 'aiShow':aiShow=el.checked;LS.set('uplan.vurdvis',aiShow);renderBoard();break;
+ case 'aiSug':sugAct(id);break;
+ case 'aiFocus':aiFocus(id);break;
+ case 'aiAsk':aiAsk(id);break;
  }}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&!b.closest('#sv')){act(b.dataset.act,b.dataset.id,b);return}if(!e.target.closest('.menu'))closeMenus();if(!e.target.closest('#pick'))closePick()});
 function closeMenus(){document.querySelectorAll('.menu.open').forEach(m=>m.classList.remove('open'))}
@@ -627,7 +652,7 @@ if(p.beskrivelse)m+=`\n## Om forløbet\n\n${p.beskrivelse}\n`;
  if(p.instruktion)m+=`\n## Underviserens instruktion\n\n${p.instruktion}\n`;
  if(p.laeringsmaal.length)m+=`\n## Læringsmål\n\n${p.laeringsmaal.map((l,i)=>`- **L${i+1}:** ${l.tekst}`).join('\n')}\n`;
  m+=`\n## Struktur og rækkefølge\n\n${p.dage.length} dage. Hver dag har emner, og et emne kan have underemner. Elementerne står i den rækkefølge, de skal bruges. L-mærkerne viser, hvilke læringsmål elementet træner.\n`;
- p.dage.forEach((d,di)=>{n=0;const tot=daySum(d);m+=`\n### Dag ${di+1}${d.titel?' · '+d.titel:''}\n`;const sub=[d.dato,tot?fmtMin(tot)+' planlagt':null].filter(Boolean).join(' · ');if(sub)m+=`_${sub}_\n`;
+ p.dage.forEach((d,di)=>{n=0;const tot=daySum(d);m+=`\n### Dag ${di+1}${d.titel?' · '+d.titel:''}\n`;const sub=[d.dato,tot?fmtMin(tot)+' planlagt':null,d.raadig?fmtMin(d.raadig)+' til rådighed':null].filter(Boolean).join(' · ');if(sub)m+=`_${sub}_\n`;
   d.emner.forEach(em=>{m+=`\n#### Emne: ${em.titel||'Uden titel'}\n\n`;if(em.elementer.length)m+=em.elementer.map(el).join('\n')+'\n';em.underemner.forEach(u=>{m+=`\n**Underemne: ${u.titel||'Uden titel'}**\n\n`+(u.elementer.length?u.elementer.map(el).join('\n')+'\n':'(ingen elementer endnu)\n')})})});
  m+=`\n## Sådan bygges hvert element\n\n`+[...used].map(t=>{const T=TYPES[t]||CUSTOM[t];if(!T)return '';return T.custom?`- **${T.label}** (egen type, ${FORMER[T.g.form].toLowerCase()}): ${T.beskrivelse||`Et element af typen »${T.label}«, udformet så det passer til navnet og forløbet.`}`:`- **${T.label}** (${T.g.navn.toLowerCase()}): ${BUILD[t]}`}).filter(Boolean).join('\n')+'\n';
  m+=`\n## Krav til websitet\n\n- Forside med forløbets titel, beskrivelse, læringsmål og en oversigt over dagene.\n- Én side eller sektion pr. dag, emner som overskrifter, underemner som underoverskrifter og elementerne i præcis den rækkefølge, de står ovenfor.\n- Vis hvert elements type, varighed og læringsmål (L1, L2 …) diskret ved elementet.\n- Giv de fem grupper hver sit visuelle udtryk: formidling, aktivitet, refleksion og test, værktøj, samt opsamling og leverance (fremhævet, fx rund eller med stærk farve). Egne typer får hver deres eget udtryk.\n- Navigation mellem dagene, fremgang pr. dag og afkrydsning af elementer, der er gennemført (gemmes i browseren).\n- Mobilvenligt, tilgængeligt (WCAG 2.1 AA), på dansk, uden login og uden eksterne afhængigheder, der ikke er nødvendige.\n- Hvor et link mangler (video, Padlet, Mentimeter …), lav en tydelig pladsholder, som underviseren kan udfylde.\n`;
@@ -644,9 +669,187 @@ async function saveFile(name,data){if(!downloads){toast('Hentning er ikke mulig 
 function importDlg(){const d=$('#dlg');d.className='';d.innerHTML=`<h2>Indlæs forløb fra JSON</h2><p class="hint">Indsæt JSON, som er kopieret fra planlæggeren, eller vælg en fil. Forløbet lægges ind som et nyt forløb.</p><textarea id="impTxt" class="in" rows="8" placeholder='{"format":"undervisningsplanlaegger", …}'></textarea><div class="act"><button class="btn" data-x="impFile">Vælg fil …</button><button class="btn" data-x="close">Annullér</button><button class="btn pri" data-x="import">Indlæs</button></div>`;d.showModal()}
 $('#jsonIn').addEventListener('change',async e=>{const f=e.target.files[0];if(f){$('#impTxt').value=await f.text()}});
 function doImport(txt){try{const o=JSON.parse(txt);const raw=o.forloeb||o;if(!raw||!Array.isArray(raw.dage))throw 0;const p=normalize(raw);p.id=uid();delete p.eksempel;reid(p);if(plans[cur]&&p.titel===plans[cur].titel)p.titel+=' (indlæst)';plans[p.id]=p;cur=p.id;changed(p.id);$('#dlg').close();fitted=false;renderAll();toast('Forløbet er indlæst',true)}catch(e){toast('Det er ikke et gyldigt forløb i JSON',true)}}
-const EXPORT_CSS=`.t1{fill:#16181d}.t2{fill:#62666f}.sec{fill:#fff;stroke:#dedbd2}.grd{fill:#efede6;stroke:#dedbd2}.ln{stroke:#16181d}.ph{fill:none;stroke:#cfccc2;stroke-dasharray:5 5}.lmb{fill:#16181d}.lmt{fill:#fff}text{font-family:Outfit,'Segoe UI',Helvetica,Arial,sans-serif}`;
+const EXPORT_CSS=`.t1{fill:#16181d}.t2{fill:#62666f}.sec{fill:#fff;stroke:#dedbd2}.grd{fill:#efede6;stroke:#dedbd2}.ln{stroke:#16181d}.ph{fill:none;stroke:#cfccc2;stroke-dasharray:5 5}.lmb{fill:#16181d}.lmt{fill:#fff}.t2.over{fill:#c0392b}text{font-family:Outfit,'Segoe UI',Helvetica,Arial,sans-serif}`;
 async function exportPng(){const L=layout(P(),true);const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${L.w}" height="${L.h}" viewBox="0 0 ${L.w} ${L.h}"><style>${EXPORT_CSS}</style><rect width="100%" height="100%" fill="#fbfaf7"/>${L.svg}</svg>`;
  const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));const img=new Image();img.onload=()=>{const sc=Math.min(2,8000/Math.max(L.w,L.h));const c=document.createElement('canvas');c.width=L.w*sc;c.height=L.h*sc;const x=c.getContext('2d');x.scale(sc,sc);x.drawImage(img,0,0);URL.revokeObjectURL(url);c.toBlob(b=>b?saveFile(fname('png'),b):toast('Billedet kunne ikke laves',true),'image/png')};img.onerror=()=>toast('Billedet kunne ikke laves',true);img.src=url}
+
+/* ---------- Didaktisk vurdering med AI ---------- */
+const KRIT=[['alignment','Alignment','Har hvert læringsmål aktiviteter, der træner det, og en opsamling eller leverance, der viser det? (Biggs)'],['variation','Variation og rytme','Balance mellem formidling, aktivitet og refleksion. Formidling over 20 min i træk markeres.'],['progression','Progression','Stiger det taksonomiske niveau (Bloom/SOLO) hen over dagene?'],['feedback','Feedback og opsamling','Slutter hvert emne med en opsamling, og får de studerende formativ feedback undervejs?'],['tid','Tid','Kan forløbet realistisk nås på den tid, der er sat af?']];
+const KN=Object.fromEntries(KRIT.map(k=>[k[0],k[1]]));
+const SCOL={groen:'#2e8b47',gul:'#e0a800',roed:'#c0392b',graa:'#9aa0a6'};
+const SRANK={graa:0,groen:0,gul:1,roed:2};
+const SNAVN={groen:'I orden',gul:'Kan forbedres',roed:'Bør rettes',graa:'Ikke vurderet'};
+let AIR={},AIBUSY=null,ASK={},MK={},aiShow=LS.get('uplan.vurdvis')!==false;
+function getAIR(id){if(!(id in AIR))AIR[id]=LS.get('uplan.vurd.'+id)||null;return AIR[id]}
+function saveAIR(id){const A=AIR[id];if(!A){LS.del('uplan.vurd.'+id);return}const st={};Object.entries(A.st||{}).forEach(([i,v])=>{if(v&&v.s)st[i]={s:v.s}});LS.set('uplan.vurd.'+id,{...A,st})}
+function aiSig(p){const s=JSON.stringify([p.dage,p.laeringsmaal]);let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)}
+function aiRefs(p){const r={},back={};let e=0,m=0,u=0;const E=x=>{const k='E'+(++e);r[k]=x.id;back[x.id]=k};
+ p.dage.forEach((d,di)=>{const D='D'+(di+1);r[D]=d.id;back[d.id]=D;d.emner.forEach(em=>{const M='M'+(++m);r[M]=em.id;back[em.id]=M;em.elementer.forEach(E);em.underemner.forEach(ue=>{const U='U'+(++u);r[U]=ue.id;back[ue.id]=U;ue.elementer.forEach(E)})})});return {r,back}}
+const GN={f:'formidling',a:'aktivitet',r:'refleksion og test',v:'værktøj',o:'opsamling og leverance',c:'egne typer'};
+function aiFacts(p,back){const L=[],flags=[],sug=[];let tot=0,nEl=0,noMin=0,nEm=0;const gm={};
+ p.dage.forEach(d=>{const dm={};let dt=0,fb=0,nd=0;
+  d.emner.forEach(m=>{nEm++;const seq=[...m.elementer,...m.underemner.flatMap(u=>u.elementer)];let run=[],rs=0;
+   const endRun=()=>{if(rs>20){const last=run[run.length-1],nm=last.titel||typeLabel(last);flags.push({ref:back[last.id],kriterium:'variation',status:rs>=40?'roed':'gul',tekst:`${rs} min formidling i træk uden aktivitet eller refleksion.`});
+     sug.push({tekst:`Indsæt et refleksionsspørgsmål efter »${nm}«`,begrundelse:`Bryder ${rs} minutters formidling i træk, så de studerende selv bearbejder stoffet.`,kriterium:'variation',handlinger:[{op:'indsaet',efter:back[last.id],type:'refleksion',titel:'Stop op: forklar det vigtigste med dine egne ord',min:5}]})}run=[];rs=0};
+   seq.forEach(e=>{nEl++;nd++;const g=typeOf(e).g.k,mi=e.min||0;if(!e.min)noMin++;if(g==='r'||g==='o')fb++;dm[g]=(dm[g]||0)+mi;dt+=mi;if(g==='f'){run.push(e);rs+=mi}else endRun()});endRun();
+   const last=seq[seq.length-1];if(seq.length>=2&&!['o','r'].includes(typeOf(last).g.k)){flags.push({ref:back[m.id],kriterium:'feedback',status:'gul',tekst:'Emnet slutter uden opsamling, refleksion eller test.'});
+    sug.push({tekst:`Afslut emnet »${m.titel||'uden titel'}« med en opsamling`,begrundelse:'De studerende får samlet pointerne, og du kan se, om de har fået fat i dem.',kriterium:'feedback',handlinger:[{op:'indsaet',i:back[m.id],position:'slut',type:'opsamling',titel:'Opsamling: '+(m.titel||'emnet'),min:5}]})}});
+  if(nd&&!fb)flags.push({ref:back[d.id],kriterium:'feedback',status:'gul',tekst:'Dagen har ingen refleksion, test eller opsamling.'});
+  if(d.raadig&&dt>d.raadig)flags.push({ref:back[d.id],kriterium:'tid',status:'roed',tekst:`Der er planlagt ${fmtMin(dt)}, men kun ${fmtMin(d.raadig)} til rådighed.`});
+  tot+=dt;Object.entries(dm).forEach(([k,v])=>gm[k]=(gm[k]||0)+v);
+  L.push(`${back[d.id]}: planlagt ${fmtMin(dt)}${d.raadig?` af ${fmtMin(d.raadig)} til rådighed`:', tid til rådighed ikke angivet'}; fordeling: ${Object.entries(dm).filter(x=>x[1]).map(([k,v])=>GN[k]+' '+v+' min').join(', ')||'ingen minutter'}`)});
+ L.push(`Elementer uden minutter: ${noMin} af ${nEl}.`);flags.forEach(f=>L.push(`Markering (${f.kriterium}) ved ${f.ref}: ${f.tekst}`));
+ return {L,flags,sug,tot,nEl,noMin,nEm,gm}}
+function localReview(p,F){const by=k=>F.flags.filter(f=>f.kriterium===k).length;const fm=F.gm.f||0,pct=F.tot?Math.round(fm/F.tot*100):0;
+ const nv=by('variation'),nf=by('feedback'),nt=by('tid'),har=p.dage.some(d=>d.raadig);
+ const kr=[{id:'alignment',status:'graa',tekst:'Kræver Claude. Åbn planlæggeren på claude.ai for at få vurderet, om aktiviteterne passer til læringsmålene.'},
+  {id:'variation',status:nv>2?'roed':nv||pct>60?'gul':'groen',tekst:`Formidling fylder ${pct} % af de planlagte minutter.`+(nv?` ${nv} ${nv===1?'sted':'steder'} med mere end 20 min formidling i træk.`:' Ingen lange formidlingsblokke.')},
+  {id:'progression',status:'graa',tekst:'Kræver Claude. Niveauet kan ikke læses af typerne alene.'},
+  {id:'feedback',status:!nf?'groen':nf<=Math.max(1,F.nEm/2)?'gul':'roed',tekst:nf?`${nf} ${nf===1?'sted mangler':'steder mangler'} en opsamling, refleksion eller test.`:'Emnerne slutter med opsamling, refleksion eller test.'},
+  {id:'tid',status:nt?'roed':(F.noMin>F.nEl/4||!har)?'gul':'groen',tekst:`${fmtMin(F.tot)} planlagt i alt.`+(nt?' Mindst én dag har mere planlagt, end der er tid til.':'')+(F.noMin?` ${F.noMin} ${F.noMin===1?'element mangler':'elementer mangler'} minutter.`:'')+(har?'':' Angiv tid til rådighed på dagene, så tiden kan vurderes.')}];
+ return {samlet:'Hurtigtjek lavet i browseren uden Claude. Det ser på variation, opsamling og tid ud fra elementernes typer og minutter.',kriterier:kr,alignment:[],niveauer:[],kommentarer:F.flags,forslag:F.sug}}
+function aiOutline(p,back,focus){const o=[`Forløb: ${p.titel}`];if(p.beskrivelse)o.push('Beskrivelse: '+p.beskrivelse);if(p.instruktion)o.push('Underviserens instruktion: '+p.instruktion);
+ o.push('Læringsmål:'+(p.laeringsmaal.length?'':' (ingen)'));p.laeringsmaal.forEach((l,i)=>o.push(`  L${i+1}: ${l.tekst}`));const mk=id=>id===focus?'   <-- DETTE':'';
+ const el=(e,ind)=>`${ind}${back[e.id]} [${typeOf(e).g.navn} / ${typeLabel(e)}] »${e.titel||'uden titel'}« – ${e.min?e.min+' min':'ingen tid'}${e.note?'. Note: '+e.note.replace(/\s+/g,' ').slice(0,300):''}${mk(e.id)}`;
+ p.dage.forEach((d,di)=>{o.push(`${back[d.id]} Dag ${di+1}${d.titel?': '+d.titel:''} – planlagt ${fmtMin(daySum(d))}${d.raadig?', tid til rådighed '+fmtMin(d.raadig):''}${mk(d.id)}`);
+  d.emner.forEach(m=>{o.push(`  ${back[m.id]} Emne: ${m.titel||'uden titel'} (${fmtMin(emneSum(m))})${mk(m.id)}`);m.elementer.forEach(e=>o.push(el(e,'    ')));m.underemner.forEach(u=>{o.push(`    ${back[u.id]} Underemne: ${u.titel||'uden titel'}${mk(u.id)}`);u.elementer.forEach(e=>o.push(el(e,'      ')))})})});
+ return o.join('\n')}
+const aiTypes=()=>[...GROUPS.flatMap(g=>g.typer.map(([k,l])=>`${k} (${l}, ${g.navn.toLowerCase()})`)),...Object.values(CUSTOM).map(c=>`${c.k} (${c.label}, egen type)`)].join('; ');
+const OPS=`Hver handling er ét af disse JSON-objekter. Brug kun koder fra forløbet og typenøgler fra listen.
+- {"op":"indsaet","efter":"E3","type":"refleksion","titel":"…","min":10,"note":"…"} indsætter et nyt element lige efter E3
+- {"op":"indsaet","i":"M2","position":"slut","type":"opsamling","titel":"…","min":10} indsætter først ("start") eller sidst ("slut") i et emne (M) eller underemne (U)
+- {"op":"ret","ref":"E3","titel":"…","min":20,"type":"quiz","note":"…"} ændrer et element; tag kun de felter med, der skal ændres
+- {"op":"flyt","ref":"E3","efter":"E7"} eller {"op":"flyt","ref":"E3","i":"M2","position":"slut"} flytter et element
+- {"op":"slet","ref":"E3"} sletter et element
+Læringsmålene må ikke ændres.`;
+const aiS=s=>SCOL[s]?s:'graa';
+function cleanSug(a){return (Array.isArray(a)?a:[]).filter(f=>f&&f.tekst).slice(0,10).map(f=>({tekst:String(f.tekst).slice(0,300),begrundelse:String(f.begrundelse||'').slice(0,400),kriterium:String(f.kriterium||''),handlinger:(Array.isArray(f.handlinger)?f.handlinger:[]).filter(h=>h&&typeof h==='object').slice(0,4)}))}
+function aiClean(o,refs){o=o&&typeof o==='object'?o:{};const T=(s,n)=>String(s??'').slice(0,n||600);const A=a=>Array.isArray(a)?a:[];
+ return {samlet:T(o.samlet,900),
+  kriterier:KRIT.map(([k])=>{const f=A(o.kriterier).find(x=>x&&x.id===k)||{};return {id:k,status:aiS(f.status),tekst:T(f.tekst)||'Ikke vurderet.'}}),
+  alignment:A(o.alignment).filter(a=>a&&/^L\d+$/.test(a.lm)).map(a=>({lm:a.lm,status:aiS(a.status),traener:A(a.traener).filter(r=>refs[r]).slice(0,12),viser:A(a.viser).filter(r=>refs[r]).slice(0,12),tekst:T(a.tekst,300)})),
+  niveauer:A(o.niveauer).filter(n=>n&&refs[n.ref]).map(n=>({ref:n.ref,niveau:T(n.niveau,40)})),
+  kommentarer:A(o.kommentarer).filter(c=>c&&refs[c.ref]&&c.tekst).slice(0,40).map(c=>({ref:c.ref,kriterium:KN[c.kriterium]?c.kriterium:'',status:aiS(c.status)==='graa'?'gul':aiS(c.status),tekst:T(c.tekst,400)})),
+  forslag:cleanSug(o.forslag)}}
+function aiErr(e){const m={not_granted:'Claude må ikke bruges fra denne side.',rate_limited:'Claude er optaget lige nu. Prøv igen om lidt.',refused:'Claude ville ikke svare på dette.',invalid_json:'Svaret kunne ikke læses. Prøv igen.'}[e&&e.code]||'Der kom ikke noget svar. Prøv igen.';if(e&&(e.code==='not_granted'||e.code==='sampling_disabled'))sampleFn=null;return m}
+async function aiReview(){const p=P();if(!p||AIBUSY)return;const id=p.id;reindex();const {r,back}=aiRefs(p);const F=aiFacts(p,back);
+ drawer='vurdering';try{localStorage.setItem('uplan.intro','1')}catch(e){}
+ const done=(res,lokal,fejl)=>{AIR[id]={at:Date.now(),sig:aiSig(p),refs:r,res,lokal:!!lokal,fejl:fejl||'',st:{}};saveAIR(id);AIBUSY=null;renderPanel();renderBoard()};
+ if(!sampleFn){done(localReview(p,F),true);return}
+ AIBUSY={id,ctl:new AbortController()};renderPanel();
+ const k=p.studieordning?await getKilde(id):null;
+ const prompt=`Opgave: didaktisk vurdering af et undervisningsforløb.
+Du er en erfaren didaktiker på en videregående uddannelse. Vurdér forløbet ud fra de fem kriterier herunder. Vær konkret, kortfattet og venlig, og skriv på dansk. Nævn det, der virker, og peg på det vigtigste, der kan forbedres.
+
+Kriterier (id i parentes):
+1. Alignment (alignment): constructive alignment efter Biggs. Har hvert læringsmål aktiviteter, der træner det, og en opsamling, leverance eller test, der viser, at målet er nået? Læringsmålene er ikke koblet til elementerne, så udled selv ud fra titler, typer og noter, hvilke elementer der træner og viser hvert mål. Markér mål, der ikke er dækket.
+2. Variation og rytme (variation): balance mellem formidling, aktivitet og refleksion. Markér formidling på mere end 20 minutter i træk uden aktivitet.
+3. Progression (progression): stiger det taksonomiske niveau (Bloom eller SOLO) hen over dagene? Angiv det dominerende niveau for hver dag.
+4. Feedback og opsamling (feedback): slutter hvert emne med en opsamling, og får de studerende formativ feedback undervejs?
+5. Tid (tid): kan forløbet realistisk nås på den tid, der er sat af, og er minutterne realistiske for det, hvert element skal nå?
+
+Status: "groen" = i orden, "gul" = kan forbedres, "roed" = bør rettes.
+Koder: D = dag, M = emne, U = underemne, E = element. Brug kun koder, der står i forløbet.
+
+FORLØBET
+${aiOutline(p,back)}
+
+FAKTA BEREGNET AF PLANLÆGGEREN
+${F.L.join('\n')}
+${k&&k.tekst?`\nUDDRAG AF STUDIEORDNINGEN (${k.navn}), til at vurdere niveauet:\n"""\n${k.tekst.slice(0,30000)}\n"""\n`:''}
+TYPER, der kan bruges i forslag: ${aiTypes()}
+
+FORSLAG: Giv 3–6 konkrete forbedringer, de vigtigste først. Hvert forslag har 1–3 handlinger, som planlæggeren udfører, hvis underviseren godkender det.
+${OPS}
+
+KOMMENTARER: højst 12, hver knyttet til det element, emne eller den dag, den handler om.
+
+Svar KUN med JSON i dette format:
+{"samlet":"2–3 sætninger om forløbet som helhed",
+"kriterier":[{"id":"alignment","status":"gul","tekst":"1–2 sætninger"}],
+"alignment":[{"lm":"L1","traener":["E1","E4"],"viser":["E9"],"status":"groen","tekst":"kort"}],
+"niveauer":[{"ref":"D1","niveau":"Forstå (Bloom)"}],
+"kommentarer":[{"ref":"E3","kriterium":"variation","status":"gul","tekst":"kort kommentar til netop dette sted"}],
+"forslag":[{"tekst":"Indsæt en refleksion efter …","begrundelse":"kort","kriterium":"variation","handlinger":[{"op":"indsaet","efter":"E1","type":"refleksion","titel":"…","min":5}]}]}
+"kriterier" skal have ét objekt for hvert af de fem kriterier, og "alignment" ét for hvert læringsmål.`;
+ try{const res=await sampleFn.json(prompt,{signal:AIBUSY.ctl.signal,modelTier:'complex'});done(aiClean(res,r))}
+ catch(e){if(e&&(e.code==='cancelled'||e.name==='AbortError')){AIBUSY=null;renderPanel();return}const m=aiErr(e);done(localReview(p,F),true,m+' Her er i stedet et hurtigtjek uden Claude.')}}
+/* handlinger */
+function aiNode(refs,R){const id=refs&&refs[R];return id&&idx[id]}
+function opValid(op,refs){if(!op||typeof op!=='object')return false;const g=R=>aiNode(refs,R);const isEl=R=>g(R)&&g(R).kind==='el';
+ const placeOk=()=>op.efter?isEl(op.efter)&&op.efter!==op.ref:op.i?(g(op.i)&&(g(op.i).kind==='emne'||g(op.i).kind==='ue')):false;
+ const tOk=t=>!!(TYPES[t]||CUSTOM[t]);
+ switch(op.op){case 'indsaet':return tOk(op.type)&&placeOk();case 'ret':return isEl(op.ref)&&(op.type==null||tOk(op.type))&&['titel','min','type','note'].some(f=>op[f]!=null);case 'flyt':return isEl(op.ref)&&placeOk();case 'slet':return isEl(op.ref)}return false}
+function opApply(op,refs){const g=R=>aiNode(refs,R);
+ const place=n=>{if(op.efter){const x=g(op.efter);x.arr.splice(x.arr.indexOf(x.node)+1,0,n)}else{const x=g(op.i);let arr=x.node.elementer;if(x.kind==='emne'&&x.node.underemner.length&&op.position!=='start')arr=x.node.underemner[x.node.underemner.length-1].elementer;op.position==='start'?arr.unshift(n):arr.push(n)}};
+ if(op.op==='indsaet'){const n={id:uid(),type:op.type,titel:String(op.titel||'').slice(0,200),min:+op.min>0?Math.round(+op.min):null,lm:[],note:String(op.note||'').slice(0,1000)};place(n);return n.id}
+ const x=g(op.ref);if(!x)return null;
+ if(op.op==='ret'){if(op.titel!=null)x.node.titel=String(op.titel).slice(0,200);if(op.min!=null)x.node.min=+op.min>0?Math.round(+op.min):null;if(op.type!=null)x.node.type=op.type;if(op.note!=null)x.node.note=String(op.note).slice(0,1000);return x.node.id}
+ if(op.op==='flyt'){x.arr.splice(x.arr.indexOf(x.node),1);place(x.node);return x.node.id}
+ if(op.op==='slet'){x.arr.splice(x.arr.indexOf(x.node),1)}return null}
+function refName(refs,R){const x=aiNode(refs,R);if(!x)return '(findes ikke længere)';const n=x.node;return '»'+(n.titel||(x.kind==='el'?typeLabel(n):{dag:'Dag',emne:'Emne',ue:'Underemne'}[x.kind]))+'«'}
+function opText(op,refs){const nm=R=>refName(refs,R);const T=t=>(TYPES[t]||CUSTOM[t]||{label:t}).label;
+ const where=()=>op.efter?'efter '+nm(op.efter):(op.position==='start'?'først i ':'sidst i ')+nm(op.i);
+ switch(op&&op.op){case 'indsaet':return `Indsæt ${T(op.type)} »${op.titel||''}«${+op.min>0?' ('+Math.round(+op.min)+' min)':''} ${where()}`;
+ case 'ret':{const c=[];if(op.titel!=null)c.push('titel »'+op.titel+'«');if(op.min!=null)c.push(+op.min>0?Math.round(+op.min)+' min':'ingen tid');if(op.type!=null)c.push('type '+T(op.type));if(op.note!=null)c.push('ny note');return `Ret ${nm(op.ref)}: ${c.join(', ')}`}
+ case 'flyt':return `Flyt ${nm(op.ref)} ${where()}`;case 'slet':return `Slet ${nm(op.ref)}`}return 'Ukendt handling'}
+function sugSrc(src){if(src==='r'){const A=getAIR(cur);return A&&{list:A.res.forslag,refs:A.refs,st:A.st||(A.st={}),save:()=>saveAIR(cur)}}const Q=ASK[src];return Q&&Q.list&&{list:Q.list,refs:Q.refs,st:Q.st,save:()=>{}}}
+function sugHtml(src,i){const S=sugSrc(src);const f=S.list[i];if(S.st[i]&&S.st[i].s==='done'&&S.st[i].pre&&S.st[i].pre===JSON.stringify(P()))S.st[i]={};const st=(S.st[i]||{}).s;const ok=f.handlinger.length&&f.handlinger.every(op=>opValid(op,S.refs));const key=`${src}|${i}`;
+ return `<div class="fs${st?' '+st:''}">${f.kriterium&&KN[f.kriterium]?`<small class="kk">${esc(KN[f.kriterium])}</small>`:''}<b>${esc(f.tekst)}</b>${f.begrundelse?`<div class="hint" style="margin:2px 0">${esc(f.begrundelse)}</div>`:''}<ul>${f.handlinger.map(op=>`<li>${esc(opText(op,S.refs))}</li>`).join('')}</ul><div class="fa">`+
+  (st==='done'?`<span class="okt">✓ Godkendt</span>${S.st[i].pre?`<button class="add" data-act="aiSug" data-id="${key}|undo">↶ Fortryd</button>`:''}`:st==='afvist'?`<span class="hint" style="margin:0">Afvist</span><button class="add" data-act="aiSug" data-id="${key}|reopen">Vis igen</button>`:
+  ok?`<button class="add pri" data-act="aiSug" data-id="${key}|ok">✓ Godkend</button><button class="add" data-act="aiSug" data-id="${key}|no">Afvis</button>`:`<span class="hint" style="margin:0">Kan ikke udføres automatisk, fordi forløbet er ændret.</span><button class="add" data-act="aiSug" data-id="${key}|no">Afvis</button>`)+`</div></div>`}
+function sugAct(arg){const [src,i,what]=arg.split('|');const S=sugSrc(src);if(!S||!S.list[i])return;reindex();const f=S.list[i];
+ if(what==='ok'){if(!f.handlinger.every(op=>opValid(op,S.refs))){toast('Forslaget passer ikke længere til forløbet',true);renderPanel();return}const pre=JSON.stringify(P());let first=null;
+  change(()=>{f.handlinger.forEach(op=>{reindex();const r=opApply(op,S.refs);if(r&&!first)first=r})});S.st[i]={s:'done',pre,post:JSON.stringify(P())};S.save();
+  if(first&&src==='r'){sel=first}renderPanel();renderBoard();toast('Forslaget er gennemført')}
+ else if(what==='undo'){const s=S.st[i];if(!s||!s.pre)return;if(JSON.stringify(P())!==s.post){toast('Der er ændret i forløbet siden. Brug ↶ i toppen.',true);return}snap('');plans[cur]=JSON.parse(s.pre);changed(cur);S.st[i]={};S.save();renderAll();toast('Forslaget er fortrudt',true)}
+ else if(what==='no'){S.st[i]={s:'afvist'};S.save();renderPanel()}
+ else if(what==='reopen'){S.st[i]={};S.save();renderPanel()}}
+/* tavlen */
+function aiMarks(){const A=getAIR(cur);const out={};if(!A||!aiShow)return out;A.res.kommentarer.forEach(c=>{const id=A.refs[c.ref];if(!id)return;const o=out[id]||(out[id]={n:0,s:'groen'});o.n++;if(SRANK[c.status]>SRANK[o.s])o.s=c.status});return out}
+function aiBadge(id,cx,cy){const m=MK[id];if(!m)return '';return `<g class="aib" pointer-events="none"><circle cx="${cx}" cy="${cy}" r="11" fill="${SCOL[m.s]}" stroke="#fff" stroke-width="2"/><text x="${cx}" y="${cy+4}" font-size="12" font-weight="700" text-anchor="middle" fill="${m.s==='gul'?'#16181d':'#fff'}">${m.n>1?m.n:'!'}</text></g>`}
+function aiFocus(id){reindex();if(!idx[id])return;drawer=null;sel=id;renderPanel();renderBoard();
+ setTimeout(()=>{const q=vp.querySelector(`[data-eid="${id}"],[data-mid="${id}"],[data-uid="${id}"],[data-did="${id}"]`);if(!q)return;const bb=q.getBBox(),W=sv.clientWidth,H=sv.clientHeight;const k=Math.max(view.k,.8);view.k=k;view.x=(innerWidth>820?W*.42:W/2)-(bb.x+bb.width/2)*k;view.y=Math.min(H*.35,H/2-bb.height*k/2)-bb.y*k;applyView()},60)}
+/* panelet */
+const tl=s=>`<span class="tl s-${s}" title="${SNAVN[s]}" role="img" aria-label="${SNAVN[s]}"><i></i><i></i><i></i></span>`;
+function aref(A,R){const id=A.refs[R];reindex();return idx[id]?`<button class="aref" data-act="aiFocus" data-id="${id}">${esc(refName(A.refs,R).replace(/^»|«$/g,''))}</button>`:`<span class="aref gone">${esc(R)}</span>`}
+function vurdHtml(p){const A=getAIR(p.id);
+ if(AIBUSY&&AIBUSY.id===p.id)return `<div class="vbusy"><span class="spin"></span> Claude vurderer forløbet ud fra de fem kriterier … det kan tage op til et minut. <button class="add" data-act="aiCancel">Annullér</button></div>`;
+ if(!A)return `<div class="intro"><h3>Didaktisk vurdering</h3><p>Få forløbet vurderet ud fra fem faste kriterier. Resultatet vises som et scorekort med trafiklys, som kommentarer på tavlen og som konkrete forslag, du kan godkende med ét klik. Intet ændres, før du har godkendt det.</p><ol>${KRIT.map(k=>`<li><b>${k[1]}.</b> ${k[2]}</li>`).join('')}</ol>${sampleFn?'':'<p class="hint">Claude er ikke tilgængelig her, så der laves et hurtigtjek af variation, opsamling og tid. Alignment og progression kræver, at planlæggeren åbnes på claude.ai.</p>'}<button class="add pri" data-act="aiReview">✦ Vurdér didaktikken</button></div>`;
+ const stale=A.sig!==aiSig(p);const kom=k=>A.res.kommentarer.filter(c=>c.kriterium===k);const other=A.res.kommentarer.filter(c=>!KN[c.kriterium]);
+ const komHtml=list=>list.map(c=>`<div class="kom"><span class="sd" style="background:${SCOL[c.status]}"></span><span>${aref(A,c.ref)} ${esc(c.tekst)}</span></div>`).join('');
+ let h=`<div class="vtop"><div><b>${esc(A.res.samlet||'Vurderingen er klar.')}</b><div class="hint">${A.fejl?esc(A.fejl)+' · ':''}Vurderet ${new Date(A.at).toLocaleString('da-DK',{dateStyle:'short',timeStyle:'short'})}${A.lokal?' · hurtigtjek uden Claude':' af Claude'}${stale?' · <b>forløbet er ændret siden</b>':''}</div></div><label class="opt"><input type="checkbox" data-act="aiShow"${aiShow?' checked':''}> Vis kommentarer på tavlen</label><button class="add pri" data-act="aiReview">✦ Vurdér igen</button></div>`;
+ h+=`<div class="dcols"><div><h3>Scorekort</h3>${A.res.kriterier.map(k=>`<div class="krow">${tl(k.status)}<div><b>${esc(KN[k.id])}</b><p>${esc(k.tekst)}</p>${komHtml(kom(k.id))}</div></div>`).join('')}${other.length?`<div class="krow"><div><b>Andre kommentarer</b>${komHtml(other)}</div></div>`:''}</div>`;
+ h+=`<div><h3>Læringsmål og aktiviteter</h3>${A.res.alignment.length?A.res.alignment.map(a=>{const i=+a.lm.slice(1)-1;const l=p.laeringsmaal[i];return `<div class="krow">${tl(a.status)}<div><b>${esc(a.lm)}</b> ${esc(l?l.tekst:'')}<div class="hint" style="margin:3px 0">Trænes i: ${a.traener.length?a.traener.map(R=>aref(A,R)).join(''):'<i>intet</i>'}<br>Vises i: ${a.viser.length?a.viser.map(R=>aref(A,R)).join(''):'<i>intet</i>'}</div>${a.tekst?`<p>${esc(a.tekst)}</p>`:''}</div></div>`}).join(''):`<p class="hint">${A.lokal?'Kræver Claude.':'Ingen vurdering af de enkelte mål.'}</p>`}
+  ${A.res.niveauer.length?`<h3>Progression</h3><div class="prog">${A.res.niveauer.map(n=>`<span>${aref(A,n.ref)} ${esc(n.niveau)}</span>`).join('<span class="arr">→</span>')}</div>`:''}</div>`;
+ h+=`<div><h3>Forslag</h3>${A.res.forslag.length?A.res.forslag.map((f,i)=>sugHtml('r',i)).join(''):'<p class="hint">Ingen forslag.</p>'}<p class="hint">Et godkendt forslag kan fortrydes her eller med ↶ i toppen.</p></div></div>`;
+ return h}
+function aiInsp(x){const p=P(),id=x.node.id,A=getAIR(p.id);let h='';
+ if(A){const R=Object.keys(A.refs).find(k=>A.refs[k]===id);if(R){const cs=A.res.kommentarer.filter(c=>c.ref===R);
+  const fi=A.res.forslag.map((f,i)=>[f,i]).filter(([f])=>f.handlinger.some(op=>op.ref===R||op.efter===R||op.i===R));
+  if(cs.length||fi.length)h+=`<div class="aisec"><div class="aih">✦ Vurdering</div>${cs.map(c=>`<div class="kom"><span class="sd" style="background:${SCOL[c.status]}"></span><span>${c.kriterium?`<b>${esc(KN[c.kriterium])}:</b> `:''}${esc(c.tekst)}</span></div>`).join('')}${fi.map(([f,i])=>sugHtml('r',i)).join('')}</div>`}}
+ if(sampleFn){const nm={el:'elementet',emne:'emnet',ue:'underemnet',dag:'dagen'}[x.kind];const Q=ASK[id];
+  h+=`<div class="aisec"><div class="ask"><input class="in" id="askQ" placeholder="Hvad vil du vide? (valgfrit)" aria-label="Spørgsmål til AI" value="${esc(Q&&Q.q||'')}"><button class="add pri" data-act="aiAsk" data-id="${id}"${Q&&Q.busy?' disabled':''}>✦ Spørg AI om ${nm}</button></div>`;
+  if(Q&&Q.busy)h+=`<div class="hint"><span class="spin"></span> Claude tænker …</div>`;else if(Q&&Q.err)h+=`<div class="hint">${esc(Q.err)}</div>`;else if(Q&&Q.svar!=null)h+=`<div class="svar">${esc(Q.svar)}</div>${(Q.list||[]).map((f,i)=>sugHtml(id,i)).join('')}`;h+=`</div>`}
+ return h}
+async function aiAsk(id){const p=P();reindex();const x=idx[id];if(!x||!sampleFn)return;const q=(($('#askQ')||{}).value||'').trim().slice(0,500);const {r,back}=aiRefs(p);ASK[id]={busy:true,q};renderPanel();
+ const nm={el:'elementet',emne:'emnet',ue:'underemnet',dag:'dagen'}[x.kind];
+ const prompt=`Opgave: råd om ét sted i et undervisningsforløb.
+Du er en erfaren didaktiker på en videregående uddannelse. Underviseren spørger om ${nm} ${back[id]}, som er markeret med <-- DETTE i forløbet. Se på det i sammenhæng med læringsmålene og det, der kommer før og efter. Skriv på dansk, konkret og kort.
+${q?'Underviserens spørgsmål: '+q:'Underviseren har ikke skrevet et spørgsmål. Giv dit bedste råd: passer det til læringsmålene, er typen og tiden rigtig, og hvad kunne gøre det stærkere?'}
+
+FORLØBET
+${aiOutline(p,back,id)}
+
+TYPER, der kan bruges i forslag: ${aiTypes()}
+
+Giv 0–3 forslag, som planlæggeren udfører, hvis underviseren godkender dem.
+${OPS}
+
+Svar KUN med JSON: {"svar":"3–6 sætninger","forslag":[{"tekst":"…","begrundelse":"…","handlinger":[…]}]}`;
+ try{const res=await sampleFn.json(prompt,{modelTier:'default'});ASK[id]={q,svar:String(res&&res.svar||'').slice(0,2000),list:cleanSug(res&&res.forslag),refs:r,st:{}}}
+ catch(e){ASK[id]={q,err:aiErr(e)}}
+ if(sel===id)renderPanel()}
 
 /* ---------- Start ---------- */
 const saved=LS.get('uplan.v1');
@@ -654,7 +857,7 @@ if(saved&&saved.plans&&Object.keys(saved.plans).length){let ex=false;for(const i
 else{const s=sample();plans[s.id]=s;cur=s.id}
 renderAll();
 (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{fitted=false;renderBoard()});
-window.__plan={P:()=>plans[cur],sel:()=>sel,kind:id=>idx[id]&&idx[id].kind,node:id=>idx[id]&&idx[id].node};/* til test */
+window.__plan={air:()=>getAIR(cur),P:()=>plans[cur],sel:()=>sel,kind:id=>idx[id]&&idx[id].kind,node:id=>idx[id]&&idx[id].node};/* til test */
 startDb();
 }
 </script>

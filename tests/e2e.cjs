@@ -120,3 +120,48 @@ const lastDayEmner=await p.evaluate(()=>__plan.P().dage[__plan.P().dage.length-1
 console.log('palet',JSON.stringify([s0,s1,s2,s3,s4]),'emner i sidste dag',lastDayEmner);
 await p.click('[data-act=aiOpen]');const t=await p.inputValue('#aiTxt');console.log('egen type i AI',/Rollespil\*\* \(egen type, rombe\): Et rollespil/.test(t));await p.click('[data-x=close]');
 await p.click('[data-act=fit]');await p.waitForTimeout(200);await p.screenshot({path:path.join(__dirname,'out','7-palet.png')});console.log('palet fejl',errs);await b.close()})();
+// Didaktisk vurdering: hurtigtjek uden Claude og vurdering med Claude (mock)
+(async()=>{const {chromium}=require('playwright');const path=require('path');const OUTD=path.join(__dirname,'out')+'/';const b=await chromium.launch();
+const n=p=>p.evaluate(()=>{let c=0;const q=__plan.P();q.dage.forEach(d=>d.emner.forEach(m=>{c+=m.elementer.length;m.underemner.forEach(u=>c+=u.elementer.length)}));return c});
+// 1) uden Claude
+{const p=await b.newPage({viewport:{width:1440,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto('file://'+path.resolve(__dirname,'../index.html'));await p.waitForTimeout(900);
+ await p.click('header [data-act=aiReview]');await p.waitForTimeout(300);
+ const st=await p.evaluate(()=>__plan.air().res.kriterier.map(k=>k.id+':'+k.status).join(' '));console.log('hurtigtjek',st,'lokal',await p.evaluate(()=>__plan.air().lokal));
+ console.log('trafiklys',await p.$$eval('#drawer .krow .tl',x=>x.length),'mærker på tavlen',await p.$$eval('#sv .aib',x=>x.length),'prikker i baren',await p.$$eval('#bar .dots i',x=>x.length));
+ const n0=await n(p);await p.click('#drawer .fs [data-id="r|0|ok"]');await p.waitForTimeout(300);const n1=await n(p);await p.click('#drawer .fs [data-id="r|0|undo"]');await p.waitForTimeout(300);console.log('godkend/fortryd lokalt',n0,n1,await n(p));
+ console.log('fejl uden claude',errs);await p.close()}
+// 2) med Claude (mock)
+const REV={samlet:'Et velstruktureret forløb med god variation.',kriterier:[{id:'alignment',status:'gul',tekst:'L3 vises kun i leverancen.'},{id:'variation',status:'groen',tekst:'God veksling.'},{id:'progression',status:'groen',tekst:'Fra forstå til anvende.'},{id:'feedback',status:'roed',tekst:'Udbud mangler opsamling.'},{id:'tid',status:'gul',tekst:'Gruppearbejdet er stramt.'}],
+ alignment:[{lm:'L1',traener:['E1','E3','E4'],viser:['E4'],status:'groen',tekst:'Godt dækket.'},{lm:'L2',traener:['E8'],viser:['E9'],status:'groen',tekst:''},{lm:'L3',traener:['E11'],viser:['E15','E99'],status:'gul',tekst:'Mangler formativ feedback.'}],
+ niveauer:[{ref:'D1',niveau:'Forstå'},{ref:'D2',niveau:'Anvende'}],
+ kommentarer:[{ref:'E2',kriterium:'variation',status:'gul',tekst:'25 min formidling i træk.'},{ref:'M2',kriterium:'feedback',status:'roed',tekst:'Ingen opsamling.'},{ref:'E11',kriterium:'tid',status:'gul',tekst:'40 min er stramt.'},{ref:'E77',kriterium:'tid',status:'gul',tekst:'findes ikke'}],
+ forslag:[{tekst:'Indsæt refleksion efter kurven',begrundelse:'Bryder formidlingen.',kriterium:'variation',handlinger:[{op:'indsaet',efter:'E2',type:'refleksion',titel:'Hvad flytter kurven?',min:5}]},
+  {tekst:'Giv opgaven mere tid',kriterium:'tid',handlinger:[{op:'ret',ref:'E8',min:35}]},
+  {tekst:'Ugyldigt',handlinger:[{op:'slet',ref:'E99'}]},
+  {tekst:'Afslut Udbud med opsamling',kriterium:'feedback',handlinger:[{op:'indsaet',i:'M2',position:'slut',type:'opsamling',titel:'Opsamling på udbud',min:5},{op:'flyt',ref:'E13',i:'M5',position:'start'}]}]};
+const MOCK2=`window.__prompts=[];const s=async()=>({text:''});s.json=async(p,o)=>{window.__prompts.push({p,o});await new Promise(r=>setTimeout(r,200));if(/didaktisk vurdering/.test(p))return ${JSON.stringify(REV)};if(/råd om ét sted/.test(p))return {svar:'Oplægget er fint, men kort det ned.',forslag:[{tekst:'Kort oplægget ned',handlinger:[{op:'ret',ref:'E1',min:10}]}]};return []};window.claude={use:async n=>n==='sample'?s:null}`;
+{const ctx=await b.newContext({viewport:{width:1440,height:900}});await ctx.addInitScript(MOCK2);const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto('file://'+path.resolve(__dirname,'../index.html'));await p.waitForTimeout(900);
+ await p.click('header [data-act=aiReview]');await p.waitForTimeout(80);console.log('venter',await p.isVisible('#drawer .vbusy'));await p.waitForTimeout(500);
+ const pr=await p.evaluate(()=>window.__prompts[0]);console.log('prompt',/E15 \[Opsamling og leverance \/ Leverance\]/.test(pr.p)&&/L3: Kan anvende/.test(pr.p)&&/tid til rådighed 3 t/.test(pr.p)&&/E2: 25 min formidling|Markering \(variation\) ved E2/.test(pr.p),'tier',pr.o.modelTier);
+ console.log('scorekort',await p.$$eval('#drawer .krow .tl',x=>x.map(t=>t.className.replace('tl s-','')).join(' ')));
+ console.log('mærker',await p.$$eval('#sv .aib',x=>x.length),'godkend-knapper',await p.$$eval('#drawer [data-id$="|ok"]',x=>x.map(b=>b.dataset.id).join(',')));
+ await p.screenshot({path:OUTD+'9-vurdering.png'});
+ const n0=await n(p);await p.click('#drawer [data-id="r|0|ok"]');await p.waitForTimeout(300);
+ const after=await p.evaluate(()=>{const u=__plan.P().dage[0].emner[0].underemner[0].elementer;return u.map(e=>e.type).join(',')});console.log('indsat efter E2',n0,'->',await n(p),after,'valgt',await p.evaluate(()=>__plan.kind(__plan.sel())));
+ await p.click('#drawer [data-id="r|3|ok"]');await p.waitForTimeout(300);
+ console.log('udbud slutter med',await p.evaluate(()=>{const m=__plan.P().dage[0].emner[1].elementer;return m[m.length-1].titel}),'aflevering starter med',await p.evaluate(()=>__plan.P().dage[1].emner[1].elementer[0].type));
+ await p.click('header [data-act=undo]');await p.waitForTimeout(200);console.log('fortryd i toppen',await p.evaluate(()=>__plan.P().dage[1].emner[1].elementer[0].type));
+ await p.click('#drawer [data-id="r|0|undo"]');await p.waitForTimeout(300);console.log('fortryd forslag',await n(p));
+ await p.click('#drawer [data-id="r|1|no"]');await p.waitForTimeout(100);console.log('afvist',await p.isVisible('#drawer [data-id="r|1|reopen"]'));
+ // klik på kommentar -> elementet vælges og kortet viser kommentaren
+ await p.click('#drawer .kom .aref');await p.waitForTimeout(300);console.log('fokus',await p.evaluate(()=>__plan.kind(__plan.sel())),'drawer lukket',await p.isHidden('#drawer'),'kommentar i kort',await p.isVisible('#insp .aisec .kom'));
+ await p.screenshot({path:OUTD+'10-kommentar.png'});
+ // spørg AI om et element
+ await p.click('#sv .el');await p.waitForTimeout(200);await p.fill('#askQ','Er det for langt?');await p.click('#insp [data-act=aiAsk]');await p.waitForTimeout(500);
+ const ap=await p.evaluate(()=>window.__prompts[window.__prompts.length-1].p);console.log('spørg prompt',/<-- DETTE/.test(ap)&&/Er det for langt\?/.test(ap),'svar',await p.textContent('#insp .svar'));
+ await p.click('#insp [data-id$="|0|ok"]');await p.waitForTimeout(300);console.log('elementets minutter',await p.evaluate(()=>__plan.P().dage[0].emner[0].underemner[0].elementer[0].min));
+ await p.screenshot({path:OUTD+'11-spoerg.png'});
+ await p.click('#bar [data-id=vurdering]');await p.waitForTimeout(100);await p.click('#drawer input[data-act=aiShow]');await p.waitForTimeout(200);console.log('mærker skjult',await p.$$eval('#sv .aib',x=>x.length));
+ await p.reload();await p.waitForTimeout(900);console.log('vurdering efter genindlæsning',!!(await p.evaluate(()=>__plan.air())));
+ console.log('fejl med claude',errs);await ctx.close()}
+await b.close()})();
