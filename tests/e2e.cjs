@@ -165,3 +165,31 @@ const MOCK2=`window.__prompts=[];const s=async()=>({text:''});s.json=async(p,o)=
  await p.reload();await p.waitForTimeout(900);console.log('vurdering efter genindlæsning',!!(await p.evaluate(()=>__plan.air())));
  console.log('fejl med claude',errs);await ctx.close()}
 await b.close()})();
+// Netlify-udgaven: AI går gennem funktionen /.netlify/functions/ai med adgangskode; uden funktion bruges hurtigtjekket.
+(async()=>{const {chromium}=require('playwright');const path=require('path'),fs=require('fs');const b=await chromium.launch();const OUTN=path.join(__dirname,'out')+'/';
+const HTML=fs.readFileSync(path.resolve(__dirname,'../index.html'),'utf8');
+const REV={samlet:'Et godt forløb.',kriterier:['alignment','variation','progression','feedback','tid'].map(id=>({id,status:'gul',tekst:'Kan forbedres.'})),alignment:[],niveauer:[],kommentarer:[{ref:'E1',kriterium:'variation',status:'gul',tekst:'Bryd oplægget op.'}],forslag:[]};
+async function side(fn){const ctx=await b.newContext({viewport:{width:1440,height:900}});const log=[];
+ await ctx.route('http://emneindhold.test/**',async r=>{const u=new globalThis.URL(r.request().url());
+  if(u.pathname==='/'||u.pathname==='/index.html')return r.fulfill({contentType:'text/html; charset=utf-8',body:HTML});
+  if(u.pathname==='/.netlify/functions/ai'){const res=fn(r.request());log.push({m:r.request().method(),h:r.request().headers(),b:r.request().postData()});return r.fulfill({status:res.status||200,contentType:'application/json',body:JSON.stringify(res.body)})}
+  return r.fulfill({status:404,body:''})});
+ const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto('http://emneindhold.test/');await p.waitForTimeout(900);return {ctx,p,log,errs}}
+// 1) funktionen er sat op
+{const {ctx,p,log,errs}=await side(q=>{if(q.method()==='GET')return {body:{klar:true}};if(q.headers()['x-adgangskode']!=='hemmelig')return {status:401,body:{fejl:'adgang'}};
+  const pr=JSON.parse(q.postData()).prompt;if(/didaktisk vurdering/.test(pr))return {body:{data:REV}};return {body:{data:{svar:'Kort det ned til 15 minutter.',forslag:[]}}}});
+ await p.click('header [data-act=aiReview]');await p.waitForTimeout(200);console.log('netlify: beder om adgangskode',await p.isVisible('#kodeDlg'));
+ await p.fill('#kodeIn','forkert');await p.click('#kodeDlg [data-x=ok]');await p.waitForTimeout(300);
+ console.log('netlify: forkert kode giver ny dialog',await p.isVisible('#kodeDlg'),await p.textContent('#kodeDlg p b'));
+ await p.screenshot({path:OUTN+'12-adgangskode.png'});
+ await p.fill('#kodeIn','hemmelig');await p.keyboard.press('Enter');await p.waitForTimeout(500);
+ const post=log.filter(x=>x.m==='POST').pop();console.log('netlify: niveau',JSON.parse(post.b).niveau,'scorekort',await p.$$eval('#drawer .krow',x=>x.length),'af Claude',/af Claude/.test(await p.textContent('#drawer')));
+ await p.reload();await p.waitForTimeout(900);await p.click('#sv .el');await p.waitForTimeout(200);await p.click('#insp [data-act=aiAsk]');await p.waitForTimeout(500);
+ console.log('netlify: kode huskes',await p.isHidden('#kodeDlg'),'svar',await p.textContent('#insp .svar'));
+ console.log('netlify: nøgle aldrig i browseren',!log.some(x=>/sk-ant|x-api-key/i.test(JSON.stringify(x))));
+ console.log('fejl netlify',errs);await ctx.close()}
+// 2) funktionen findes, men nøgle/adgangskode mangler -> hurtigtjek
+{const {ctx,p,errs}=await side(q=>q.method()==='GET'?{body:{klar:false}}:{status:503,body:{fejl:'ikke_sat_op'}});
+ await p.click('header [data-act=aiReview]');await p.waitForTimeout(400);console.log('ikke sat op: hurtigtjek',/hurtigtjek uden Claude/.test(await p.textContent('#drawer')),'ingen dialog',await p.isHidden('#kodeDlg'));
+ console.log('fejl ikke sat op',errs);await ctx.close()}
+await b.close()})();

@@ -211,6 +211,7 @@ header .hb.vd{border-color:#f08a24;color:#ffb366;font-weight:600}
 <input type="file" id="fileIn" accept=".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" hidden>
 <input type="file" id="jsonIn" accept=".json,application/json" hidden>
 <dialog id="dlg"></dialog>
+<dialog id="kodeDlg"></dialog>
 <script>
 {
 /* ---------- Katalog ---------- */
@@ -289,7 +290,7 @@ async function push(id){if(writing[id]){writing[id].again=true;return}const p=pl
  const again=writing[id].again;delete writing[id];if(again)return push(id);pend[id]=false;if(!Object.values(pend).some(Boolean)&&canWrite)setStatus('Gemt · delt med dem, der har adgang til siden')}
 async function removeRemote(id){if(db&&dbReady&&canWrite){try{await db.collection('forloeb').doc(id).delete();await db.collection('kilder').doc(id).delete()}catch(e){}}}
 async function startDb(){
- if(!window.claude||!claude.use){document.querySelectorAll('.dl').forEach(b=>b.hidden=true);return}
+ if(!window.claude||!claude.use){document.querySelectorAll('.dl').forEach(b=>b.hidden=true);await netAI();return}
  try{downloads=await claude.use('downloads')}catch(e){}
  document.querySelectorAll('.dl').forEach(b=>b.hidden=!downloads);
  try{sampleFn=await claude.use('sample')}catch(e){}
@@ -615,7 +616,7 @@ Svar KUN med et JSON-array af objekter: [{"tekst":"Kan ...","kilde":"..."}]`;
   $('#sugBody').innerHTML=list.map((o,i)=>`<label class="sug"><input type="checkbox" checked data-i="${i}"><span><span class="t1x"></span><br><small style="color:var(--mut)"></small></span></label>`).join('');
   $('#sugBody').querySelectorAll('.sug').forEach((n,i)=>{n.querySelector('.t1x').textContent=String(list[i].tekst);n.querySelector('small').textContent=String(list[i].kilde||'')});
   $('#sugBody').className='';dlg.querySelector('[data-x=add]').disabled=false;dlg._list=list}
- catch(e){if(e&&e.code==='cancelled')return;const m={not_granted:'Claude må ikke bruges fra denne side.',rate_limited:'Claude er optaget lige nu. Prøv igen om lidt.',refused:'Claude ville ikke svare på dette.',invalid_json:'Svaret kunne ikke læses. Prøv igen.'}[e&&e.code]||'Der kom ikke noget forslag. Prøv igen.';$('#sugBody').textContent=m;if(e&&(e.code==='not_granted'||e.code==='sampling_disabled')){sampleFn=null;renderPanel()}}}
+ catch(e){if(e&&(e.code==='cancelled'||e.name==='AbortError'))return;const m=AIERR[e&&e.code]||'Der kom ikke noget forslag. Prøv igen.';$('#sugBody').textContent=m;if(e&&(e.code==='not_granted'||e.code==='sampling_disabled'||e.code==='ikke_sat_op')){sampleFn=null;renderPanel()}}}
 $('#dlg').addEventListener('click',e=>{const x=e.target.dataset.x;const dlg=$('#dlg');if(!x)return;
  if(x==='close'){sugCtl&&sugCtl.abort();dlg.close()}
  if(x==='add'){const p=P();const picks=[...dlg.querySelectorAll('.sug input:checked')].map(c=>dlg._list[+c.dataset.i].tekst);change(()=>picks.forEach(t=>p.laeringsmaal.push({id:uid(),tekst:String(t)})));dlg.close();toast(picks.length+' læringsmål tilføjet')}
@@ -731,7 +732,7 @@ function aiClean(o,refs){o=o&&typeof o==='object'?o:{};const T=(s,n)=>String(s??
   niveauer:A(o.niveauer).filter(n=>n&&refs[n.ref]).map(n=>({ref:n.ref,niveau:T(n.niveau,40)})),
   kommentarer:A(o.kommentarer).filter(c=>c&&refs[c.ref]&&c.tekst).slice(0,40).map(c=>({ref:c.ref,kriterium:KN[c.kriterium]?c.kriterium:'',status:aiS(c.status)==='graa'?'gul':aiS(c.status),tekst:T(c.tekst,400)})),
   forslag:cleanSug(o.forslag)}}
-function aiErr(e){const m={not_granted:'Claude må ikke bruges fra denne side.',rate_limited:'Claude er optaget lige nu. Prøv igen om lidt.',refused:'Claude ville ikke svare på dette.',invalid_json:'Svaret kunne ikke læses. Prøv igen.'}[e&&e.code]||'Der kom ikke noget svar. Prøv igen.';if(e&&(e.code==='not_granted'||e.code==='sampling_disabled'))sampleFn=null;return m}
+function aiErr(e){const m=AIERR[e&&e.code]||'Der kom ikke noget svar. Prøv igen.';if(e&&(e.code==='not_granted'||e.code==='sampling_disabled'||e.code==='ikke_sat_op'))sampleFn=null;return m}
 async function aiReview(){const p=P();if(!p||AIBUSY)return;const id=p.id;reindex();const {r,back}=aiRefs(p);const F=aiFacts(p,back);
  drawer='vurdering';try{localStorage.setItem('uplan.intro','1')}catch(e){}
  const done=(res,lokal,fejl)=>{AIR[id]={at:Date.now(),sig:aiSig(p),refs:r,res,lokal:!!lokal,fejl:fejl||'',st:{}};saveAIR(id);AIBUSY=null;renderPanel();renderBoard()};
@@ -850,6 +851,38 @@ Svar KUN med JSON: {"svar":"3–6 sætninger","forslag":[{"tekst":"…","begrund
  try{const res=await sampleFn.json(prompt,{modelTier:'default'});ASK[id]={q,svar:String(res&&res.svar||'').slice(0,2000),list:cleanSug(res&&res.forslag),refs:r,st:{}}}
  catch(e){ASK[id]={q,err:aiErr(e)}}
  if(sel===id)renderPanel()}
+
+
+/* ---------- AI på Netlify ----------
+   Uden for claude.ai kan browseren ikke selv nå Claude. På Netlify-sitet går kaldet i stedet
+   gennem funktionen netlify/functions/ai.mjs, som har API-nøglen. Funktionen kræver en adgangskode,
+   som brugeren skriver én gang; den gemmes i denne browser. Er funktionen ikke sat op, bruges hurtigtjekket. */
+const AIERR={not_granted:'Claude må ikke bruges fra denne side.',rate_limited:'Claude er optaget lige nu. Prøv igen om lidt.',refused:'Claude ville ikke svare på dette.',invalid_json:'Svaret kunne ikke læses. Prøv igen.',
+ cancelled:'Der blev ikke skrevet nogen adgangskode.',adgang:'Adgangskoden passer ikke.',ikke_sat_op:'AI er ikke sat op på sitet endnu.',noegle:'API-nøglen på sitet virker ikke. Tjek ANTHROPIC_API_KEY i Netlify.',
+ kredit:'Der er ikke flere kreditter på API-kontoen.',timeout:'Claude nåede ikke at svare i tide. Prøv igen.',for_langt_svar:'Svaret blev for langt. Prøv igen.',for_lang:'Forløbet og studieordningen fylder for meget til ét kald.'};
+const NET_URL='/.netlify/functions/ai';
+async function netAI(){if(!/^https?:$/.test(location.protocol))return;
+ try{const r=await fetch(NET_URL,{headers:{accept:'application/json'}});if(!r.ok)return;const j=await r.json();if(!j||!j.klar)return}catch(e){return}
+ const s=async()=>({text:''});s.via='netlify';
+ s.json=async(prompt,o={})=>{let kode=LS.get('uplan.aikode');let fejl='';
+  for(let forsoeg=0;forsoeg<3;forsoeg++){
+   if(!kode){kode=await askKode(fejl);if(!kode)throw {code:'cancelled'};}
+   let r;try{r=await fetch(NET_URL,{method:'POST',signal:o.signal,headers:{'content-type':'application/json','x-adgangskode':kode},body:JSON.stringify({prompt,niveau:o.modelTier==='complex'?'complex':'default'})})}
+   catch(e){if(e&&e.name==='AbortError')throw e;throw {code:'net'}}
+   let j={};try{j=await r.json()}catch(e){}
+   if(r.status===401){LS.del('uplan.aikode');kode='';fejl='Adgangskoden passer ikke. Prøv igen.';continue}
+   if(r.status===429&&!j.fejl)throw {code:'rate_limited'};
+   if(!r.ok||j.fejl)throw {code:j.fejl||'net'};
+   LS.set('uplan.aikode',kode);return j.data}
+  throw {code:'adgang'}};
+ sampleFn=s;renderPanel()}
+function askKode(fejl){return new Promise(res=>{const d=$('#kodeDlg');
+ d.innerHTML=`<h2>Adgangskode til AI</h2><p class="hint">AI-vurderingen på dette site er beskyttet med en adgangskode, så andre ikke kan bruge løs af API-nøglen. Skriv den én gang; den huskes i denne browser.</p>${fejl?`<p style="color:var(--red,#c33)"><b></b></p>`:''}<input class="in" id="kodeIn" type="password" autocomplete="current-password" aria-label="Adgangskode" style="width:100%;box-sizing:border-box"><div class="act"><button class="btn" data-x="no">Annullér</button><button class="btn pri" data-x="ok">OK</button></div>`;
+ if(fejl)d.querySelector('p b').textContent=fejl;
+ let done=false;const end=v=>{if(done)return;done=true;d.close();res(v)};
+ d.onclick=e=>{const x=e.target.dataset.x;if(x==='ok')end($('#kodeIn').value.trim());else if(x==='no')end('')};
+ d.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();end($('#kodeIn').value.trim())}};
+ d.onclose=()=>end('');d.showModal();$('#kodeIn').focus()})}
 
 /* ---------- Start ---------- */
 const saved=LS.get('uplan.v1');

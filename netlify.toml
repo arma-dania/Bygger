@@ -1,0 +1,4 @@
+# Siden er én statisk fil uden byg. Netlify installerer kun pakken til AI-funktionen.
+[build]
+  publish = "."
+  functions = "netlify/functions"
