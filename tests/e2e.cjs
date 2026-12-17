@@ -165,3 +165,13 @@ const MOCK2=`window.__prompts=[];const s=async()=>({text:''});s.json=async(p,o)=
  await p.reload();await p.waitForTimeout(900);console.log('vurdering efter genindlæsning',!!(await p.evaluate(()=>__plan.air())));
  console.log('fejl med claude',errs);await ctx.close()}
 await b.close()})();
+// Spil under Aktivitet
+(async()=>{const {chromium}=require('playwright');const path=require('path');const b=await chromium.launch();const p=await b.newPage({viewport:{width:1440,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+path.resolve(__dirname,'../index.html'));await p.waitForTimeout(900);
+if(!await p.$('.pgb .pi[data-type=oevelse]')){await p.click('.pgh[data-id=a]');await p.waitForTimeout(200)}
+const pi=await p.$('.pi[data-type=spil]');console.log('spil i palet',!!pi,'tekst',pi?(await pi.innerText()).trim():'');
+const el=await p.$$('#sv .el');const eb=await el[0].boundingBox();const h=pi;await h.scrollIntoViewIfNeeded();const bb=await h.boundingBox();
+await p.mouse.move(bb.x+20,bb.y+bb.height/2);await p.mouse.down();await p.mouse.move(bb.x+60,bb.y+20,{steps:4});await p.mouse.move(eb.x+eb.width/2,eb.y+eb.height+2,{steps:12});await p.mouse.up();await p.waitForTimeout(250);
+const har=await p.evaluate(()=>{let f=false;__plan.P().dage.forEach(d=>d.emner.forEach(m=>{[...m.elementer,...m.underemner.flatMap(u=>u.elementer)].forEach(e=>{if(e.type==='spil')f=true})}));return f});
+await p.click('[data-act=aiOpen]');const t=await p.inputValue('#aiTxt');
+console.log('spil på tavlen',har,'spil i AI-instruks',/\*\*Spil\*\*/.test(t)&&/interaktivt spil/.test(t),'fejl',errs);await b.close()})();
