@@ -1,0 +1,9 @@
+{
+  "name": "bygger",
+  "private": true,
+  "type": "module",
+  "description": "Undervisningsplanlægger. Siderne er statiske uden byg; netlify/functions/data.mjs er holdets fælles lager (Netlify Blobs).",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.14"
+  }
+}

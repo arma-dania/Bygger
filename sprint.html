@@ -7,6 +7,7 @@
 <meta name="claude:search" content="Et whiteboard til den overordnede planlægning af et sprint på to til fem uger. Hver undervisningsdag er et kort med dato og et spor pr. lokation, fx Randers og Horsens, med emne og underviser, farvet efter underviseren, og ugerne står som rækker. Kortene kan byttes ved at trække dem, og en undervisers dage kan sendes videre til undervisningsplanlæggeren.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="holdlager.js"></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f2ec,#121317);--pan:light-dark(#fff,#1a1c21);--ink:light-dark(#17191e,#eceae4);--mut:light-dark(#5d616a,#a3a6ad);--line:light-dark(#e4e1d8,#30333a);--field:light-dark(#fff,#22252c);--soft:light-dark(#f4f2ec,#24272e);--dot:light-dark(#e2ded3,#2a2d33);--acc:light-dark(#4f46e5,#8b85ff);--on:light-dark(#fff,#121317)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -213,8 +214,8 @@ let toastT;function toast(t){const e=$('#toast');e.textContent=t;e.style.display
 function isTyping(){const a=document.activeElement;return a&&/INPUT|TEXTAREA/.test(a.tagName)}
 
 async function startDb(){
- if(!window.claude||!claude.use)return;
- try{db=await claude.use('db')}catch(e){db=null}
+ if(window.claude&&claude.use){try{db=await claude.use('db')}catch(e){db=null}}
+ else if(window.holdLager){try{db=await holdLager.db()}catch(e){db=null}}/* Netlify: holdets fælles lager */
  if(!db)return;planDb=db;
  setStatus('Henter sprint …');
  db.collection('sprints').onSnapshot(q=>{
@@ -283,7 +284,7 @@ const med=(x,id)=>{const o=uOf(x.u===id?x.u2:x.u);return o?' · sammen med '+o.n
 function sendList(){const s=S(),id=$('#sendU').value,rows=mine(id);
  $('#sendL').innerHTML=rows.length?rows.map(x=>`<li><span>${esc(dagTekst(s,x.i))}</span>${esc(sporTekst(x)+med(x,id))}</li>`).join(''):'<li>Ingen dage til denne underviser endnu.</li>'}
 function forloeb(uId){const s=S(),u=uOf(uId),rows=mine(uId),many=s.lokationer.length>1;
- return {id:uid(),titel:(s.titel||'Sprint')+' – '+u.navn,beskrivelse:`Dagene fra sprintet »${s.titel}« (${dagTekst(s,0)} til ${dagTekst(s,s.uger*5-1)}) med ${u.navn} som underviser.`,instruktion:'',website:'',typer:[],studieordning:null,laeringsmaal:[],
+ return {id:uid(),ejer:u.navn,titel:(s.titel||'Sprint')+' – '+u.navn,beskrivelse:`Dagene fra sprintet »${s.titel}« (${dagTekst(s,0)} til ${dagTekst(s,s.uger*5-1)}) med ${u.navn} som underviser.`,instruktion:'',website:'',typer:[],studieordning:null,laeringsmaal:[],
   dage:rows.map(x=>({id:uid(),titel:x.emne,dato:dagTekst(s,x.i)+(many?' · '+(lOf(x.l)?.navn||''):'')+med(x,uId),raadig:285,emner:BLOKKE.map(([t,fra,til])=>({id:uid(),titel:t,fra,til,elementer:[],underemner:[]}))}))}}
 async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch(e){openDlg(`<h2>Kopiér</h2><p class="hint">Markér teksten og kopiér den.</p><textarea readonly>${esc(t)}</textarea><div class="act"><button class="btn" data-x="close">Luk</button></div>`);dlg.querySelector('textarea').select()}}
 async function sendGo(){const id=$('#sendU').value,f=forloeb(id);if(!f.dage.length){toast('Underviseren har ingen dage i sprintet.');return}

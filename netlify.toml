@@ -1,0 +1,4 @@
+# Siderne er statiske filer uden byg (publish-mappen står i Netlify-indstillingerne).
+# Netlify installerer kun pakkerne til funktionerne i netlify/functions.
+[functions]
+  directory = "netlify/functions"

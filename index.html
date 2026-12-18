@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="bento.css">
 <script src="rundvisning.js" defer></script>
+<script src="holdlager.js"></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f6f5f1,#121317);--pan:light-dark(#fff,#1a1c21);--ink:light-dark(#16181d,#eceae4);--mut:light-dark(#62666f,#a3a6ad);--line:light-dark(#e3e1da,#30333a);--sec:light-dark(#fff,#1f2228);--secb:light-dark(#dedbd2,#3a3d46);--gr:light-dark(#efede6,#262931);--dot:light-dark(#dcd9cf,#2a2d33);--field:light-dark(#fff,#131519);--soft:light-dark(#f1efe9,#23262d);--acc:#f08a24;--sel:light-dark(#fff3e6,#3a2a18)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -260,12 +261,14 @@ function sample(){
     {id:uid(),titel:'Refleksion',elementer:[E('refleksion','Hvor holder modellen ikke?',15,[L[2]])]}]},
    {id:uid(),titel:'Aflevering',elementer:[E('tekst','Krav til analysen',5,[L[2]]),E('leverance','Kort analyse af en markedssag',5,[L[2]])],underemner:[]}]}]};
 }
-function blankPlan(){return {id:uid(),titel:'Nyt forløb',beskrivelse:'',instruktion:'',website:'',typer:[],studieordning:null,laeringsmaal:[],dage:[{id:uid(),titel:'',dato:'',emner:[]}]}}
+const minNavn=()=>window.holdLager&&holdLager.navn()||'';
+function blankPlan(){return {id:uid(),...(minNavn()?{ejer:minNavn()}:{}),titel:'Nyt forløb',beskrivelse:'',instruktion:'',website:'',typer:[],studieordning:null,laeringsmaal:[],dage:[{id:uid(),titel:'',dato:'',emner:[]}]}}
 function normalize(p){
  const o={id:p.id||uid(),titel:String(p.titel||'Forløb'),beskrivelse:String(p.beskrivelse||''),instruktion:String(p.instruktion||''),website:String(p.website||''),studieordning:p.studieordning&&p.studieordning.navn?{navn:String(p.studieordning.navn),tegn:+p.studieordning.tegn||0}:null,
   laeringsmaal:(p.laeringsmaal||[]).map(l=>({id:l.id||uid(),tekst:String(l.tekst||'')})),typer:(p.typer||[]).filter(t=>t&&t.k).map(t=>({k:String(t.k).replace(/[^\w-]/g,'').slice(0,40)||'c-'+uid(),label:String(t.label||'Egen type').slice(0,60),form:FORMER[t.form]?t.form:'rect',farve:FARVER[t.farve]?t.farve:'lilla',beskrivelse:String(t.beskrivelse||'')})),dage:[]};
  const ck=new Set(o.typer.map(t=>t.k));
  if(p.eksempel)o.eksempel=true;
+ if(p.ejer)o.ejer=String(p.ejer).slice(0,60);
  const el=a=>(a||[]).map(e=>({id:e.id||uid(),type:TYPES[e.type]||ck.has(e.type)?e.type:'f-andet',titel:String(e.titel||''),min:+e.min>0?Math.round(+e.min):null,lm:Array.isArray(e.lm)?e.lm.map(String):[],note:String(e.note||''),...(e.navn?{navn:String(e.navn)}:{})}));
  o.dage=(p.dage||[]).map(d=>({id:d.id||uid(),titel:String(d.titel||''),dato:String(d.dato||''),raadig:+d.raadig>0?Math.round(+d.raadig):null,emner:(d.emner||[]).map(m=>({id:m.id||uid(),titel:String(m.titel||''),elementer:el(m.elementer),underemner:(m.underemner||[]).map(u=>({id:u.id||uid(),titel:String(u.titel||''),elementer:el(u.elementer)}))}))}));
  return o}
@@ -288,16 +291,19 @@ function doUndo(from,to){const h=from.pop();if(!h)return;if(!plans[h.id]){return
 function setStatus(t){$('#status').textContent=t}
 function localSave(){const ok=LS.set('uplan.v1',{plans,cur});if(!db)setStatus(ok?'Gemt i denne browser':'Kunne ikke gemme i browseren')}
 let lsTimer;function changed(id){clearTimeout(lsTimer);lsTimer=setTimeout(localSave,300);if(db&&dbReady&&canWrite&&!plans[id]?.eksempel){pend[id]=true;setStatus('Gemmer …');clearTimeout(changed['t'+id]);changed['t'+id]=setTimeout(()=>push(id),800)}}
-async function push(id){if(writing[id]){writing[id].again=true;return}const p=plans[id];if(!p){pend[id]=false;return}writing[id]={};try{const body=clone(p);body.opdateret=Date.now();await db.collection('forloeb').doc(id).set(body)}catch(e){if(e&&e.code==='invalid_argument'){canWrite=false;setStatus('Kun læseadgang: ændringer gemmes i denne browser')}else setStatus('Kunne ikke gemme – prøver igen ved næste ændring')}
+async function push(id){if(writing[id]){writing[id].again=true;return}const p=plans[id];if(!p){pend[id]=false;return}writing[id]={};if(!p.ejer&&minNavn())p.ejer=minNavn();try{const body=clone(p);body.opdateret=Date.now();await db.collection('forloeb').doc(id).set(body)}catch(e){if(e&&e.code==='invalid_argument'){canWrite=false;setStatus('Kun læseadgang: ændringer gemmes i denne browser')}else setStatus('Kunne ikke gemme – prøver igen ved næste ændring')}
  const again=writing[id].again;delete writing[id];if(again)return push(id);pend[id]=false;if(!Object.values(pend).some(Boolean)&&canWrite)setStatus('Gemt · delt med dem, der har adgang til siden')}
 async function removeRemote(id){if(db&&dbReady&&canWrite){try{await db.collection('forloeb').doc(id).delete();await db.collection('kilder').doc(id).delete()}catch(e){}}}
 async function startDb(){
- if(!window.claude||!claude.use){document.querySelectorAll('.dl').forEach(b=>b.hidden=true);return}
- try{downloads=await claude.use('downloads')}catch(e){}
- document.querySelectorAll('.dl').forEach(b=>b.hidden=!downloads);
- try{sampleFn=await claude.use('sample')}catch(e){}
- renderPanel();
- try{db=await claude.use('db')}catch(e){db=null}
+ if(window.claude&&claude.use){
+  try{downloads=await claude.use('downloads')}catch(e){}
+  document.querySelectorAll('.dl').forEach(b=>b.hidden=!downloads);
+  try{sampleFn=await claude.use('sample')}catch(e){}
+  renderPanel();
+  try{db=await claude.use('db')}catch(e){db=null}
+ }else{document.querySelectorAll('.dl').forEach(b=>b.hidden=true);
+  /* På Netlify: holdets fælles lager (fælles kode + navn) */
+  if(window.holdLager){try{db=await holdLager.db()}catch(e){db=null}}}
  if(!db)return;
  setStatus('Henter forløb …');
  const timer=setTimeout(()=>{if(!dbReady)setStatus('Kan ikke nå lageret endnu – gemmer i browseren')},10000);
@@ -485,7 +491,11 @@ function renderPanel(){const p=P();if(!p)return;reindex();const a=document.activ
  if(ak){const q=ak[1]?`[data-id="${ak[0]}"][data-f="${ak[1]}"]`:`[data-pf="${ak[0]}"]`;const n=$('#panel').querySelector(q);if(n){n.focus();try{if(ak[2]!=null)n.setSelectionRange(ak[2],ak[2])}catch(e){}}}}
 function setDrawer(k){drawer=drawer===k?null:k;try{localStorage.setItem('uplan.intro','1')}catch(e){}renderPanel()}
 function updateSums(){}
-function renderPlanSel(){const ids=Object.keys(plans).sort((a,b)=>(plans[a].titel||'').localeCompare(plans[b].titel||'','da'));$('#planSel').innerHTML=ids.map(id=>`<option value="${id}"${id===cur?' selected':''}>${esc(plans[id].titel||'Uden titel')}</option>`).join('')}
+function renderPlanSel(){const ids=Object.keys(plans).sort((a,b)=>(plans[a].titel||'').localeCompare(plans[b].titel||'','da'));const opt=id=>`<option value="${id}"${id===cur?' selected':''}>${esc(plans[id].titel||'Uden titel')}</option>`;
+ const mig=minNavn();if(!mig){$('#planSel').innerHTML=ids.map(opt).join('');return}
+ /* Holdets lager: egne forløb først, derefter kollegernes efter navn */
+ const mine=ids.filter(id=>!plans[id].ejer||plans[id].ejer===mig),andre={};ids.filter(id=>!mine.includes(id)).forEach(id=>(andre[plans[id].ejer]=andre[plans[id].ejer]||[]).push(id));
+ $('#planSel').innerHTML=`<optgroup label="Mine forløb">${mine.map(opt).join('')}</optgroup>`+Object.keys(andre).sort((a,b)=>a.localeCompare(b,'da')).map(n=>`<optgroup label="${esc(n)}">${andre[n].map(opt).join('')}</optgroup>`).join('')}
 function renderAll(){if(!plans[cur])cur=Object.keys(plans)[0];reindex();if(sel&&!idx[sel])sel=null;renderPlanSel();renderPanel();renderBoard()}
 function select(id,fromBoard){sel=sel===id&&!fromBoard?null:id;if(fromBoard&&innerWidth<=820)drawer=null;renderPanel();renderBoard();$('#insp').scrollTop=0}
 
@@ -517,7 +527,7 @@ function act(a,id,el){const p=P();reindex();const x=id&&idx[id];
  case 'suggest':suggest();break;
  case 'pasteLm':pasteLmDlg();break;
  case 'newPlan':{const n=blankPlan();plans[n.id]=n;cur=n.id;changed(n.id);sel=null;drawer='forloeb';fitted=false;renderAll();focusPf('titel')}break;
- case 'dupPlan':{closeMenus();const c=normalize(clone(p));c.id=uid();delete c.eksempel;c.titel=p.titel.replace(/ \(eksempel\)$/,'')+' – kopi';reid(c);plans[c.id]=c;cur=c.id;changed(c.id);renderAll();copyKilde(p.id,c.id)}break;
+ case 'dupPlan':{closeMenus();const c=normalize(clone(p));c.id=uid();delete c.eksempel;if(minNavn())c.ejer=minNavn();c.titel=p.titel.replace(/ \(eksempel\)$/,'')+' – kopi';reid(c);plans[c.id]=c;cur=c.id;changed(c.id);renderAll();copyKilde(p.id,c.id)}break;
  case 'delPlan':closeMenus();confirmDlg(`Slet forløbet »${p.titel}«?`,'Det kan ikke fortrydes. Hent det evt. som JSON først.','Slet forløbet',()=>{const id=p.id;delete plans[id];removeRemote(id);LS.del('uplan.vurd.'+id);dropKilde(id);if(!Object.keys(plans).length){const n=blankPlan();plans[n.id]=n}cur=Object.keys(plans)[0];undo=undo.filter(h=>h.id!==id);redo=[];localSave();renderAll()});break;
  case 'undo':doUndo(undo,redo);break;case 'redo':doUndo(redo,undo);break;
  case 'toastUndo':$('#toast').style.display='none';doUndo(undo,redo);break;
