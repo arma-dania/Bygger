@@ -81,9 +81,17 @@ let fail=0;const ok=(n,v)=>{console.log((v?'OK  ':'FEJL')+' '+n);if(!v)fail++};
  await s2.reload();await s2.waitForTimeout(1500);await s2.selectOption('#sSel','__arkiv');await s2.waitForSelector('.ak-c');
  await s2.fill('.ak input[type=search]','makro');await s2.click('.ak-c [data-x=brug]');await s2.waitForTimeout(800);
  const ns=await s2.evaluate(()=>__sprint.S());ok('sprint kopieret til samme uge året efter (uge 6)',ns.start==='2027-02-08'&&ns.ejer==='Arne');
- // 6) Log ud
+ // 6) Holdlisten rettes i sprintet og bruges ved login
+ await s2.click('#sMenu [data-act=menu]');await s2.click('[data-act=holdRet]');await s2.waitForSelector('#holdTxt');
+ await s2.fill('#holdTxt','Pernille\nHelle\n  Ny Kollega  \nHelle\n\nArne');await s2.click('[data-x=holdGem]');await s2.waitForTimeout(500);
+ ok('holdlisten gemmes i lageret (renset)',JSON.stringify(JSON.parse(globalThis.__mem.get('hold/liste').v).navne)==='["Pernille","Helle","Ny Kollega","Arne"]');
+ {const c4=await b.newContext();await c4.addInitScript(()=>localStorage.setItem('uplan.aikode',JSON.stringify('hemmelig')));const z=await c4.newPage();await z.goto(B+'/index.html');await z.waitForSelector('.hl-navne');
+  ok('login viser den fælles holdliste',(await z.$$eval('.hl-navne [data-n]',x=>x.map(e=>e.dataset.n).join(',')))==='Pernille,Helle,Ny Kollega,Arne');
+  const z2=await c4.newPage();await z2.goto(B+'/sprint.html');await z2.waitForTimeout(300);await z2.click('.hl-navne [data-n="Ny Kollega"]').catch(()=>{});await z2.waitForTimeout(1500);
+  await z2.click('[data-act=newSprint]');await z2.waitForTimeout(300);ok('nyt sprint hos en kollega får den nye holdliste',await z2.evaluate(()=>__sprint.S().undervisere.some(u=>u.navn==='Ny Kollega')));await c4.close()}
+ // 7) Log ud
  await p.click('#hlChip');await p.click('.hl-box [data-x=ud]');await p.waitForSelector('.hl-box input');ok('log ud beder om koden igen',true);
- // 7) Uden AI_ADGANGSKODE: siden virker som før, kun i browseren
+ // 8) Uden AI_ADGANGSKODE: siden virker som før, kun i browseren
  delete process.env.AI_ADGANGSKODE;const c3=await b.newContext();const r=await c3.newPage();await r.goto(B+'/index.html');await r.waitForTimeout(800);
  ok('uden AI_ADGANGSKODE: intet login, gemmes i browseren',!(await r.$('.hl-box'))&&/browser/.test(await r.textContent('#status')));
  ok('ingen JS-fejl',errs.length===0);if(errs.length)console.log(errs);

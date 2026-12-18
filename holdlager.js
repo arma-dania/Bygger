@@ -7,7 +7,7 @@
 'use strict';
 /* Koden er den samme som AI-vurderingens (AI_ADGANGSKODE) og gemmes samme sted (uplan.aikode, JSON), så den kun skrives én gang. */
 const API='/api/data',KK='uplan.aikode',KN='hold.navn',POLL=12000;
-const HOLD=['Pernille','Helle','Karen Marie','Lana','Arne','Vash','Mariann','Rasmus','Laurids','Alan','Torben'];
+let HOLD=['Pernille','Helle','Karen Marie','Lana','Arne','Vash','Mariann','Rasmus','Laurids','Alan','Torben'];
 const LS={get(k){try{const v=localStorage.getItem(k);if(!v)return '';try{const j=JSON.parse(v);return typeof j==='string'?j:v}catch(e){return v}}catch(e){return ''}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let kode=LS.get(KK),navn=LS.get(KN),aktiv=false;
@@ -51,7 +51,7 @@ function bedOmKode(fejl){return new Promise(res=>{
 })}
 
 function vaelgNavn(){return new Promise(res=>{
- const bg=vindue(`<h2>Hvem er du?</h2><p>Vælg dit navn. Så står dine egne forløb øverst, og kollegerne kan se, hvem der har lavet hvad.</p>
+ const bg=vindue(`<h2>Hvem er du?</h2><p>Vælg dit navn. Så står dine egne forløb øverst, og kollegerne kan se, hvem der har lavet hvad. Holdlisten rettes i sprintplanlæggeren under ⋯ › Ret holdlisten.</p>
   <div class="hl-navne">${HOLD.map(n=>`<button type="button" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>
   <form><input aria-label="Andet navn" placeholder="Andet navn …" maxlength="40"><div class="hl-act"><button class="hl-b pri">Brug navnet</button></div></form>`);
  const ok=n=>{n=String(n||'').trim().slice(0,40);if(!n)return;navn=n;LS.set(KN,n);bg.remove();chip();res(n)};
@@ -59,6 +59,9 @@ function vaelgNavn(){return new Promise(res=>{
  bg.querySelector('form').onsubmit=e=>{e.preventDefault();ok(bg.querySelector('input').value)};
  bg.querySelector('[data-n]').focus();
 })}
+
+/* Holdlisten deles i lageret (hold/liste) og rettes i sprintplanlæggeren under ⋯ › Ret holdlisten */
+async function hentHold(){try{const r=await kald('samling=hold&id=liste');const l=r&&r.exists&&Array.isArray(r.data.navne)?r.data.navne.map(n=>String(n).trim()).filter(Boolean):[];if(l.length)HOLD=l}catch(e){}}
 
 /* Lille knap i headeren: "👤 Arne", klik for at skifte navn eller logge ud */
 function chip(){if(!aktiv)return;let c=document.getElementById('hlChip');const st=document.getElementById('status');
@@ -100,9 +103,9 @@ async function db(){
  if(r.status===404||r.status===503||!(r.headers.get('content-type')||'').includes('json'))return null;
  if(r.status===401){if(!await bedOmKode(kode?'Holdets kode er ændret. Skriv den nye.':''))return null}
  else if(!r.ok)return null;
- aktiv=true;if(!navn)await vaelgNavn();chip();
+ aktiv=true;await hentHold();if(!navn)await vaelgNavn();chip();
  return lavDb();
 }
 
-window.holdLager={db,navn:()=>navn,HOLD};
+window.holdLager={db,navn:()=>navn,hold:()=>HOLD.slice()};
 })();

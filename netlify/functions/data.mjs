@@ -6,7 +6,7 @@
 import { getStore } from "@netlify/blobs";
 import { createHash, timingSafeEqual } from "node:crypto";
 
-const SAMLINGER = new Set(["sprints", "forloeb", "kilder"]);
+const SAMLINGER = new Set(["sprints", "forloeb", "kilder", "hold"]); // hold/liste = holdlisten
 const ID = /^[A-Za-z0-9_-]{1,80}$/;
 const MAKS = 4 * 1024 * 1024; // 4 MB pr. dokument (kilder kan rumme en studieordning)
 

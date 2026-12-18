@@ -118,6 +118,7 @@ dialog textarea{width:100%;min-height:220px;font:13px/1.45 ui-monospace,Menlo,Co
   <span class="menu" id="sMenu"><button class="hb" data-act="menu" aria-label="Flere valg for sprintet">⋯</button><div>
     <button data-act="dup">Dupliker sprintet</button>
     <button data-act="hold">Tilføj holdets undervisere</button>
+    <button data-act="holdRet">Ret holdlisten …</button>
     <button data-act="del">Slet sprintet</button>
   </div></span>
   <span class="sp"></span>
@@ -150,7 +151,10 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 const FARVER=['#2f6fd6','#2e8b47','#c2417d','#a87f00','#7b4fc9','#1f8a8a','#c0392b','#8a5a2b','#f08a24','#6b6b6b','#0f5f9e','#7a9a1a'];
 /* Holdets undervisere: står klar i hvert nyt sprint, hver med sin farve. */
-const HOLD=['Pernille','Helle','Karen Marie','Lana','Arne','Vash','Mariann','Rasmus','Laurids','Alan','Torben'];
+/* Holdlisten kan rettes på siden (⋯ › Ret holdlisten) og deles via lageret (samlingen hold, dokumentet liste). Dette er standardlisten. */
+let HOLD=['Pernille','Helle','Karen Marie','Lana','Arne','Vash','Mariann','Rasmus','Laurids','Alan','Torben'];
+const rensHold=a=>[...new Set((a||[]).map(n=>String(n).replace(/\s+/g,' ').trim().slice(0,40)).filter(Boolean))].slice(0,80);
+try{const l=rensHold(JSON.parse(localStorage.getItem('hold.liste')));if(l.length)HOLD=l}catch(e){}
 const holdU=()=>HOLD.map((navn,i)=>({id:'h'+i,navn,farve:FARVER[i%FARVER.length]}));
 const DAGE=['Mandag','Tirsdag','Onsdag','Torsdag','Fredag'];
 const MDR=['jan.','feb.','mar.','apr.','maj','jun.','jul.','aug.','sep.','okt.','nov.','dec.'];
@@ -220,6 +224,7 @@ async function startDb(){
  if(window.claude&&claude.use){try{db=await claude.use('db')}catch(e){db=null}}
  else if(window.holdLager){try{db=await holdLager.db()}catch(e){db=null}}/* Netlify: holdets fælles lager */
  if(!db)return;planDb=db;
+ db.collection('hold').onSnapshot(q=>{const d=q.docs.find(x=>x.id==='liste');const l=d&&rensHold(d.data().navne);if(l&&l.length){HOLD=l;try{localStorage.setItem('hold.liste',JSON.stringify(l))}catch(e){}}},()=>{});
  setStatus('Henter sprint …');
  db.collection('sprints').onSnapshot(q=>{
   if(q.metadata&&q.metadata.fromCache&&!dbReady)return;
@@ -333,6 +338,7 @@ document.addEventListener('click',async e=>{
  if(a)b.closest('.menu')?.classList.remove('open');
  if(a==='newSprint'){const n=blank();if(S())n.undervisere=clone(S().undervisere);HOLD.forEach((navn,i)=>{if(!n.undervisere.some(u=>u.navn===navn))n.undervisere.push({id:'h'+i+uid(),navn,farve:FARVER[(n.undervisere.length)%FARVER.length]})});sprints[n.id]=n;cur=n.id;filter=null;changed(n.id);render();$('#sTitel').select();toast('Nyt sprint oprettet med holdets undervisere.')}
  else if(a==='dup'){const n=normalize({...clone(S()),id:uid(),titel:S().titel+' (kopi)'});delete n.eksempel;delete n.anbefalet;sprints[n.id]=n;cur=n.id;changed(n.id);render()}
+ else if(a==='holdRet'){openDlg(`<h2>Holdlisten</h2><p class="hint">Ét navn pr. linje. Listen deles med hele holdet: den bruges, når man logger ind og vælger sit navn, og når der laves et nyt sprint. Fjerner du et navn, bliver det stående i de sprint, der allerede er lavet.</p><textarea id="holdTxt" rows="13" style="width:100%;font:inherit;font-size:15px;padding:10px;border-radius:12px;border:1.5px solid #d9d6e2;box-sizing:border-box">${esc(HOLD.join('\n'))}</textarea><div class="act"><button class="btn" data-x="close">Annullér</button><button class="btn pri" data-x="holdGem">Gem holdlisten</button></div>`)}
  else if(a==='del'){openDlg(`<h2>Slet sprintet?</h2><p>»${esc(S().titel)}« slettes for alle, der har adgang.</p><div class="act"><button class="btn" data-x="close">Annullér</button><button class="btn pri" data-x="delOk">Slet</button></div>`)}
  else if(a==='undo')doUndo(undo,redo);else if(a==='redo')doUndo(redo,undo);
  else if(a==='fri'){const i=+b.closest('.day').dataset.i;change(()=>{const d=S().dage[i];d.fri=!d.fri})}
@@ -352,6 +358,11 @@ document.addEventListener('click',async e=>{
  else if(x==='uDel'){const id=dlg.dataset.u;change(()=>{const s=S();s.undervisere=s.undervisere.filter(u=>u.id!==id);s.dage.forEach(d=>Object.keys(d.spor).forEach(k=>{if(d.spor[k].u2===id)spSet(d,k,'u2','');if(d.spor[k]&&d.spor[k].u===id)spSet(d,k,'u','')}))});if(filter===id)filter=null;dlg.close();render()}
  else if(x==='lSave'){const navn=$('#lNavn').value.trim();if(!navn){$('#lNavn').focus();return}const id=dlg.dataset.l;change(()=>{const s=S();if(id)lOf(id).navn=navn;else s.lokationer.push({id:'l'+uid(),navn})});dlg.close()}
  else if(x==='lDel'){const id=dlg.dataset.l;change(()=>{const s=S();s.lokationer=s.lokationer.filter(l=>l.id!==id);s.dage.forEach(d=>delete d.spor[id])});skjul.delete(id);dlg.close();toast('Lokationen er slettet. Ctrl+Z fortryder.')}
+ else if(x==='holdGem'){const l=rensHold($('#holdTxt').value.split('\n'));if(!l.length){toast('Holdlisten skal have mindst ét navn.');return}
+  HOLD=l;try{localStorage.setItem('hold.liste',JSON.stringify(l))}catch(e){}let delt=false;
+  if(db&&dbReady&&canWrite){try{await db.collection('hold').doc('liste').set({navne:l,opdateret:Date.now()});delt=true}catch(e){}}
+  dlg.close();const mangler=l.filter(n=>!S().undervisere.some(u=>u.navn===n)).length;
+  toast((delt?'Holdlisten er gemt og delt med holdet.':'Holdlisten er gemt i denne browser.')+(mangler?' Brug ⋯ › Tilføj holdets undervisere for at få de nye med i sprintet.':''))}
  else if(x==='delOk'){const id=cur;delete sprints[id];if(db&&dbReady&&canWrite){try{await db.collection('sprints').doc(id).delete()}catch(e){}}cur=Object.keys(sprints)[0];if(!cur){const n=blank();sprints[n.id]=n;cur=n.id}dlg.close();localSave();render()}
  else if(x==='imp'){try{const o=JSON.parse($('#impTxt').value);const r=o.sprint||o;if(!Array.isArray(r.dage))throw 0;const n=normalize({...r,id:uid()});delete n.eksempel;sprints[n.id]=n;cur=n.id;changed(n.id);dlg.close();render();toast('Sprintet er indlæst.')}catch(e){toast('Det er ikke et sprint i JSON.')}}
  else if(x==='sendCopy'){const f=forloeb($('#sendU').value);copy(JSON.stringify({forloeb:f},null,1),'Kopieret. Indsæt i planlæggeren med Eksport › Indlæs forløb fra JSON.')}
