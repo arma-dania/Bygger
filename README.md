@@ -30,6 +30,9 @@ Grundlaget står i en første kolonne på tavlen.
 - Træk elementer, emner, underemner og dage på tavlen til en ny plads, også til en anden dag.
 - **Bjælken** under topbjælken har to knapper, der folder en skuffe ud over tavlen: *Introduktion* (kort vejledning i fire trin og *Læs mere* om tankegangen, formerne, læringsmål, varighed, AI-eksporten, gem og del og genveje) og *Forløb og grundlag* (titel, beskrivelse, instruktion, ønsker til websitet, studieordning, læringsmål, og egne elementtyper). Introduktionen er åben første gang siden besøges.
 - **Kortet for det valgte** svæver i højre side af tavlen (nederst på mobil): titel, type, minutter, note og læringsmål for et element, tema og dato for en dag, titel for et emne eller underemne. Delete sletter det valgte, Esc lukker.
+- **Dagens tre blokke:** en ny dag (og et nyt forløb) får tre emner: *Blok 1 · med underviser* (08.30–10.00), *Blok 2 · de studerende arbejder selv* (10.15–11.45) og *Blok 3 · med underviser* (12.15–14.00). Et emne har felterne *Fra* og *Til*, som vises under titlen på tavlen.
+- **Fold sammen:** knappen « ved en dag eller ved *Grundlag* folder kolonnen til en smal stribe; et klik på striben folder den ud. *Fold alle dage sammen/ud* står i bjælken. Valget huskes i browseren (`uplan.fold`).
+- **Agenda til Moodle:** på kortet for en dag skrives *Formål med dagen*, og *Kopiér dagens agenda til Moodle* giver HTML i samme røde design som Moodle-agendaerne til konjunkturvurderingen: en Formål-boks og en Agenda-tabel med en række pr. emne (tid, titel og elementerne som punkter). Tider tages fra emnets Fra/Til eller regnes ud fra minutterne fra 8.30, og huller mellem emnerne bliver til *Pause* (*Frokost* ved 25 min eller mere).
 - Fortryd og gentag: Ctrl+Z og Ctrl+Y.
 - Eksport: tavlen som PNG og forløbet som JSON (capability `downloads`), Kopiér som JSON og Indlæs fra JSON.
 - Mobil: tavlen fylder skærmen, paletten er foldet sammen, og kortet for det valgte ligger nederst.
