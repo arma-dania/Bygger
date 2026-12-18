@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Undervisningsplanlægger</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect x=%223%22 y=%223.5%22 width=%2218%22 height=%2218%22 rx=%222%22 transform=%22rotate%28-10 12 12.5%29%22 fill=%22%23cfe2ff%22 stroke=%22%232f6fd6%22 stroke-width=%222%22/%3E%3Cg transform=%22rotate%287 18.5 19%29%22%3E%3Cpath d=%22M8.5 9h20v13.5l-6.5 6.5H8.5z%22 fill=%22%23ffd84d%22 stroke=%22%23a87f00%22 stroke-width=%222%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M28.5 22.5H22V29z%22 fill=%22%23e8b81a%22 stroke=%22%23a87f00%22 stroke-width=%222%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M12.5 14.5h12M12.5 19h7.5%22 stroke=%22%23a87f00%22 stroke-width=%222.2%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3C/svg%3E">
-<meta name="claude:search" content="En undervisningsplanlægger, der tegner et forløb på flere dage som et whiteboard. Man skriver dage, emner og underemner, vælger didaktiske elementer som oplæg, øvelse, quiz, Padlet eller opsamling og ser dem som rektangler, sekskanter og cirkler i kolonner. Studieordning, læringsmål og instruktion kan lægges ind, og elementer kobles til læringsmål. Strukturen kan eksporteres som en byggeinstruks til en AI, der bygger et undervisningswebsite. Ligner et kanban- eller storyboard-værktøj til lektionsplanlægning.">
+<meta name="claude:search" content="En undervisningsplanlægger, der tegner et forløb på flere dage som et whiteboard. Man skriver dage, emner og underemner, vælger didaktiske elementer som oplæg, øvelse, quiz, Padlet eller opsamling og ser dem som rektangler, sekskanter og cirkler i kolonner. Sprintets problemfelt med underspørgsmål og leverance kan hentes ind, og underviseren vælger de underspørgsmål, forløbet bidrager til. Dagens formål kan skrives ud fra dagens indhold og problemfeltet. Strukturen kan eksporteres som en byggeinstruks til en AI, der bygger et undervisningswebsite. Ligner et kanban- eller storyboard-værktøj til lektionsplanlægning.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="bento.css">
@@ -100,7 +100,7 @@ textarea.in{resize:vertical;line-height:1.45}
 .file span:nth-child(2){flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lm{display:flex;gap:6px;align-items:center;margin:4px 0}
 .lm b{font-size:12px;min-width:24px;text-align:center;background:var(--ink);color:var(--pan);border-radius:4px;padding:1px 3px}
-.lm{align-items:flex-start}.lm b{margin-top:8px}.lm .in{padding:5px 8px;font-size:14px;resize:vertical}.lm .tb{min-width:26px}
+.lm{align-items:flex-start}.lm.spm input[type=checkbox]{width:18px;height:18px;margin-top:8px;flex:none;accent-color:var(--acc)}.lm b{margin-top:8px}.lm .in{padding:5px 8px;font-size:14px;resize:vertical}.lm .tb{min-width:26px}
 .hint{font-size:13px;color:var(--mut);margin:6px 0}
 .board{position:relative;overflow:hidden;background-color:var(--bg);background-image:radial-gradient(var(--dot) 1px,transparent 1px);background-size:22px 22px;touch-action:none}
 #sv{width:100%;height:100%;display:block;cursor:grab;user-select:none}
@@ -216,7 +216,6 @@ header .hb.vd{border-color:#f08a24;color:#ffb366;font-weight:600}
 <div id="pick" role="dialog" aria-label="Vælg didaktisk element"></div>
 <div id="ghost"></div>
 <div id="toast"><span></span><button data-act="toastUndo">Fortryd</button></div>
-<input type="file" id="fileIn" accept=".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" hidden>
 <input type="file" id="jsonIn" accept=".json,application/json" hidden>
 <dialog id="dlg"></dialog>
 <dialog id="kodeDlg"></dialog>
@@ -248,33 +247,40 @@ const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return 
 /* ---------- Eksempel ---------- */
 function E(type,titel,min,lm,note){return {id:uid(),type,titel,min:min||null,lm:lm||[],note:note||''}}
 function sample(){
- const L=['l1','l2','l3'];
  return {id:uid(),eksempel:true,titel:'Eksempel: Udbud og efterspørgsel',beskrivelse:'Et lille forløb på to dage, der viser tankegangen. Ret i det, eller lav dit eget med + Nyt forløb.',
  instruktion:'Hver dag har emner, og et emne kan have underemner. Under hvert emne står de didaktiske elementer i den rækkefølge, de bruges. Formen og farven viser typen. Cirklerne viser, hvor der samles op, eller hvor de studerende afleverer noget.',
- studieordning:null,
- laeringsmaal:[{id:L[0],tekst:'Kan forklare, hvad der flytter udbuds- og efterspørgselskurven'},{id:L[1],tekst:'Kan finde ligevægtspris og -mængde grafisk'},{id:L[2],tekst:'Kan anvende modellen på en aktuel markedssag'}],
+ problemfelt:{tekst:'Elprisen svinger kraftigt fra måned til måned. Hvordan kan udbud og efterspørgsel forklare prisudviklingen på elmarkedet, og hvad betyder det for husholdninger og virksomheder?',spm:[{id:'q1',tekst:'Hvad bestemmer efterspørgslen efter el?'},{id:'q2',tekst:'Hvad bestemmer udbuddet af el, og hvorfor svinger det?'},{id:'q3',tekst:'Hvordan dannes prisen, når udbud og efterspørgsel mødes?'},{id:'q4',tekst:'Hvilke virkninger har statens indgreb på elmarkedet?'}],leverance:'En skriftlig analyse på 3–5 sider af elmarkedet med grafer, der besvarer problemfeltet. Afleveres og fremlægges sidste dag.'},
+ spmValgt:['q1','q2','q3'],laeringsmaal:[],
  dage:[
   {id:uid(),titel:'Markedet',dato:'',raadig:180,emner:[
    {id:uid(),titel:'Efterspørgsel',elementer:[],underemner:[
-    {id:uid(),titel:'Kurven',elementer:[E('oplaeg','Hvad er efterspørgsel?',15,[L[0]]),E('graf','Efterspørgselskurven',10,[L[0]])]},
-    {id:uid(),titel:'Skift i kurven',elementer:[E('oevelse','Hvad flytter kurven? Fem eksempler',20,[L[0]],'To og to: placér hvert eksempel som et skift eller en bevægelse langs kurven.'),E('quiz','Skift eller bevægelse?',10,[L[0]])]}]},
-   {id:uid(),titel:'Udbud',elementer:[E('video','Udbud på et fiskemarked',10,[L[0]]),E('simulering','Flyt udbudskurven',20,[L[0]])],underemner:[]},
-   {id:uid(),titel:'Ligevægt',elementer:[E('animation','Prisen finder ligevægt',10,[L[1]]),E('opgave','Find ligevægten i tre cases',30,[L[1]]),E('opsamling','Hvad lærte vi i dag?',10)],underemner:[]}]},
+    {id:uid(),titel:'Kurven',elementer:[E('oplaeg','Hvad er efterspørgsel?',15,[]),E('graf','Efterspørgselskurven',10,[])]},
+    {id:uid(),titel:'Skift i kurven',elementer:[E('oevelse','Hvad flytter kurven? Fem eksempler',20,[],'To og to: placér hvert eksempel som et skift eller en bevægelse langs kurven.'),E('quiz','Skift eller bevægelse?',10,[])]}]},
+   {id:uid(),titel:'Udbud',elementer:[E('video','Udbud på et fiskemarked',10,[]),E('simulering','Flyt udbudskurven',20,[])],underemner:[]},
+   {id:uid(),titel:'Ligevægt',elementer:[E('animation','Prisen finder ligevægt',10,[]),E('opgave','Find ligevægten i tre cases',30,[]),E('opsamling','Hvad lærte vi i dag?',10)],underemner:[]}]},
   {id:uid(),titel:'Anvendelse',dato:'',raadig:120,emner:[
    {id:uid(),titel:'Markedet i nyhederne',elementer:[],underemner:[
-    {id:uid(),titel:'Analyse',elementer:[E('case','Elprisen om vinteren',10,[L[2]]),E('gruppe','Analysér sagen i grupper',40,[L[2]]),E('padlet','Gruppernes grafer',15,[L[2]])]},
-    {id:uid(),titel:'Refleksion',elementer:[E('refleksion','Hvor holder modellen ikke?',15,[L[2]])]}]},
-   {id:uid(),titel:'Aflevering',elementer:[E('tekst','Krav til analysen',5,[L[2]]),E('leverance','Kort analyse af en markedssag',5,[L[2]])],underemner:[]}]}]};
+    {id:uid(),titel:'Analyse',elementer:[E('case','Elprisen om vinteren',10,[]),E('gruppe','Analysér sagen i grupper',40,[]),E('padlet','Gruppernes grafer',15,[])]},
+    {id:uid(),titel:'Refleksion',elementer:[E('refleksion','Hvor holder modellen ikke?',15,[])]}]},
+   {id:uid(),titel:'Aflevering',elementer:[E('tekst','Krav til analysen',5,[]),E('leverance','Kort analyse af en markedssag',5,[])],underemner:[]}]}]};
 }
+/* Problemfeltet kommer fra sprintet: en tekst, underspørgsmål med faste id'er og leverancen. Forløbet vælger de underspørgsmål, det bidrager til (spmValgt).
+   Studieordning og læringsmål vises ikke længere (Arne), men gamle forløb beholder dem i data. */
+function normPF(o){o=o&&typeof o==='object'?o:{};return {tekst:String(o.tekst||''),spm:(Array.isArray(o.spm)?o.spm:[]).filter(x=>x&&String(x.tekst||'').trim()).map(x=>({id:String(x.id||'q'+uid()),tekst:String(x.tekst)})),leverance:String(o.leverance||'')}}
+const pfTom=pf=>!pf||!pf.tekst.trim()&&!pf.spm.length&&!pf.leverance.trim();
+const spmNr=(p,id)=>p.problemfelt.spm.findIndex(q=>q.id===id)+1;
+const valgteSpm=p=>p.problemfelt.spm.filter(q=>p.spmValgt.includes(q.id));
 /* En dag har tre blokke: underviseren er til stede i blok 1 og 3, i blok 2 arbejder de studerende selv. Dagen går fra 8.30 til 14. */
 const BLOKKE=[['Blok 1 · med underviser','08.30','10.00'],['Blok 2 · de studerende arbejder selv','10.15','11.45'],['Blok 3 · med underviser','12.15','14.00']];
 const blokEmner=()=>BLOKKE.map(([titel,fra,til])=>({id:uid(),titel,fra,til,elementer:[],underemner:[]}));
 const nyDag=()=>({id:uid(),titel:'',dato:'',formaal:'',raadig:null,emner:blokEmner()});
 const minNavn=()=>window.holdLager&&holdLager.navn()||'';
-function blankPlan(){return {id:uid(),...(minNavn()?{ejer:minNavn()}:{}),skoleaar:Arkiv.nu(),titel:'Nyt forløb',beskrivelse:'',instruktion:'',website:'',typer:[],studieordning:null,laeringsmaal:[],dage:[nyDag()]}}
+function blankPlan(){return {id:uid(),...(minNavn()?{ejer:minNavn()}:{}),skoleaar:Arkiv.nu(),titel:'Nyt forløb',beskrivelse:'',instruktion:'',website:'',typer:[],problemfelt:normPF(),spmValgt:[],laeringsmaal:[],dage:[nyDag()]}}
 function normalize(p){
  const o={id:p.id||uid(),titel:String(p.titel||'Forløb'),beskrivelse:String(p.beskrivelse||''),instruktion:String(p.instruktion||''),website:String(p.website||''),studieordning:p.studieordning&&p.studieordning.navn?{navn:String(p.studieordning.navn),tegn:+p.studieordning.tegn||0}:null,
   laeringsmaal:(p.laeringsmaal||[]).map(l=>({id:l.id||uid(),tekst:String(l.tekst||'')})),typer:(p.typer||[]).filter(t=>t&&t.k).map(t=>({k:String(t.k).replace(/[^\w-]/g,'').slice(0,40)||'c-'+uid(),label:String(t.label||'Egen type').slice(0,60),form:FORMER[t.form]?t.form:'rect',farve:FARVER[t.farve]?t.farve:'lilla',beskrivelse:String(t.beskrivelse||'')})),dage:[]};
+ o.problemfelt=normPF(p.problemfelt);{const ids=new Set(o.problemfelt.spm.map(q=>q.id));o.spmValgt=(Array.isArray(p.spmValgt)?p.spmValgt:[]).map(String).filter(i=>ids.has(i))}
+ if(p.sprint&&p.sprint.id)o.sprint={id:String(p.sprint.id),titel:String(p.sprint.titel||'')};
  const ck=new Set(o.typer.map(t=>t.k));
  if(p.eksempel)o.eksempel=true;
  if(p.ejer)o.ejer=String(p.ejer).slice(0,60);
@@ -374,14 +380,18 @@ function layout(p,forExport){
  let lx=X0;[...GROUPS,...(p.typer||[]).map(t=>customType(t).g)].forEach(g=>{const y=104;if(g.form==='circle')s+=`<circle cx="${lx+11}" cy="${y}" r="10" fill="${g.fill}" stroke="${g.st}" stroke-width="1.5"/>`;else if(g.form==='diamond')s+=`<polygon points="${lx+12},${y-10} ${lx+24},${y} ${lx+12},${y+10} ${lx},${y}" fill="${g.fill}" stroke="${g.st}" stroke-width="1.5"/>`;else if(g.form==='hex')s+=`<polygon points="${lx+5},${y-9} ${lx+19},${y-9} ${lx+24},${y} ${lx+19},${y+9} ${lx+5},${y+9} ${lx},${y}" fill="${g.fill}" stroke="${g.st}" stroke-width="1.5"/>`;else s+=`<rect x="${lx}" y="${y-9}" width="24" height="18" rx="3" fill="${g.fill}" stroke="${g.st}" stroke-width="1.5"/>`;s+=`<text x="${lx+32}" y="${y+5}" font-size="14" class="t1">${esc(g.navn)}</text>`;lx+=32+tw(g.navn,14)+26});
  
  let cx=X0;const xs=[],ws=[];
- const hasG=p.laeringsmaal.length||p.instruktion||p.studieordning,gKey='G:'+p.id;
- if(hasG&&isF(gKey)){const [fs,fh]=foldCol(gKey,X0,y0,'Grundlag',[p.laeringsmaal.length?p.laeringsmaal.length+' læringsmål':'',p.studieordning?'studieordning':''].filter(Boolean).join(' · '),'grd');s+=fs;maxY=y0+fh;cx=X0+FW+GAP}
+ const pf=p.problemfelt,vs=valgteSpm(p),hasG=!pfTom(pf)||p.instruktion,gKey='G:'+p.id;
+ if(hasG&&isF(gKey)){const [fs,fh]=foldCol(gKey,X0,y0,'Grundlag',[pf.tekst.trim()?'problemfelt':'',vs.length?vs.length+' underspørgsmål':'',pf.leverance.trim()?'leverance':''].filter(Boolean).join(' · '),'grd');s+=fs;maxY=y0+fh;cx=X0+FW+GAP}
  else if(hasG){const x=X0;let y=y0;s+=`<text x="${x}" y="${y+22}" font-size="21" font-weight="700" class="t1">Grundlag</text>`+(forExport?'':foldBtn(gKey,x+COLW-26,y+2,'Fold Grundlag sammen'));
-  if(p.studieordning)s+=`<text x="${x}" y="${y+46}" font-size="14" class="t2">${esc(wrap(p.studieordning.navn,COLW,14)[0])}</text>`;
-  s+=`<line x1="${x}" x2="${x+COLW}" y1="${y+60}" y2="${y+60}" class="ln" stroke-width="2"/>`;y+=78;let inner='',yy=y+14;
-  if(p.laeringsmaal.length){inner+=`<text x="${x+PAD}" y="${yy+16}" font-size="17" font-weight="700" class="t1">Læringsmål</text>`;yy+=30;
-   p.laeringsmaal.forEach((l,i)=>{const k='L'+(i+1);const ls=wrap(l.tekst||'…',COLW-2*PAD-36,14);inner+=`<rect x="${x+PAD}" y="${yy}" width="26" height="18" rx="4" class="lmb"/><text x="${x+PAD+13}" y="${yy+13}" font-size="11" font-weight="700" text-anchor="middle" class="lmt">${k}</text>`;ls.forEach((t,j)=>inner+=`<text x="${x+PAD+36}" y="${yy+13+j*18}" font-size="14" class="t1">${esc(t)}</text>`);yy+=ls.length*18+10});yy+=8}
-  if(p.instruktion){inner+=`<text x="${x+PAD}" y="${yy+16}" font-size="17" font-weight="700" class="t1">Instruktion</text>`;yy+=30;wrap(p.instruktion,COLW-2*PAD,14).forEach(t=>{inner+=`<text x="${x+PAD}" y="${yy+13}" font-size="14" class="t1">${esc(t)}</text>`;yy+=19});yy+=6}
+  if(p.sprint&&p.sprint.titel)s+=`<text x="${x}" y="${y+46}" font-size="14" class="t2">${esc(wrap('Fra sprintet: '+p.sprint.titel,COLW,14)[0])}</text>`;
+  s+=`<line x1="${x}" x2="${x+COLW}" y1="${y+60}" y2="${y+60}" class="ln" stroke-width="2"/>`;y+=78;let inner='',yy=y+14;const W=COLW-2*PAD;
+  const afsnit=(h,t)=>{inner+=`<text x="${x+PAD}" y="${yy+16}" font-size="17" font-weight="700" class="t1">${h}</text>`;yy+=30;wrap(t,W,14).forEach(l=>{inner+=`<text x="${x+PAD}" y="${yy+13}" font-size="14" class="t1">${esc(l)}</text>`;yy+=19});yy+=6};
+  if(pf.tekst.trim())afsnit('Problemfelt',pf.tekst.trim());
+  if(pf.spm.length){inner+=`<text x="${x+PAD}" y="${yy+16}" font-size="17" font-weight="700" class="t1">Underspørgsmål</text>`;yy+=30;
+   if(!vs.length){wrap('Vælg under Forløb og grundlag, hvilke underspørgsmål forløbet bidrager til.',W,13).forEach(l=>{inner+=`<text x="${x+PAD}" y="${yy+13}" font-size="13" class="t2">${esc(l)}</text>`;yy+=18});yy+=8}
+   vs.forEach(q=>{const k='S'+spmNr(p,q.id);const ls=wrap(q.tekst,W-36,14);inner+=`<rect x="${x+PAD}" y="${yy}" width="26" height="18" rx="4" class="lmb"/><text x="${x+PAD+13}" y="${yy+13}" font-size="11" font-weight="700" text-anchor="middle" class="lmt">${k}</text>`;ls.forEach((t,j)=>inner+=`<text x="${x+PAD+36}" y="${yy+13+j*18}" font-size="14" class="t1">${esc(t)}</text>`);yy+=ls.length*18+10});yy+=8}
+  if(pf.leverance.trim())afsnit('Leverance',pf.leverance.trim());
+  if(p.instruktion)afsnit('Instruktion',p.instruktion);
   yy+=8;s+=`<rect x="${x}" y="${y}" width="${COLW}" height="${yy-y}" rx="12" class="grd"/>`+inner;maxY=yy;cx=X0+COLW+GAP}
  p.dage.forEach((d,di)=>{const x=cx;let y=y0;const tot=daySum(d);xs.push(x);
   if(isF(d.id)){ws.push(FW);cx+=FW+GAP;const [fs,fh]=foldCol(d.id,x,y,`Dag ${di+1}${d.titel?' · '+d.titel:''}`,[d.dato,d.emner.length+(d.emner.length===1?' emne':' emner'),tot?fmtMin(tot):''].filter(Boolean).join(' · '),'sec'+(d.id===sel?' hsel':''));s+=fs;maxY=Math.max(maxY,y+fh);return}
@@ -478,7 +488,7 @@ function inspector(){const x=sel&&idx[sel];if(!x||x.kind==='lm')return `<div cla
   h+=`${aiInsp(x)}<div class="ia">${moveTools(id,'elementet')}<button class="tb" data-act="dupEl" data-id="${id}" title="Dupliker">⧉ Dupliker</button><span class="sp"></span><button class="tb del" data-act="del" data-id="${id}">✕ Slet</button></div>`}
  else{const nm={dag:'dagen',emne:'emnet',ue:'underemnet'}[x.kind];
   h+=`<div class="ih"><input class="in" data-id="${id}" data-f="titel" value="${esc(n.titel)}" placeholder="${x.kind==='dag'?'Dagens tema':x.kind==='emne'?'Emne':'Underemne'}" aria-label="Titel"></div>`;
-  if(x.kind==='dag')h+=`<div class="two" style="grid-template-columns:1fr 120px"><div><label class="f">Dato</label><input class="in" data-id="${id}" data-f="dato" value="${esc(n.dato)}" placeholder="fx Mandag 7. dec."></div><div><label class="f">Tid til rådighed</label><input class="in" data-id="${id}" data-f="raadig" type="number" min="0" step="15" inputmode="numeric" value="${n.raadig||''}" placeholder="min"></div></div><label class="f">Formål med dagen (kommer med i Moodle-koden)</label><textarea class="in" rows="3" data-id="${id}" data-f="formaal" placeholder="Hvorfor dagen er vigtig, og hvad de studerende skal kunne bagefter …">${esc(n.formaal||'')}</textarea><button class="add pri" data-act="moodle" data-id="${id}">⧉ Kopiér dagens agenda til Moodle</button>`;
+  if(x.kind==='dag')h+=`<div class="two" style="grid-template-columns:1fr 120px"><div><label class="f">Dato</label><input class="in" data-id="${id}" data-f="dato" value="${esc(n.dato)}" placeholder="fx Mandag 7. dec."></div><div><label class="f">Tid til rådighed</label><input class="in" data-id="${id}" data-f="raadig" type="number" min="0" step="15" inputmode="numeric" value="${n.raadig||''}" placeholder="min"></div></div><label class="f">Formål med dagen (kommer med i Moodle-koden)</label><textarea class="in" rows="3" data-id="${id}" data-f="formaal" placeholder="Hvorfor dagen er vigtig, og hvad de studerende skal kunne bagefter …">${esc(n.formaal||'')}</textarea><button class="add" data-act="formaal" data-id="${id}"${FMB[id]?' disabled':''} title="Skriv formålet ud fra dagens indhold og problemfeltets underspørgsmål">${FMB[id]?'<span class="spin"></span> Skriver formål …':'✦ Skriv formål ud fra dagen og problemfeltet'}</button><button class="add pri" data-act="moodle" data-id="${id}">⧉ Kopiér dagens agenda til Moodle</button>`;
   if(x.kind==='emne')h+=`<div class="two" style="grid-template-columns:1fr 1fr"><div><label class="f">Fra</label><input class="in" data-id="${id}" data-f="fra" value="${esc(n.fra||'')}" placeholder="fx 08.30" inputmode="decimal"></div><div><label class="f">Til</label><input class="in" data-id="${id}" data-f="til" value="${esc(n.til||'')}" placeholder="fx 10.00" inputmode="decimal"></div></div>`;
   h+=aiInsp(x);
   h+=`<div class="ia">${moveTools(id,nm,x.kind==='dag')}${x.kind==='dag'?`<button class="tb" data-act="addEmne" data-id="${id}" title="Tilføj et emne (en blok) nederst i dagen">+ Tilføj emne</button>`:`<button class="tb" data-act="pick" data-id="${id}">+ Tilføj element</button>`}${x.kind==='emne'?`<button class="tb" data-act="addUe" data-id="${id}">+ Tilføj underemne</button>`:''}<span class="sp"></span><button class="tb del" data-act="del" data-id="${id}">✕ Slet</button></div>`}
@@ -486,9 +496,9 @@ function inspector(){const x=sel&&idx[sel];if(!x||x.kind==='lm')return `<div cla
 function card(key,title,small,body,defShut){const s=shut.has(key)!==!!defShut;return `<div class="card${s?' shut':''}" data-card="${key}"><div class="h" data-act="fold" data-id="${key}"><span class="car">▾</span>${title}<small>${small}</small></div><div class="b">${body}</div></div>`}
 let drawer=null;try{drawer=localStorage.getItem('uplan.intro')?null:'intro'}catch(e){}
 function renderBar(){const p=P();if(!p)return;const tot=p.dage.reduce((a,d)=>a+daySum(d),0);const bt=(k,ic,l)=>`<button class="bt" data-act="drawer" data-id="${k}" aria-expanded="${drawer===k}" aria-controls="drawer">${ic} ${l} <span class="car">▾</span></button>`;
- const A=getAIR(p.id);$('#bar').innerHTML=bt('intro','ⓘ','Introduktion')+bt('forloeb','✎','Forløb og grundlag')+bt('vurdering','✦','Didaktisk vurdering'+(A?` <span class="dots" aria-label="Scorekort">${A.res.kriterier.map(k=>`<i style="background:${SCOL[k.status]}" title="${esc(KN[k.id]+': '+SNAVN[k.status])}"></i>`).join('')}</span>`:(AIBUSY?' <span class="spin"></span>':'')))+(p.dage.length?`<button class="bt" data-act="foldAll" title="Fold alle dage sammen eller ud">${p.dage.some(d=>!folded.has(d.id))?'« Fold alle dage sammen':'» Fold alle dage ud'}</button>`:'')+`<span class="sum">${esc(p.titel||'Uden titel')} · ${p.dage.length} ${p.dage.length===1?'dag':'dage'} · ${esc(fmtMin(tot))} planlagt · ${p.laeringsmaal.length} læringsmål${p.studieordning?' · studieordning':''}</span>`}
+ const A=getAIR(p.id);$('#bar').innerHTML=bt('intro','ⓘ','Introduktion')+bt('forloeb','✎','Forløb og grundlag')+bt('vurdering','✦','Didaktisk vurdering'+(A?` <span class="dots" aria-label="Scorekort">${A.res.kriterier.map(k=>`<i style="background:${SCOL[k.status]}" title="${esc(KN[k.id]+': '+SNAVN[k.status])}"></i>`).join('')}</span>`:(AIBUSY?' <span class="spin"></span>':'')))+(p.dage.length?`<button class="bt" data-act="foldAll" title="Fold alle dage sammen eller ud">${p.dage.some(d=>!folded.has(d.id))?'« Fold alle dage sammen':'» Fold alle dage ud'}</button>`:'')+`<span class="sum">${esc(p.titel||'Uden titel')} · ${p.dage.length} ${p.dage.length===1?'dag':'dage'} · ${esc(fmtMin(tot))} planlagt${pfTom(p.problemfelt)?' · intet problemfelt':` · problemfelt · ${p.spmValgt.length} af ${p.problemfelt.spm.length} underspørgsmål`}</span>`}
 function introHtml(){return `<div class="intro"><p class="lead"><b>Planlæg et undervisningsforløb som en tavle.</b> Hver dag er en kolonne. I den står emner, underemner og de didaktiske elementer i den rækkefølge, de studerende møder dem. Formen og farven viser, hvad slags element det er.</p>
-<ol class="steps"><li><b>Grundlag</b>Åbn <i>Forløb og grundlag</i>. Giv forløbet en titel, upload studieordningen, og skriv, indsæt eller lad Claude foreslå læringsmål.</li>
+<ol class="steps"><li><b>Grundlag</b>Åbn <i>Forløb og grundlag</i>. Giv forløbet en titel, hent problemfeltet fra sprintet, og vælg de underspørgsmål, forløbet bidrager til.</li>
 <li><b>Byg på tavlen</b>Træk <i>Dag</i>, <i>Emne</i>, <i>Underemne</i> og elementer ind fra paletten til venstre, eller klik på dem for at tilføje.</li>
 <li><b>Ret</b>Klik på noget på tavlen. I kortet til højre retter du titel, type, minutter og note.</li>
 <li><b>Byg website</b><i>✦ Byg website med AI</i> laver en byggeinstruks, som Claude, Gemini, Copilot eller ChatGPT kan bygge et website ud fra.</li></ol>
@@ -497,23 +507,23 @@ function introHtml(){return `<div class="intro"><p class="lead"><b>Planlæg et u
 <h3>Formerne</h3><table class="ftab">${GROUPS.map(g=>`<tr><td>${shapeIcon(g)}</td><td><b>${g.navn}</b></td><td>${g.form==='circle'?'cirkel':g.form==='hex'?'sekskant':'rektangel'}</td></tr>`).join('')}</table>
 <p>Rektangler er indhold og aktiviteter, sekskanter er digitale værktøjer, og cirkler markerer, hvor de studerende samler op eller afleverer noget. Så kan man se med det samme, om en dag har for meget formidling og for lidt aktivitet, eller om der mangler en opsamling.</p>
 <h3>Egne elementtyper</h3><p>Mangler en type, fx rollespil, ekskursion eller milepæl, så opret den under <i>+ Ny elementtype</i> i paletten. Vælg navn, form (også rombe) og farve, og beskriv, hvordan elementet skal bygges. Beskrivelsen kommer med i byggeinstruksen.</p></div>
-<div><h3>Læringsmål og studieordning</h3><p>Studieordningen kan uploades som PDF, Word eller tekst. Teksten bruges, når Claude foreslår læringsmål, og den kan tages med i byggeinstruksen. Læringsmål kan også kopieres ind fra studieordningen eller et andet dokument med <i>Indsæt læringsmål</i>: hver linje eller hvert punkt bliver et mål, og du vælger, hvilke der skal med. Læringsmålene står i kolonnen <i>Grundlag</i> på tavlen.</p>
+<div><h3>Problemfelt</h3><p>Problemfeltet med underspørgsmål og leverance skrives i sprintet og følger med, når dagene sendes hertil. Det kan også hentes fra et sprint med <i>Hent fra sprint</i> eller skrives direkte i forløbet. Sæt flueben ved de underspørgsmål, forløbet bidrager til. De står i kolonnen <i>Grundlag</i> på tavlen sammen med leverancen.</p><h3>Dagens formål</h3><p>Klik på en dag, og vælg <i>✦ Skriv formål ud fra dagen og problemfeltet</i>. Formålet forklarer de studerende, hvilke underspørgsmål dagen hjælper dem med at besvare. Det kommer med i Moodle-koden.</p>
 <h3>Varighed</h3><p>Minutter er frivillige. Et element med minutter bliver højere på tavlen, og summen for dagen står over kolonnen. Under hver dag kan du angive, hvor meget tid der er til rådighed.</p>
-<h3>Dagens tre blokke</h3><p>En ny dag får tre emner: blok 1 og 3 med underviser og blok 2, hvor de studerende arbejder selv, fra 8.30 til 14. Ret titler og tider (<i>Fra</i> og <i>Til</i> på emnet), og fyld elementer i fra paletten.</p><h3>Fold sammen</h3><p>Knappen <b>«</b> ved en dag eller ved <i>Grundlag</i> folder kolonnen sammen, og et klik på den smalle kolonne folder den ud igen. <i>Fold alle dage sammen</i> står i bjælken øverst.</p><h3>Agenda til Moodle</h3><p>Klik på en dag, og vælg <i>Kopiér dagens agenda til Moodle</i>. Du får formål og agenda som HTML i det røde Moodle-design, klar til Moodles HTML-visning. Formålet skrives på dagen.</p><h3>Didaktisk vurdering</h3><p><i>✦ Vurdér didaktikken</i> beder Claude vurdere forløbet ud fra fem kriterier: alignment, variation og rytme, progression, feedback og opsamling samt tid. Du får et scorekort med trafiklys, kommentarer på tavlen og konkrete forslag, som du godkender med ét klik og kan fortryde. Klik på et element, og vælg <i>Spørg AI</i> for at få råd om netop det. AI'en ændrer intet, før du har godkendt det.</p>
-<h3>Fra tavle til website</h3><p>Byggeinstruksen beskriver forløbet, læringsmålene, strukturen og rækkefølgen, hvad hver type element skal blive til på websitet og dine <i>Ønsker til websitet</i>. Ret gerne i den, før du kopierer den ind i en AI.</p>
+<h3>Dagens tre blokke</h3><p>En ny dag får tre emner: blok 1 og 3 med underviser og blok 2, hvor de studerende arbejder selv, fra 8.30 til 14. Ret titler og tider (<i>Fra</i> og <i>Til</i> på emnet), og fyld elementer i fra paletten.</p><h3>Fold sammen</h3><p>Knappen <b>«</b> ved en dag eller ved <i>Grundlag</i> folder kolonnen sammen, og et klik på den smalle kolonne folder den ud igen. <i>Fold alle dage sammen</i> står i bjælken øverst.</p><h3>Agenda til Moodle</h3><p>Klik på en dag, og vælg <i>Kopiér dagens agenda til Moodle</i>. Du får formål og agenda som HTML i det røde Moodle-design, klar til Moodles HTML-visning. Formålet skrives på dagen, gerne med <i>✦ Skriv formål</i>.</p><h3>Didaktisk vurdering</h3><p><i>✦ Vurdér didaktikken</i> beder Claude vurdere forløbet ud fra fem kriterier: sammenhæng med problemfeltet, variation og rytme, progression, feedback og opsamling samt tid. Du får et scorekort med trafiklys, kommentarer på tavlen og konkrete forslag, som du godkender med ét klik og kan fortryde. Klik på et element, og vælg <i>Spørg AI</i> for at få råd om netop det. AI'en ændrer intet, før du har godkendt det.</p>
+<h3>Fra tavle til website</h3><p>Byggeinstruksen beskriver forløbet, problemfeltet, strukturen og rækkefølgen, hvad hver type element skal blive til på websitet og dine <i>Ønsker til websitet</i>. Ret gerne i den, før du kopierer den ind i en AI.</p>
 <h3>Gem, del og eksport</h3><p>Forløbene gemmes automatisk. På claude.ai kan alle, siden er delt med, se dem. Under <i>Eksport</i> kan tavlen hentes som PNG og forløbet som JSON, og et forløb kan indlæses fra JSON.</p>
 <h3>Genveje</h3><p><kbd>Ctrl</kbd>+<kbd>Z</kbd> fortryd, <kbd>Ctrl</kbd>+<kbd>Y</kbd> gentag, <kbd>Delete</kbd> slet det valgte, <kbd>Esc</kbd> luk. Træk på tavlen for at flytte den, og brug hjul eller knib for at zoome.</p></div>
 </div></details></div>`}
-function forloebHtml(p){let g=`<label class="f">Studieordning</label>`;
- if(p.studieordning)g+=`<div class="file"><span class="doc">${esc((p.studieordning.navn.split('.').pop()||'').toUpperCase().slice(0,4))}</span><span title="${esc(p.studieordning.navn)}">${esc(p.studieordning.navn)}</span><button class="tb" data-act="delSO" aria-label="Fjern studieordningen">✕</button></div><div class="hint">${p.studieordning.tegn.toLocaleString('da-DK')} tegn tekst er gemt.</div>`;
- g+=`<button class="add" data-act="upload">⇪ ${p.studieordning?'Upload en anden':'Upload studieordning'} (PDF, Word, tekst)</button>`;
- if(sampleFn)g+=`<button class="add pri" data-act="suggest">✦ Foreslå læringsmål${p.studieordning?' ud fra studieordningen':' ud fra forløbet'}</button>`;
- g+=`<label class="f">Læringsmål</label>${p.laeringsmaal.length?'':'<div class="empty">Ingen læringsmål endnu.</div>'}${p.laeringsmaal.map((l,i)=>`<div class="lm"><b>L${i+1}</b><textarea class="in" rows="2" data-id="${l.id}" data-f="tekst" placeholder="Kan …" aria-label="Læringsmål ${i+1}">${esc(l.tekst)}</textarea>${moveTools(l.id,'læringsmål')}<button class="tb" data-act="del" data-id="${l.id}" aria-label="Slet læringsmål">✕</button></div>`).join('')}<button class="add" data-act="addLm">+ læringsmål</button><button class="add pri" data-act="pasteLm">📋 Indsæt læringsmål</button>`;
+function forloebHtml(p){const pf=p.problemfelt;
+ let g=`<div class="hint">${p.sprint&&p.sprint.titel?`Fra sprintet »${esc(p.sprint.titel)}«. `:''}Problemfeltet skrives i sprintet og følger med, når dagene sendes hertil.</div><button class="add pri" data-act="hentPF">⇣ ${pfTom(pf)?'Hent fra sprint':'Hent igen fra sprint'}</button>
+ <label class="f">Problemfelt</label><textarea class="in" rows="3" data-pf="pf_tekst" placeholder="Det overordnede problem, som de studerende skal besvare …">${esc(pf.tekst)}</textarea>
+ <label class="f">Underspørgsmål · sæt flueben ved dem, forløbet bidrager til</label>${pf.spm.length?'':'<div class="empty">Ingen underspørgsmål endnu.</div>'}${pf.spm.map((q,i)=>`<div class="lm spm"><input type="checkbox" data-act="spmVaelg" data-id="${q.id}"${p.spmValgt.includes(q.id)?' checked':''} aria-label="Forløbet bidrager til S${i+1}" title="Forløbet bidrager til dette underspørgsmål"><b>S${i+1}</b><textarea class="in" rows="2" data-id="${q.id}" data-f="spm" aria-label="Underspørgsmål ${i+1}">${esc(q.tekst)}</textarea><button class="tb" data-act="delSpm" data-id="${q.id}" aria-label="Slet underspørgsmål">✕</button></div>`).join('')}<button class="add" data-act="addSpm">+ underspørgsmål</button><button class="add" data-act="pasteSpm">📋 Indsæt underspørgsmål</button>
+ <label class="f">Leverance</label><textarea class="in" rows="2" data-pf="pf_leverance" placeholder="Det, de studerende afleverer …">${esc(pf.leverance)}</textarea>`;
  return `<div class="dcols"><div><h3>Forløbet</h3><label class="f">Titel</label><input class="in" data-pf="titel" value="${esc(p.titel)}" aria-label="Forløbets titel" style="font-weight:600">${p.eksempel?'<div class="hint">Eksempelforløb. Det gemmes, så snart du retter i det.</div>':''}
   <label class="f">Kort beskrivelse</label><textarea class="in" rows="2" data-pf="beskrivelse" placeholder="Uddannelse, omfang, ECTS …">${esc(p.beskrivelse)}</textarea>
   <label class="f">Instruktion og forklaring til forløbet</label><textarea class="in" rows="4" data-pf="instruktion" placeholder="Hvordan forløbet er tænkt, hvad de studerende skal vide, praktiske forhold …">${esc(p.instruktion)}</textarea>
   <label class="f">Ønsker til websitet</label><textarea class="in" rows="3" data-pf="website" placeholder="Målgruppe, stil og farver, platform (fx Moodle eller én HTML-fil), sprog, særlige krav …">${esc(p.website||'')}</textarea></div>
- <div><h3>Studieordning og læringsmål</h3>${g}</div>
+ <div><h3>Problemfelt</h3>${g}</div>
  <div><h3>Egne elementtyper</h3><div class="hint">Typer ud over de faste, fx Rollespil, Ekskursion eller Milepæl. De står i paletten og følger med i byggeinstruksen.</div>${(p.typer||[]).map(t=>{const c=customType(t);return `<div class="trow">${shapeIcon(c.g)}<span>${esc(c.label)}</span><button class="tb" data-act="editType" data-id="${t.k}" aria-label="Redigér typen">✎</button><button class="tb" data-act="delType" data-id="${t.k}" aria-label="Slet typen">✕</button></div>`}).join('')}<button class="add pri" data-act="newType">+ Ny elementtype</button></div></div>`}
 function renderPanel(){const p=P();if(!p)return;reindex();const a=document.activeElement,ak=a&&a.dataset&&(a.dataset.id||a.dataset.pf)&&$('#panel').contains(a)?[a.dataset.id||a.dataset.pf,a.dataset.f,a.selectionStart]:null;
  const dr=$('#drawer'),st=dr.scrollTop;dr.hidden=!drawer;dr.innerHTML=drawer?(drawer==='intro'?introHtml():drawer==='vurdering'?vurdHtml(p):forloebHtml(p))+`<div class="dfoot"><button data-act="drawer" data-id="${drawer}">Luk ▴</button></div>`:'';dr.scrollTop=st;
@@ -533,6 +543,8 @@ function select(id,fromBoard){sel=sel===id&&!fromBoard?null:id;if(fromBoard&&inn
 
 /* input i panelet */
 $('#panel').addEventListener('input',e=>{const t=e.target;const p=P();
+ if(t.dataset.pf&&t.dataset.pf.startsWith('pf_')){change(()=>p.problemfelt[t.dataset.pf.slice(3)]=t.value,'p'+t.dataset.pf,false);renderBar();return}
+ if(t.dataset.f==='spm'){const q=p.problemfelt.spm.find(q=>q.id===t.dataset.id);if(q)change(()=>q.tekst=t.value,'spm'+q.id,false);return}
  if(t.dataset.pf){change(()=>p[t.dataset.pf]=t.value,'p'+t.dataset.pf,false);if(t.dataset.pf==='titel'){renderPlanSel();renderBar()}return}
  if(t.dataset.lm)return;const id=t.dataset.id,f=t.dataset.f;if(!id||!f)return;reindex();const x=idx[id];if(!x)return;
  if(f==='type'){change(()=>x.node.type=t.value,'',true);return}
@@ -551,15 +563,16 @@ function act(a,id,el){const p=P();reindex();const x=id&&idx[id];
  case 'dupEl':if(!x)return;{const c=clone(x.node);c.id=uid();change(()=>x.arr.splice(x.arr.indexOf(x.node)+1,0,c));select(c.id,true)}break;
  case 'addEmne':addAt('emne',null,id,x.node.emner.length);break;
  case 'addUe':addAt('ue',null,id,x.node.underemner.length);break;
- case 'addLm':{const l={id:uid(),tekst:''};change(()=>p.laeringsmaal.push(l));focusField(l.id,'tekst')}break;
+ case 'addSpm':{const q={id:'q'+uid(),tekst:''};change(()=>p.problemfelt.spm.push(q));focusField(q.id,'spm')}break;
+ case 'delSpm':change(()=>{p.problemfelt.spm=p.problemfelt.spm.filter(q=>q.id!==id);p.spmValgt=p.spmValgt.filter(i=>i!==id)});toast('Underspørgsmålet er slettet');break;
+ case 'spmVaelg':change(()=>{p.spmValgt=el.checked?[...new Set([...p.spmValgt,id])]:p.spmValgt.filter(i=>i!==id);const o=p.problemfelt.spm.map(q=>q.id);p.spmValgt.sort((a,b)=>o.indexOf(a)-o.indexOf(b))});break;
+ case 'pasteSpm':pasteSpmDlg();break;
+ case 'hentPF':hentPFDlg();break;
+ case 'formaal':skrivFormaal(id);break;
  case 'pick':openPick(id,el);break;
  case 'moodle':if(x&&x.kind==='dag')moodleDlg(id);break;
  case 'foldAll':{const ids=p.dage.map(d=>d.id),luk=ids.some(i=>!folded.has(i));ids.forEach(i=>setFold(i,luk));renderBoard()}break;
  case 'addEl':{closePick();const owner=pickOwner;const e={id:uid(),type:id,titel:'',min:null,lm:[],note:''};change(()=>idx[owner].node.elementer.push(e));afterAdd('el',e)}break;
- case 'upload':$('#fileIn').value='';$('#fileIn').click();break;
- case 'delSO':change(()=>p.studieordning=null);dropKilde(p.id);break;
- case 'suggest':suggest();break;
- case 'pasteLm':pasteLmDlg();break;
  case 'newPlan':{const n=blankPlan();plans[n.id]=n;cur=n.id;changed(n.id);sel=null;drawer='forloeb';fitted=false;renderAll();focusPf('titel')}break;
  case 'dupPlan':{closeMenus();const c=normalize(clone(p));c.id=uid();delete c.eksempel;delete c.anbefalet;if(minNavn())c.ejer=minNavn();c.titel=p.titel.replace(/ \(eksempel\)$/,'')+' – kopi';reid(c);plans[c.id]=c;cur=c.id;changed(c.id);renderAll();copyKilde(p.id,c.id)}break;
  case 'delPlan':closeMenus();confirmDlg(`Slet forløbet »${p.titel}«?`,'Det kan ikke fortrydes. Hent det evt. som JSON først.','Slet forløbet',()=>{const id=p.id;delete plans[id];removeRemote(id);LS.del('uplan.vurd.'+id);dropKilde(id);if(!Object.keys(plans).length){const n=blankPlan();plans[n.id]=n}cur=Object.keys(plans)[0];undo=undo.filter(h=>h.id!==id);redo=[];localSave();renderAll()});break;
@@ -632,16 +645,6 @@ function openPick(owner,btn){pickOwner=owner;const pk=$('#pick');pk.innerHTML=GR
  const r=btn.getBoundingClientRect(),w=pk.offsetWidth,h=pk.offsetHeight;let x=Math.min(r.left,innerWidth-w-10),y=r.bottom+6;if(y+h>innerHeight-10)y=Math.max(10,r.top-h-6);pk.style.left=Math.max(10,x)+'px';pk.style.top=y+'px';setTimeout(()=>pk.querySelector('button')?.focus(),0)}
 function closePick(){$('#pick').style.display='none'}
 
-/* ---------- Studieordning ---------- */
-function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('Kunne ikke hente '+src));document.head.appendChild(s)})}
-async function pdfText(buf){if(!window.pdfjsLib){await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js')}
- const doc=await pdfjsLib.getDocument({data:buf}).promise;let out='';for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i);const tc=await pg.getTextContent();let line='',last=null;tc.items.forEach(it=>{const y=it.transform[5];if(last!==null&&Math.abs(y-last)>2){out+=line.trim()+'\n';line=''}line+=it.str+(it.hasEOL?'\n':'');last=y});out+=line.trim()+'\n\n';setStatus(`Læser PDF … side ${i} af ${doc.numPages}`)}return out}
-async function docxText(buf){if(!window.mammoth)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js');return (await mammoth.extractRawText({arrayBuffer:buf})).value}
-$('#fileIn').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const p=P();setStatus('Læser '+f.name+' …');
- try{let txt;const n=f.name.toLowerCase();if(n.endsWith('.pdf'))txt=await pdfText(await f.arrayBuffer());else if(n.endsWith('.docx'))txt=await docxText(await f.arrayBuffer());else if(n.endsWith('.doc'))throw new Error('Gem filen som .docx eller PDF først.');else txt=await f.text();
-  txt=txt.replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim().slice(0,200000);if(!txt)throw new Error('Der var ingen tekst i filen (er det en skannet PDF?).');
-  await saveKilde(p.id,{navn:f.name,tekst:txt});change(()=>p.studieordning={navn:f.name,tegn:txt.length});setStatus(db?'Gemt · delt med dem, der har adgang til siden':'Gemt i denne browser');toast('Studieordningen er lagt ind',true)}
- catch(err){setStatus('Kunne ikke læse filen');toast(err.message||'Kunne ikke læse filen',true)}});
 async function saveKilde(id,k){LS.set('uplan.kilde.'+id,k);if(db&&dbReady&&canWrite){try{await db.collection('kilder').doc(id).set(k)}catch(e){}}}
 async function getKilde(id){if(db){try{const s=await db.collection('kilder').doc(id).get();if(s.exists)return s.data()}catch(e){}}return LS.get('uplan.kilde.'+id)}
 function dropKilde(id){LS.del('uplan.kilde.'+id);if(db&&dbReady&&canWrite)db.collection('kilder').doc(id).delete().catch(()=>{})}
@@ -649,7 +652,7 @@ function dropKilde(id){LS.del('uplan.kilde.'+id);if(db&&dbReady&&canWrite)db.col
 function visArkiv(){Arkiv.vis({hvad:'forløb',
  poster:()=>Object.values(plans).filter(p=>!p.eksempel).map(p=>{const em=[...new Set(p.dage.flatMap(d=>[d.titel,...d.emner.map(m=>m.titel)]).filter(t=>t&&!/^Blok \d\b/.test(t)))];
   return {id:p.id,titel:p.titel||'Uden titel',aar:p.skoleaar,ejer:p.ejer||'',anbefalet:!!p.anbefalet,info:p.dage.length+(p.dage.length===1?' dag':' dage'),emner:em.slice(0,8).join(' · '),
-   soeg:[p.titel,p.ejer,p.beskrivelse,p.studieordning&&p.studieordning.navn,...em,...p.dage.map(d=>d.dato),...p.laeringsmaal.map(l=>l.tekst)].filter(Boolean).join(' ')}}),
+   soeg:[p.titel,p.ejer,p.beskrivelse,p.problemfelt.tekst,p.problemfelt.leverance,...p.problemfelt.spm.map(q=>q.tekst),...em,...p.dage.map(d=>d.dato)].filter(Boolean).join(' ')}}),
  aabn:id=>{cur=id;sel=null;fitted=false;lastKey='';localSave();renderAll()},
  stjerne:id=>{const p=plans[id];if(!p)return;if(p.anbefalet)delete p.anbefalet;else p.anbefalet=true;changed(id);renderPlanSel()},
  brug:(id,maal)=>{const p=plans[id];if(!p)return;const n=Arkiv.foersteAar(maal)-Arkiv.foersteAar(p.skoleaar);const c=normalize(clone(p));reid(c);c.id=uid();
@@ -660,52 +663,61 @@ function visArkiv(){Arkiv.vis({hvad:'forløb',
   setStatus('Kopieret til '+maal+(n?', datoerne er flyttet til samme uge og ugedag':''))}})}
 async function copyKilde(a,b){const k=await getKilde(a);if(k)saveKilde(b,k)}
 
-/* ---------- Læringsmål kopieret ind ---------- */
-const LMBUL=/^(?:[-–—•●▪◦■□➢►✓*·]|\(?\d{1,2}[.)]|\(?[a-zæøå][.)]|[ivx]{1,4}[.)])\s+/i;
-function parseLm(txt){const lines=String(txt||'').replace(/\r/g,'').replace(/ /g,' ').split('\n').map(l=>l.replace(/\s+/g,' ').trim());
- const hasB=lines.some(l=>LMBUL.test(l));const out=[];let open=false;
- for(const l of lines){if(!l){open=false;continue}
-  if(/:$/.test(l)&&!LMBUL.test(l)){open=false;continue}
-  if(LMBUL.test(l)){out.push(l.replace(LMBUL,''));open=true;continue}
-  const last=out[out.length-1];
-  if(open&&last!=null&&(hasB||!/[.!?;:]$/.test(last)&&/^[a-zæøå(]/.test(l))){out[out.length-1]=last+' '+l;continue}
-  if(hasB){open=false;continue}
-  out.push(l);open=true}
- const seen=new Set(P().laeringsmaal.map(l=>l.tekst.trim().toLowerCase()));
- return out.map(t=>{let o;do{o=t;t=t.replace(/[;,.]\s*$/,'').replace(/\s+(og|samt|eller)$/i,'').trim()}while(t!==o);return t}).filter(t=>t.length>2).map(t=>t[0].toUpperCase()+t.slice(1)).filter(t=>{const k=t.toLowerCase();if(seen.has(k))return false;seen.add(k);return true})}
-function pasteLmDlg(){const p=P();const d=$('#dlg');d.className='wide';d.innerHTML=`<h2>Indsæt læringsmål</h2><p class="hint">Kopiér læringsmålene fra studieordningen eller et andet dokument, og sæt dem ind herunder. Hver linje eller hvert punkt bliver et læringsmål. Punkttegn og numre fjernes, og linjer, der er brudt midt i en sætning, sættes sammen. Overskrifter, der slutter med kolon, springes over.</p>
- <textarea id="lmTxt" class="in" rows="8" placeholder="Fx&#10;Den studerende kan:&#10;• forklare, hvad der flytter udbuds- og efterspørgselskurven&#10;• finde ligevægtspris og -mængde grafisk"></textarea>
- <div id="lmPrev" class="hint">Forhåndsvisningen kommer her.</div>
- ${p.laeringsmaal.length?`<label class="opt"><input type="checkbox" id="lmRepl"> Erstat de ${p.laeringsmaal.length} nuværende læringsmål</label>`:''}
- <div class="act"><button class="btn" data-x="close">Annullér</button><button class="btn pri" data-x="lmPaste" disabled>Tilføj valgte</button></div>`;
- const upd=()=>{const list=parseLm($('#lmTxt').value);d._lm=list;const pv=$('#lmPrev');if(!list.length){pv.className='hint';pv.textContent=$('#lmTxt').value.trim()?'Der blev ikke fundet nogen læringsmål i teksten.':'Forhåndsvisningen kommer her.'}else{pv.className='';pv.innerHTML=`<div class="hint">${list.length} læringsmål fundet. Fjern fluebenet ved dem, der ikke skal med.</div>`+list.map((t,i)=>`<label class="sug"><input type="checkbox" checked data-i="${i}"><span class="t1x"></span></label>`).join('');pv.querySelectorAll('.t1x').forEach((n,i)=>n.textContent=list[i])}d.querySelector('[data-x=lmPaste]').disabled=!list.length};
- $('#lmTxt').addEventListener('input',upd);d.showModal();$('#lmTxt').focus()}
-/* ---------- Læringsmål foreslået af Claude ---------- */
-let sugCtl=null;
-async function suggest(){const p=P();const dlg=$('#dlg');dlg.className='';dlg.innerHTML=`<h2>Forslag til læringsmål</h2><div id="sugBody" class="hint">Claude læser ${p.studieordning?'studieordningen':'forløbet'} … det kan tage et halvt minut.</div><div class="act"><button class="btn" data-x="close">Luk</button><button class="btn pri" data-x="add" disabled>Tilføj valgte</button></div>`;dlg.showModal();
- sugCtl=new AbortController();const k=p.studieordning?await getKilde(p.id):null;
- const plan=p.dage.map((d,i)=>`Dag ${i+1} ${d.titel}: `+d.emner.map(m=>m.titel+(m.underemner.length?' ('+m.underemner.map(u=>u.titel).join(', ')+')':'')).join('; ')).join('\n');
- const prompt=`Du hjælper en underviser på en videregående uddannelse med at formulere læringsmål til et forløb.
-Forløb: ${p.titel}
-Beskrivelse: ${p.beskrivelse||'(ingen)'}
-Instruktion: ${p.instruktion||'(ingen)'}
-Dagene:
-${plan||'(ingen endnu)'}
-Eksisterende læringsmål: ${p.laeringsmaal.map(l=>l.tekst).filter(Boolean).join(' | ')||'(ingen)'}
-${k&&k.tekst?`\nUddrag af studieordningen (${k.navn}):\n"""\n${k.tekst.slice(0,90000)}\n"""\nFind de dele af studieordningen, der passer til dette forløb, og byg læringsmålene på dem (viden, færdigheder, kompetencer).`:''}
-Skriv 5-8 nye læringsmål på dansk, der ikke gentager de eksisterende. Hvert mål starter med "Kan" og et aktivt, vurderbart udsagnsord og er højst 15 ord. Angiv kort, hvilken del af studieordningen eller forløbet det bygger på.
-Svar KUN med et JSON-array af objekter: [{"tekst":"Kan ...","kilde":"..."}]`;
- try{const arr=await sampleFn.json(prompt,{signal:sugCtl.signal});const list=(Array.isArray(arr)?arr:[]).filter(o=>o&&o.tekst).slice(0,10);
-  if(!list.length)throw {code:'empty'};
-  $('#sugBody').innerHTML=list.map((o,i)=>`<label class="sug"><input type="checkbox" checked data-i="${i}"><span><span class="t1x"></span><br><small style="color:var(--mut)"></small></span></label>`).join('');
-  $('#sugBody').querySelectorAll('.sug').forEach((n,i)=>{n.querySelector('.t1x').textContent=String(list[i].tekst);n.querySelector('small').textContent=String(list[i].kilde||'')});
-  $('#sugBody').className='';dlg.querySelector('[data-x=add]').disabled=false;dlg._list=list}
- catch(e){if(e&&(e.code==='cancelled'||e.name==='AbortError'))return;const m=AIERR[e&&e.code]||'Der kom ikke noget forslag. Prøv igen.';$('#sugBody').textContent=m;if(e&&(e.code==='not_granted'||e.code==='sampling_disabled'||e.code==='ikke_sat_op')){sampleFn=null;renderPanel()}}}
-$('#dlg').addEventListener('click',e=>{const x=e.target.dataset.x;const dlg=$('#dlg');if(!x)return;
- if(x==='close'){sugCtl&&sugCtl.abort();dlg.close()}
- if(x==='add'){const p=P();const picks=[...dlg.querySelectorAll('.sug input:checked')].map(c=>dlg._list[+c.dataset.i].tekst);change(()=>picks.forEach(t=>p.laeringsmaal.push({id:uid(),tekst:String(t)})));dlg.close();toast(picks.length+' læringsmål tilføjet')}
+/* ---------- Problemfelt (fra sprintet) ---------- */
+const SBUL=/^(?:[-–—•●▪◦■□➢►✓*·]|\(?\d{1,2}[.)]|\(?[a-zæøå][.)]|[ivx]{1,4}[.)])\s+/i;
+function parseSpm(txt){const lines=String(txt||'').replace(/\r/g,'').replace(/\u00a0/g,' ').split('\n').map(l=>l.replace(/\s+/g,' ').trim());const hasB=lines.some(l=>SBUL.test(l));const out=[];let open=false;
+ for(const l of lines){if(!l){open=false;continue}if(SBUL.test(l)){out.push(l.replace(SBUL,''));open=true;continue}const last=out[out.length-1];
+  if(open&&last!=null&&hasB&&!/[?.!]$/.test(last)){out[out.length-1]=last+' '+l;continue}if(/:$/.test(l)){open=false;continue}if(hasB){open=false;continue}out.push(l);open=true}
+ return out.map(t=>t.trim()).filter(t=>t.length>2)}
+function pasteSpmDlg(){const d=$('#dlg');d.className='wide';d.innerHTML=`<h2>Indsæt underspørgsmål</h2><p class="hint">Kopiér underspørgsmålene fra problemfeltet, og sæt dem ind herunder. Hver linje eller hvert punkt bliver et underspørgsmål. Punkttegn og numre fjernes.</p>
+ <textarea id="spmTxt" class="in" rows="7" placeholder="Fx&#10;1. Hvad bestemmer efterspørgslen?&#10;2. Hvad bestemmer udbuddet?"></textarea><div id="spmPrev" class="hint">Forhåndsvisningen kommer her.</div>
+ <div class="act"><button class="btn" data-x="close">Annullér</button><button class="btn pri" data-x="spmPaste" disabled>Tilføj</button></div>`;
+ const upd=()=>{const l=parseSpm($('#spmTxt').value);d._spm=l;const pv=$('#spmPrev');pv.textContent=l.length?l.length+' underspørgsmål fundet: '+l.join(' · '):'Forhåndsvisningen kommer her.';d.querySelector('[data-x=spmPaste]').disabled=!l.length};
+ $('#spmTxt').addEventListener('input',upd);d.showModal();$('#spmTxt').focus()}
+/* Hent problemfeltet fra et sprint: holdets lager (samlingen sprints) og sprint gemt i denne browser */
+function hentSprints(){return new Promise(res=>{const m={};const ls=LS.get('usprint.v1');if(ls&&ls.sprints)Object.values(ls.sprints).forEach(s=>{if(s&&s.id)m[s.id]=s});
+ if(!db){res(Object.values(m));return}let done=false,un=null;const end=()=>{if(done)return;done=true;try{typeof un==='function'&&un()}catch(e){}res(Object.values(m))};
+ try{un=db.collection('sprints').onSnapshot(q=>{q.docs.forEach(d=>{m[d.id]={...d.data(),id:d.id}});setTimeout(end,0)},end)}catch(e){end()}setTimeout(end,4000)})}
+async function hentPFDlg(){const p=P(),d=$('#dlg');d.className='wide';d.innerHTML=`<h2>Hent problemfelt fra et sprint</h2><div id="pfList" class="hint"><span class="spin"></span> Henter sprint …</div><div class="act"><button class="btn" data-x="close">Luk</button></div>`;d.showModal();
+ const list=(await hentSprints()).map(s=>({id:s.id,titel:String(s.titel||'Sprint'),pf:normPF(s.problemfelt)})).filter(s=>!pfTom(s.pf)).sort((a,b)=>(b.id===(p.sprint&&p.sprint.id))-(a.id===(p.sprint&&p.sprint.id))||a.titel.localeCompare(b.titel,'da'));
+ d._sprints=list;const el=$('#pfList');if(!el)return;
+ if(!list.length){el.textContent='Der er ingen sprint med et problemfelt endnu. Skriv problemfeltet i sprintplanlæggeren (📌 Problemfelt), eller skriv det direkte her i forløbet.';return}
+ el.className='';el.innerHTML=list.map((s,i)=>`<button class="fs" style="display:block;width:100%;text-align:left;cursor:pointer" data-x="pfVaelg" data-i="${i}"><small class="kk">${esc(s.titel)}${p.sprint&&p.sprint.id===s.id?' · forløbets sprint':''}</small><b>${esc(s.pf.tekst||'(intet problemfelt)')}</b><span class="hint" style="margin:2px 0;display:block">${s.pf.spm.length} underspørgsmål${s.pf.leverance.trim()?' · leverance':''}</span></button>`).join('')}
+/* Dagens formål ud fra dagens indhold og problemfeltet: med AI, hvis den er der, ellers en skabelon */
+const FMB={};
+const ogListe=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' og '+a[a.length-1];
+function dagIndhold(d){const em=d.emner.map(m=>({titel:m.titel,blok:/^Blok \d/.test(m.titel||''),tid:emneTid(m),el:[...m.elementer,...m.underemner.flatMap(u=>u.elementer)].map(e=>typeLabel(e)+(e.titel?': '+e.titel:'')+(e.note?' ('+e.note.replace(/\s+/g,' ').slice(0,160)+')':'')),ue:m.underemner.map(u=>u.titel).filter(Boolean)}));return em}
+function formaalSkabelon(p,d){const pf=p.problemfelt,vs=valgteSpm(p),spm=vs.length?vs:pf.spm;const em=d.emner.filter(m=>m.titel&&!/^Blok \d/.test(m.titel)).map(m=>m.titel.trim());
+ const els=[];d.emner.forEach(m=>[...m.elementer,...m.underemner.flatMap(u=>u.elementer)].forEach(e=>{if(e.titel&&!['opsamling'].includes(e.type))els.push(e.titel.trim())}));
+ const indh=em.length?em:els.slice(0,3);let t=`I dag arbejder vi med ${d.titel?d.titel.trim().replace(/[.]$/,''):indh[0]||'dagens emne'}`;const rest=indh.filter(x=>x!==d.titel);if(rest.length)t+=`, hvor vi kommer omkring ${ogListe(rest.slice(0,4).map(x=>x.charAt(0).toLowerCase()+x.slice(1)))}`;t+='.';
+ if(spm.length)t+=` Dagen bidrager til jeres besvarelse af problemfeltet, særligt ${spm.length===1?'underspørgsmålet':'underspørgsmålene'} ${ogListe(spm.slice(0,3).map(q=>'»'+q.tekst+'«'))}.`;else if(pf.tekst.trim())t+=` Dagen bidrager til jeres besvarelse af problemfeltet: »${pf.tekst.trim()}«`;
+ if(pf.leverance.trim())t+=`\n\nDet, I arbejder med i dag, skal I bruge i leverancen: ${pf.leverance.trim().split(/(?<=[.!?])\s/)[0].replace(/^./,c=>c.toLowerCase()).replace(/([^.!?])$/,"$1.")}`;
+ return t}
+async function skrivFormaal(id){reindex();const x=idx[id];if(!x||x.kind!=='dag'||FMB[id])return;const p=P(),d=x.node,di=p.dage.indexOf(d),pf=p.problemfelt;
+ const saet=(t,how)=>{reindex();const n=idx[id];if(!n)return;change(()=>n.node.formaal=t);toast('Formålet er skrevet'+how+'. Ret gerne i det.')};
+ if(!sampleFn){saet(formaalSkabelon(p,d),' ud fra en skabelon (AI er ikke tilgængelig her)');return}
+ FMB[id]=true;renderPanel();const vs=valgteSpm(p);
+ const prompt=`Opgave: skriv formålet med én undervisningsdag til de studerende.
+Du er underviser på en videregående uddannelse. Dagene i forløbet skal hver bidrage til de studerendes besvarelse af problemfeltets underspørgsmål. Skriv dagens formål på dansk til Moodle: 2–4 korte sætninger, henvendt til de studerende (I/vi), uden overskrift og uden punktopstilling. Forklar, hvad dagen handler om, hvilke af underspørgsmålene dagen hjælper dem med at besvare (citér dem kort), og hvad de skal kunne bagefter med henblik på leverancen. Nævn kun underspørgsmål, som dagens indhold faktisk bidrager til.
+
+PROBLEMFELT: ${pf.tekst.trim()||'(intet)'}
+UNDERSPØRGSMÅL${vs.length?', som forløbet bidrager til':''}:
+${(vs.length?vs:pf.spm).map(q=>'- '+q.tekst).join('\n')||'(ingen)'}
+LEVERANCE: ${pf.leverance.trim()||'(ikke angivet)'}
+
+FORLØB: ${p.titel}
+DAG ${di+1}${d.titel?': '+d.titel:''}${d.dato?' ('+d.dato+')':''}
+${dagIndhold(d).map(m=>`- ${m.titel||'Emne'}${m.tid?' '+m.tid:''}${m.ue.length?' · underemner: '+m.ue.join(', '):''}${m.el.length?'\n    '+m.el.join('\n    '):''}`).join('\n')}
+${d.formaal.trim()?'\nNuværende formål (forbedr det, behold det gode):\n'+d.formaal.trim():''}
+
+Svar KUN med JSON: {"formaal":"…"}`;
+ try{const r=await sampleFn.json(prompt,{modelTier:'default'});const t=String(r&&r.formaal||'').trim().slice(0,1500);if(!t)throw {code:'invalid_json'};delete FMB[id];saet(t,' med AI')}
+ catch(e){delete FMB[id];if(e&&(e.code==='cancelled'||e.name==='AbortError')){renderPanel();return}const m=aiErr(e);saet(formaalSkabelon(p,d),' ud fra en skabelon ('+m.replace(/\.$/,'')+')')}}
+$('#dlg').addEventListener('click',e=>{const xb=e.target.closest('[data-x]');const x=xb&&xb.dataset.x;const dlg=$('#dlg');if(!x)return;
+ if(x==='close'){dlg.close()}
  if(x==='ok'){dlg._ok&&dlg._ok();dlg.close()}
- if(x==='lmPaste'){const p=P();const picks=[...dlg.querySelectorAll('#lmPrev input:checked')].map(c=>dlg._lm[+c.dataset.i]);const repl=$('#lmRepl')?.checked;if(!picks.length)return;change(()=>{if(repl){p.laeringsmaal=[];walkEls(p,e=>e.lm=[])}picks.forEach(t=>p.laeringsmaal.push({id:uid(),tekst:t}))});dlg.close();toast(picks.length+' læringsmål '+(repl?'sat ind i stedet for de gamle':'tilføjet'))}
+ if(x==='spmPaste'){const p=P();const l=dlg._spm||[];if(!l.length)return;change(()=>l.forEach(t=>p.problemfelt.spm.push({id:'q'+uid(),tekst:t})));dlg.close();toast(l.length+' underspørgsmål tilføjet')}
+ if(x==='pfVaelg'){const s=dlg._sprints&&dlg._sprints[+e.target.closest('[data-i]').dataset.i];if(!s)return;const p=P();change(()=>{p.problemfelt=clone(s.pf);p.sprint={id:s.id,titel:s.titel};const ids=new Set(s.pf.spm.map(q=>q.id));p.spmValgt=p.spmValgt.filter(i=>ids.has(i))});dlg.close();toast('Problemfeltet er hentet fra »'+s.titel+'«. Vælg de underspørgsmål, forløbet bidrager til.')}
  if(x==='import'){doImport($('#impTxt').value)}
  if(x==='impFile'){$('#jsonIn').value='';$('#jsonIn').click()}
  if(x==='aiCopy'){navigator.clipboard.writeText($('#aiTxt').value).then(()=>toast('Byggeinstruksen er kopieret',true),()=>{$('#aiTxt').select();toast('Markér teksten og kopiér med Ctrl+C',true)})}
@@ -727,26 +739,26 @@ const BUILD={tekst:'En læsevenlig tekstsektion, der forklarer begrebet trin for
 oevelse:'Et interaktivt arbejdsark med felter, hvor de studerende skriver svar (svar gemmes i browseren), og en vejledning.',opgave:'En opgavebeskrivelse med formål, fremgangsmåde, krav og tidsramme.',simulering:'En interaktiv simulering med skydere eller knapper, hvor de studerende ændrer forudsætninger og ser resultatet ændre sig.',gruppe:'En gruppeopgave med roller, diskussionsspørgsmål og hvad gruppen skal nå frem til.',artikel:'En artikel, som de studerende læser, med en kort introduktion, link eller pladsholder til teksten og 2–4 læsespørgsmål.',spil:'Et lille interaktivt spil (fx point, runder eller kort), hvor de studerende bruger begreberne for at vinde, med klare regler, feedback undervejs og en kort opsamling på, hvad spillet viste.','a-andet':'En aktivitet, der passer til typens navn.',
 refleksion:'Et refleksionsspørgsmål med et tekstfelt til svaret (gemmes i browseren).',quiz:'En quiz med 4–6 spørgsmål, svarmuligheder og øjeblikkelig feedback med forklaring.','r-andet':'En refleksions- eller testaktivitet, der passer til typens navn.',
 padlet:'Spørg underviseren, før du bygger (se »Spørg først«), om det skal være en indlejret Padlet eller en integreret opslagsvæg. Indlejret: en boks med plads til Padlets indlejringskode (iframe), som underviseren indsætter, og instruktion om, hvad der skal lægges op. Integreret: en opslagsvæg på sitet, hvor de studerende skriver opslag og ser hinandens, og hvor opslagene gemmes i en backend (fx Netlify Functions og Netlify Blobs), med samme instruktion.',whiteboard:'En boks med link til et online whiteboard (underviseren indsætter linket) og instruktion til arbejdet.',menti:'En boks med link og kode til Mentimeter/Kahoot (indsættes af underviseren) og spørgsmålene, der stilles.','v-andet':'En boks med link til værktøjet og instruktion om brugen.',
-opsamling:'En tydelig opsamlingsboks, der samler dagens/emnets pointer og forbinder dem med læringsmålene.',leverance:'En tydelig afleveringsboks med hvad der skal afleveres, krav, tjekliste og frist.'};
+opsamling:'En tydelig opsamlingsboks, der samler dagens/emnets pointer og forbinder dem med problemfeltets underspørgsmål.',leverance:'En tydelig afleveringsboks med hvad der skal afleveres, krav, tjekliste og frist.'};
 function aiMarkdown(p,kilde){const lm=id=>{const i=p.laeringsmaal.findIndex(l=>l.id===id);return i<0?null:'L'+(i+1)};const used=new Set();let n=0;
  const el=e=>{used.add(e.type);n++;const meta=[typeLabel(e),e.min?e.min+' min':null].filter(Boolean).join(' · ');return `${n}. **${e.titel||typeLabel(e)}** – ${meta}`+(e.note?`\n   Note: ${e.note.replace(/\n+/g,' ')}`:'')};
- let m=`# Byg et undervisningswebsite: ${p.titel}\n\nByg et website til undervisningsforløbet nedenfor. Strukturen, rækkefølgen og typen af hvert didaktisk element er bestemt af underviseren og skal følges. Skriv indholdet (tekster, spørgsmål, cases, quizzer osv.) ud fra titler, noter og læringsmål. Indhold, du selv skriver, skal være fagligt korrekt og må gerne markeres som udkast, så underviseren kan rette det.\n`;
+ let m=`# Byg et undervisningswebsite: ${p.titel}\n\nByg et website til undervisningsforløbet nedenfor. Strukturen, rækkefølgen og typen af hvert didaktisk element er bestemt af underviseren og skal følges. Skriv indholdet (tekster, spørgsmål, cases, quizzer osv.) ud fra titler, noter, dagenes formål og problemfeltet. Indhold, du selv skriver, skal være fagligt korrekt og må gerne markeres som udkast, så underviseren kan rette det.\n`;
  let harPadlet=false;walkEls(p,e=>{if(e.type==='padlet')harPadlet=true});
  if(harPadlet)m+=`\n## Spørg først\n\nForløbet bruger Padlet. Spørg underviseren, før du begynder at bygge, hvordan Padlet skal laves:\n\n1. **Indlejret Padlet:** en rigtig Padlet, som underviseren laver hos Padlet og indsætter med indlejringskoden (iframe). Hurtigt og gratis, men indlæggene ligger hos Padlet.\n2. **Integreret opslagsvæg:** en opslagsvæg, der er en del af websitet med samme design. De studerende kan se hinandens opslag, fordi opslagene gemmes i en backend, fx Netlify Functions og Netlify Blobs. Det kræver lidt mere arbejde.\n\nByg Padlet-elementerne efter svaret.\n`;
 if(p.beskrivelse)m+=`\n## Om forløbet\n\n${p.beskrivelse}\n`;
  if(p.instruktion)m+=`\n## Underviserens instruktion\n\n${p.instruktion}\n`;
- if(p.laeringsmaal.length)m+=`\n## Læringsmål\n\n${p.laeringsmaal.map((l,i)=>`- **L${i+1}:** ${l.tekst}`).join('\n')}\n`;
- m+=`\n## Struktur og rækkefølge\n\n${p.dage.length} dage. Hver dag har emner, og et emne kan have underemner. Elementerne står i den rækkefølge, de skal bruges. L-mærkerne viser, hvilke læringsmål elementet træner.\n`;
- p.dage.forEach((d,di)=>{n=0;const tot=daySum(d);m+=`\n### Dag ${di+1}${d.titel?' · '+d.titel:''}\n`;const sub=[d.dato,tot?fmtMin(tot)+' planlagt':null,d.raadig?fmtMin(d.raadig)+' til rådighed':null].filter(Boolean).join(' · ');if(sub)m+=`_${sub}_\n`;
+ {const pf=p.problemfelt,vs=valgteSpm(p);if(!pfTom(pf))m+=`\n## Problemfelt\n\n${pf.tekst.trim()||'(intet)'}\n`+(vs.length?`\nForløbet bidrager til disse underspørgsmål:\n\n${vs.map(q=>`- **S${spmNr(p,q.id)}:** ${q.tekst}`).join('\n')}\n`:'')+(pf.leverance.trim()?`\n**Leverance:** ${pf.leverance.trim()}\n`:'')}
+ m+=`\n## Struktur og rækkefølge\n\n${p.dage.length} dage. Hver dag har emner, og et emne kan have underemner. Elementerne står i den rækkefølge, de skal bruges.\n`;
+ p.dage.forEach((d,di)=>{n=0;const tot=daySum(d);m+=`\n### Dag ${di+1}${d.titel?' · '+d.titel:''}\n`;const sub=[d.dato,tot?fmtMin(tot)+' planlagt':null,d.raadig?fmtMin(d.raadig)+' til rådighed':null].filter(Boolean).join(' · ');if(sub)m+=`_${sub}_\n`;if(d.formaal&&d.formaal.trim())m+=`\nFormål: ${d.formaal.trim().replace(/\s*\n\s*/g,' ')}\n`;
   d.emner.forEach(em=>{m+=`\n#### Emne: ${em.titel||'Uden titel'}\n\n`;if(em.elementer.length)m+=em.elementer.map(el).join('\n')+'\n';em.underemner.forEach(u=>{m+=`\n**Underemne: ${u.titel||'Uden titel'}**\n\n`+(u.elementer.length?u.elementer.map(el).join('\n')+'\n':'(ingen elementer endnu)\n')})})});
  m+=`\n## Sådan bygges hvert element\n\n`+[...used].map(t=>{const T=TYPES[t]||CUSTOM[t];if(!T)return '';return T.custom?`- **${T.label}** (egen type, ${FORMER[T.g.form].toLowerCase()}): ${T.beskrivelse||`Et element af typen »${T.label}«, udformet så det passer til navnet og forløbet.`}`:`- **${T.label}** (${T.g.navn.toLowerCase()}): ${BUILD[t]}`}).filter(Boolean).join('\n')+'\n';
- m+=`\n## Krav til websitet\n\n- Forside med forløbets titel, beskrivelse, læringsmål og en oversigt over dagene.\n- Én side eller sektion pr. dag, emner som overskrifter, underemner som underoverskrifter og elementerne i præcis den rækkefølge, de står ovenfor.\n- Vis hvert elements type, varighed og læringsmål (L1, L2 …) diskret ved elementet.\n- Giv de fem grupper hver sit visuelle udtryk: formidling, aktivitet, refleksion og test, værktøj, samt opsamling og leverance (fremhævet, fx rund eller med stærk farve). Egne typer får hver deres eget udtryk.\n- Navigation mellem dagene, fremgang pr. dag og afkrydsning af elementer, der er gennemført (gemmes i browseren).\n- Mobilvenligt, tilgængeligt (WCAG 2.1 AA), på dansk, uden login og uden eksterne afhængigheder, der ikke er nødvendige.\n- Hvor et link mangler (video, Padlet, Mentimeter …), lav en tydelig pladsholder, som underviseren kan udfylde.\n`;
+ m+=`\n## Krav til websitet\n\n- Forside med forløbets titel, beskrivelse, problemfelt (med de underspørgsmål, forløbet bidrager til), leverance og en oversigt over dagene.\n- Én side eller sektion pr. dag, emner som overskrifter, underemner som underoverskrifter og elementerne i præcis den rækkefølge, de står ovenfor.\n- Vis hvert elements type og varighed diskret ved elementet, og vis dagens formål øverst på dagen.\n- Giv de fem grupper hver sit visuelle udtryk: formidling, aktivitet, refleksion og test, værktøj, samt opsamling og leverance (fremhævet, fx rund eller med stærk farve). Egne typer får hver deres eget udtryk.\n- Navigation mellem dagene, fremgang pr. dag og afkrydsning af elementer, der er gennemført (gemmes i browseren).\n- Mobilvenligt, tilgængeligt (WCAG 2.1 AA), på dansk, uden login og uden eksterne afhængigheder, der ikke er nødvendige.\n- Hvor et link mangler (video, Padlet, Mentimeter …), lav en tydelig pladsholder, som underviseren kan udfylde.\n`;
  if(p.website)m+=`\n## Underviserens ønsker til websitet\n\n${p.website}\n`;
  if(kilde&&kilde.tekst)m+=`\n## Uddrag af studieordningen (${kilde.navn})\n\nBrug det til at sikre, at indholdet passer til uddannelsens niveau og krav.\n\n"""\n${kilde.tekst.slice(0,40000)}\n"""\n`;
  const data=clone(p);delete data.eksempel;delete data.id;
  m+=`\n## Data (JSON)\n\nSamme forløb som data, hvis du vil læse strukturen maskinelt.\n\n\`\`\`json\n${JSON.stringify({format:'undervisningsplanlaegger',version:1,forloeb:data})}\n\`\`\`\n`;
  return m}
-async function aiDlg(){const p=P();const d=$('#dlg');d.className='wide';d.innerHTML=`<h2>Byg website med AI</h2><p class="hint">Kopiér byggeinstruksen, og sæt den ind i Claude, Gemini, Copilot eller ChatGPT. Den beskriver forløbets struktur, rækkefølge, læringsmål og hvad hvert element skal blive på websitet. Ret gerne i teksten, før du kopierer.</p>${p.studieordning?`<label class="opt"><input type="checkbox" id="aiSO"> Medtag uddrag af studieordningen (${esc(p.studieordning.navn)})</label>`:''}<textarea id="aiTxt" class="in" spellcheck="false" aria-label="Byggeinstruks"></textarea><div class="act"><button class="btn" data-x="close">Luk</button>${downloads?'<button class="btn" data-x="aiDl">Hent som .md</button>':''}<button class="btn pri" data-x="aiCopy">Kopiér instruksen</button></div>`;
+async function aiDlg(){const p=P();const d=$('#dlg');d.className='wide';d.innerHTML=`<h2>Byg website med AI</h2><p class="hint">Kopiér byggeinstruksen, og sæt den ind i Claude, Gemini, Copilot eller ChatGPT. Den beskriver forløbets struktur, rækkefølge, problemfelt og hvad hvert element skal blive på websitet. Ret gerne i teksten, før du kopierer.</p><textarea id="aiTxt" class="in" spellcheck="false" aria-label="Byggeinstruks"></textarea><div class="act"><button class="btn" data-x="close">Luk</button>${downloads?'<button class="btn" data-x="aiDl">Hent som .md</button>':''}<button class="btn pri" data-x="aiCopy">Kopiér instruksen</button></div>`;
  const fill=async()=>{const k=$('#aiSO')&&$('#aiSO').checked?await getKilde(p.id):null;$('#aiTxt').value=aiMarkdown(p,k)};await fill();$('#aiSO')&&$('#aiSO').addEventListener('change',fill);d.showModal()}
 function exportObj(){const p=clone(P());delete p.eksempel;return {format:'undervisningsplanlaegger',version:1,forloeb:p}}
 const fname=ext=>(P().titel||'forloeb').replace(/[^\wæøåÆØÅ -]+/g,'').trim().replace(/\s+/g,'-').slice(0,60)+'.'+ext;
@@ -759,7 +771,7 @@ async function exportPng(){const L=layout(P(),true);const svg=`<svg xmlns="http:
  const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));const img=new Image();img.onload=()=>{const sc=Math.min(2,8000/Math.max(L.w,L.h));const c=document.createElement('canvas');c.width=L.w*sc;c.height=L.h*sc;const x=c.getContext('2d');x.scale(sc,sc);x.drawImage(img,0,0);URL.revokeObjectURL(url);c.toBlob(b=>b?saveFile(fname('png'),b):toast('Billedet kunne ikke laves',true),'image/png')};img.onerror=()=>toast('Billedet kunne ikke laves',true);img.src=url}
 
 /* ---------- Didaktisk vurdering med AI ---------- */
-const KRIT=[['alignment','Alignment','Har hvert læringsmål aktiviteter, der træner det, og en opsamling eller leverance, der viser det? (Biggs)'],['variation','Variation og rytme','Balance mellem formidling, aktivitet og refleksion. Formidling over 20 min i træk markeres.'],['progression','Progression','Stiger det taksonomiske niveau (Bloom/SOLO) hen over dagene?'],['feedback','Feedback og opsamling','Slutter hvert emne med en opsamling, og får de studerende formativ feedback undervejs?'],['tid','Tid','Kan forløbet realistisk nås på den tid, der er sat af?']];
+const KRIT=[['alignment','Sammenhæng med problemfeltet','Hjælper aktiviteterne de studerende med at besvare de valgte underspørgsmål, og bygger dagene op til leverancen? (constructive alignment)'],['variation','Variation og rytme','Balance mellem formidling, aktivitet og refleksion. Formidling over 20 min i træk markeres.'],['progression','Progression','Stiger det taksonomiske niveau (Bloom/SOLO) hen over dagene?'],['feedback','Feedback og opsamling','Slutter hvert emne med en opsamling, og får de studerende formativ feedback undervejs?'],['tid','Tid','Kan forløbet realistisk nås på den tid, der er sat af?']];
 const KN=Object.fromEntries(KRIT.map(k=>[k[0],k[1]]));
 const SCOL={groen:'#2e8b47',gul:'#e0a800',roed:'#c0392b',graa:'#9aa0a6'};
 const SRANK={graa:0,groen:0,gul:1,roed:2};
@@ -767,7 +779,7 @@ const SNAVN={groen:'I orden',gul:'Kan forbedres',roed:'Bør rettes',graa:'Ikke v
 let AIR={},AIBUSY=null,ASK={},MK={},aiShow=LS.get('uplan.vurdvis')!==false;
 function getAIR(id){if(!(id in AIR))AIR[id]=LS.get('uplan.vurd.'+id)||null;return AIR[id]}
 function saveAIR(id){const A=AIR[id];if(!A){LS.del('uplan.vurd.'+id);return}const st={};Object.entries(A.st||{}).forEach(([i,v])=>{if(v&&v.s)st[i]={s:v.s}});LS.set('uplan.vurd.'+id,{...A,st})}
-function aiSig(p){const s=JSON.stringify([p.dage,p.laeringsmaal]);let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)}
+function aiSig(p){const s=JSON.stringify([p.dage,p.problemfelt,p.spmValgt]);let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)}
 function aiRefs(p){const r={},back={};let e=0,m=0,u=0;const E=x=>{const k='E'+(++e);r[k]=x.id;back[x.id]=k};
  p.dage.forEach((d,di)=>{const D='D'+(di+1);r[D]=d.id;back[d.id]=D;d.emner.forEach(em=>{const M='M'+(++m);r[M]=em.id;back[em.id]=M;em.elementer.forEach(E);em.underemner.forEach(ue=>{const U='U'+(++u);r[U]=ue.id;back[ue.id]=U;ue.elementer.forEach(E)})})});return {r,back}}
 const GN={f:'formidling',a:'aktivitet',r:'refleksion og test',v:'værktøj',o:'opsamling og leverance',c:'egne typer'};
@@ -787,14 +799,14 @@ function aiFacts(p,back){const L=[],flags=[],sug=[];let tot=0,nEl=0,noMin=0,nEm=
  return {L,flags,sug,tot,nEl,noMin,nEm,gm}}
 function localReview(p,F){const by=k=>F.flags.filter(f=>f.kriterium===k).length;const fm=F.gm.f||0,pct=F.tot?Math.round(fm/F.tot*100):0;
  const nv=by('variation'),nf=by('feedback'),nt=by('tid'),har=p.dage.some(d=>d.raadig);
- const kr=[{id:'alignment',status:'graa',tekst:'Kræver Claude. Åbn planlæggeren på claude.ai, eller sæt AI op på Netlify-sitet, for at få vurderet, om aktiviteterne passer til læringsmålene.'},
+ const kr=[{id:'alignment',status:'graa',tekst:'Kræver Claude. Åbn planlæggeren på claude.ai, eller sæt AI op på Netlify-sitet, for at få vurderet, om aktiviteterne hjælper med problemfeltets underspørgsmål.'},
   {id:'variation',status:nv>2?'roed':nv||pct>60?'gul':'groen',tekst:`Formidling fylder ${pct} % af de planlagte minutter.`+(nv?` ${nv} ${nv===1?'sted':'steder'} med mere end 20 min formidling i træk.`:' Ingen lange formidlingsblokke.')},
   {id:'progression',status:'graa',tekst:'Kræver Claude. Niveauet kan ikke læses af typerne alene.'},
   {id:'feedback',status:!nf?'groen':nf<=Math.max(1,F.nEm/2)?'gul':'roed',tekst:nf?`${nf} ${nf===1?'sted mangler':'steder mangler'} en opsamling, refleksion eller test.`:'Emnerne slutter med opsamling, refleksion eller test.'},
   {id:'tid',status:nt?'roed':(F.noMin>F.nEl/4||!har)?'gul':'groen',tekst:`${fmtMin(F.tot)} planlagt i alt.`+(nt?' Mindst én dag har mere planlagt, end der er tid til.':'')+(F.noMin?` ${F.noMin} ${F.noMin===1?'element mangler':'elementer mangler'} minutter.`:'')+(har?'':' Angiv tid til rådighed på dagene, så tiden kan vurderes.')}];
  return {samlet:'Hurtigtjek lavet i browseren uden Claude. Det ser på variation, opsamling og tid ud fra elementernes typer og minutter.',kriterier:kr,alignment:[],niveauer:[],kommentarer:F.flags,forslag:F.sug}}
 function aiOutline(p,back,focus){const o=[`Forløb: ${p.titel}`];if(p.beskrivelse)o.push('Beskrivelse: '+p.beskrivelse);if(p.instruktion)o.push('Underviserens instruktion: '+p.instruktion);
- o.push('Læringsmål:'+(p.laeringsmaal.length?'':' (ingen)'));p.laeringsmaal.forEach((l,i)=>o.push(`  L${i+1}: ${l.tekst}`));const mk=id=>id===focus?'   <-- DETTE':'';
+ {const pf=p.problemfelt,vs=valgteSpm(p);o.push('Problemfelt: '+(pf.tekst.trim().replace(/\s+/g,' ')||'(intet)'));o.push('Underspørgsmål, som forløbet bidrager til:'+(vs.length?'':' (ingen valgt)'));vs.forEach(q=>o.push(`  S${spmNr(p,q.id)}: ${q.tekst}`));if(pf.leverance.trim())o.push('Leverance: '+pf.leverance.trim().replace(/\s+/g,' '));p.dage.forEach((d,di)=>{if(d.formaal&&d.formaal.trim())o.push(`Formål dag ${di+1}: ${d.formaal.trim().replace(/\s+/g,' ')}`)})}const mk=id=>id===focus?'   <-- DETTE':'';
  const el=(e,ind)=>`${ind}${back[e.id]} [${typeOf(e).g.navn} / ${typeLabel(e)}] »${e.titel||'uden titel'}« – ${e.min?e.min+' min':'ingen tid'}${e.note?'. Note: '+e.note.replace(/\s+/g,' ').slice(0,300):''}${mk(e.id)}`;
  p.dage.forEach((d,di)=>{o.push(`${back[d.id]} Dag ${di+1}${d.titel?': '+d.titel:''} – planlagt ${fmtMin(daySum(d))}${d.raadig?', tid til rådighed '+fmtMin(d.raadig):''}${mk(d.id)}`);
   d.emner.forEach(m=>{o.push(`  ${back[m.id]} Emne: ${m.titel||'uden titel'} (${fmtMin(emneSum(m))})${mk(m.id)}`);m.elementer.forEach(e=>o.push(el(e,'    ')));m.underemner.forEach(u=>{o.push(`    ${back[u.id]} Underemne: ${u.titel||'uden titel'}${mk(u.id)}`);u.elementer.forEach(e=>o.push(el(e,'      ')))})})});
@@ -806,13 +818,13 @@ const OPS=`Hver handling er ét af disse JSON-objekter. Brug kun koder fra forl�
 - {"op":"ret","ref":"E3","titel":"…","min":20,"type":"quiz","note":"…"} ændrer et element; tag kun de felter med, der skal ændres
 - {"op":"flyt","ref":"E3","efter":"E7"} eller {"op":"flyt","ref":"E3","i":"M2","position":"slut"} flytter et element
 - {"op":"slet","ref":"E3"} sletter et element
-Læringsmålene må ikke ændres.`;
+Problemfeltet og underspørgsmålene må ikke ændres.`;
 const aiS=s=>SCOL[s]?s:'graa';
 function cleanSug(a){return (Array.isArray(a)?a:[]).filter(f=>f&&f.tekst).slice(0,10).map(f=>({tekst:String(f.tekst).slice(0,300),begrundelse:String(f.begrundelse||'').slice(0,400),kriterium:String(f.kriterium||''),handlinger:(Array.isArray(f.handlinger)?f.handlinger:[]).filter(h=>h&&typeof h==='object').slice(0,4)}))}
 function aiClean(o,refs){o=o&&typeof o==='object'?o:{};const T=(s,n)=>String(s??'').slice(0,n||600);const A=a=>Array.isArray(a)?a:[];
  return {samlet:T(o.samlet,900),
   kriterier:KRIT.map(([k])=>{const f=A(o.kriterier).find(x=>x&&x.id===k)||{};return {id:k,status:aiS(f.status),tekst:T(f.tekst)||'Ikke vurderet.'}}),
-  alignment:A(o.alignment).filter(a=>a&&/^L\d+$/.test(a.lm)).map(a=>({lm:a.lm,status:aiS(a.status),traener:A(a.traener).filter(r=>refs[r]).slice(0,12),viser:A(a.viser).filter(r=>refs[r]).slice(0,12),tekst:T(a.tekst,300)})),
+  alignment:A(o.alignment).map(a=>a&&{...a,lm:a.spm||a.lm}).filter(a=>a&&/^S\d+$/.test(a.lm)).map(a=>({lm:a.lm,status:aiS(a.status),traener:A(a.traener).filter(r=>refs[r]).slice(0,12),viser:A(a.viser).filter(r=>refs[r]).slice(0,12),tekst:T(a.tekst,300)})),
   niveauer:A(o.niveauer).filter(n=>n&&refs[n.ref]).map(n=>({ref:n.ref,niveau:T(n.niveau,40)})),
   kommentarer:A(o.kommentarer).filter(c=>c&&refs[c.ref]&&c.tekst).slice(0,40).map(c=>({ref:c.ref,kriterium:KN[c.kriterium]?c.kriterium:'',status:aiS(c.status)==='graa'?'gul':aiS(c.status),tekst:T(c.tekst,400)})),
   forslag:cleanSug(o.forslag)}}
@@ -822,12 +834,11 @@ async function aiReview(){const p=P();if(!p||AIBUSY)return;const id=p.id;reindex
  const done=(res,lokal,fejl)=>{AIR[id]={at:Date.now(),sig:aiSig(p),refs:r,res,lokal:!!lokal,fejl:fejl||'',st:{}};saveAIR(id);AIBUSY=null;renderPanel();renderBoard()};
  if(!sampleFn){done(localReview(p,F),true);return}
  AIBUSY={id,ctl:new AbortController()};renderPanel();
- const k=p.studieordning?await getKilde(id):null;
  const prompt=`Opgave: didaktisk vurdering af et undervisningsforløb.
 Du er en erfaren didaktiker på en videregående uddannelse. Vurdér forløbet ud fra de fem kriterier herunder. Vær konkret, kortfattet og venlig, og skriv på dansk. Nævn det, der virker, og peg på det vigtigste, der kan forbedres.
 
 Kriterier (id i parentes):
-1. Alignment (alignment): constructive alignment efter Biggs. Har hvert læringsmål aktiviteter, der træner det, og en opsamling, leverance eller test, der viser, at målet er nået? Læringsmålene er ikke koblet til elementerne, så udled selv ud fra titler, typer og noter, hvilke elementer der træner og viser hvert mål. Markér mål, der ikke er dækket.
+1. Sammenhæng med problemfeltet (alignment): constructive alignment. Hver dag skal bidrage til de studerendes besvarelse af problemfeltets underspørgsmål. Har hvert valgt underspørgsmål (S) aktiviteter, der hjælper de studerende med at besvare det, og en opsamling, test eller et bidrag til leverancen, der viser, at de kan? Underspørgsmålene er ikke koblet til elementerne, så udled selv ud fra titler, typer, noter og dagenes formål, hvilke elementer der træner og viser hvert underspørgsmål. Markér underspørgsmål, der ikke er dækket.
 2. Variation og rytme (variation): balance mellem formidling, aktivitet og refleksion. Markér formidling på mere end 20 minutter i træk uden aktivitet.
 3. Progression (progression): stiger det taksonomiske niveau (Bloom eller SOLO) hen over dagene? Angiv det dominerende niveau for hver dag.
 4. Feedback og opsamling (feedback): slutter hvert emne med en opsamling, og får de studerende formativ feedback undervejs?
@@ -841,7 +852,6 @@ ${aiOutline(p,back)}
 
 FAKTA BEREGNET AF PLANLÆGGEREN
 ${F.L.join('\n')}
-${k&&k.tekst?`\nUDDRAG AF STUDIEORDNINGEN (${k.navn}), til at vurdere niveauet:\n"""\n${k.tekst.slice(0,30000)}\n"""\n`:''}
 TYPER, der kan bruges i forslag: ${aiTypes()}
 
 FORSLAG: Giv 3–6 konkrete forbedringer, de vigtigste først. Hvert forslag har 1–3 handlinger, som planlæggeren udfører, hvis underviseren godkender det.
@@ -852,11 +862,11 @@ KOMMENTARER: højst 12, hver knyttet til det element, emne eller den dag, den ha
 Svar KUN med JSON i dette format:
 {"samlet":"2–3 sætninger om forløbet som helhed",
 "kriterier":[{"id":"alignment","status":"gul","tekst":"1–2 sætninger"}],
-"alignment":[{"lm":"L1","traener":["E1","E4"],"viser":["E9"],"status":"groen","tekst":"kort"}],
+"alignment":[{"spm":"S1","traener":["E1","E4"],"viser":["E9"],"status":"groen","tekst":"kort"}],
 "niveauer":[{"ref":"D1","niveau":"Forstå (Bloom)"}],
 "kommentarer":[{"ref":"E3","kriterium":"variation","status":"gul","tekst":"kort kommentar til netop dette sted"}],
 "forslag":[{"tekst":"Indsæt en refleksion efter …","begrundelse":"kort","kriterium":"variation","handlinger":[{"op":"indsaet","efter":"E1","type":"refleksion","titel":"…","min":5}]}]}
-"kriterier" skal have ét objekt for hvert af de fem kriterier, og "alignment" ét for hvert læringsmål.`;
+"kriterier" skal have ét objekt for hvert af de fem kriterier, og "alignment" ét for hvert valgt underspørgsmål (S).`;
  try{const res=await sampleFn.json(prompt,{signal:AIBUSY.ctl.signal,modelTier:'complex'});done(aiClean(res,r))}
  catch(e){if(e&&(e.code==='cancelled'||e.name==='AbortError')){AIBUSY=null;renderPanel();return}const m=aiErr(e);done(localReview(p,F),true,m+' Her er i stedet et hurtigtjek uden Claude.')}}
 /* handlinger */
@@ -905,7 +915,7 @@ function vurdHtml(p){const A=getAIR(p.id);
  const komHtml=list=>list.map(c=>`<div class="kom"><span class="sd" style="background:${SCOL[c.status]}"></span><span>${aref(A,c.ref)} ${esc(c.tekst)}</span></div>`).join('');
  let h=`<div class="vtop"><div><b>${esc(A.res.samlet||'Vurderingen er klar.')}</b><div class="hint">${A.fejl?esc(A.fejl)+' · ':''}Vurderet ${new Date(A.at).toLocaleString('da-DK',{dateStyle:'short',timeStyle:'short'})}${A.lokal?' · hurtigtjek uden Claude':' af Claude'}${stale?' · <b>forløbet er ændret siden</b>':''}</div></div><label class="opt"><input type="checkbox" data-act="aiShow"${aiShow?' checked':''}> Vis kommentarer på tavlen</label><button class="add pri" data-act="aiReview">✦ Vurdér igen</button></div>`;
  h+=`<div class="dcols"><div><h3>Scorekort</h3>${A.res.kriterier.map(k=>`<div class="krow">${tl(k.status)}<div><b>${esc(KN[k.id])}</b><p>${esc(k.tekst)}</p>${komHtml(kom(k.id))}</div></div>`).join('')}${other.length?`<div class="krow"><div><b>Andre kommentarer</b>${komHtml(other)}</div></div>`:''}</div>`;
- h+=`<div><h3>Læringsmål og aktiviteter</h3>${A.res.alignment.length?A.res.alignment.map(a=>{const i=+a.lm.slice(1)-1;const l=p.laeringsmaal[i];return `<div class="krow">${tl(a.status)}<div><b>${esc(a.lm)}</b> ${esc(l?l.tekst:'')}<div class="hint" style="margin:3px 0">Trænes i: ${a.traener.length?a.traener.map(R=>aref(A,R)).join(''):'<i>intet</i>'}<br>Vises i: ${a.viser.length?a.viser.map(R=>aref(A,R)).join(''):'<i>intet</i>'}</div>${a.tekst?`<p>${esc(a.tekst)}</p>`:''}</div></div>`}).join(''):`<p class="hint">${A.lokal?'Kræver Claude.':'Ingen vurdering af de enkelte mål.'}</p>`}
+ h+=`<div><h3>Underspørgsmål og aktiviteter</h3>${A.res.alignment.length?A.res.alignment.map(a=>{const i=+a.lm.slice(1)-1;const l=p.problemfelt.spm[i];return `<div class="krow">${tl(a.status)}<div><b>${esc(a.lm)}</b> ${esc(l?l.tekst:'')}<div class="hint" style="margin:3px 0">Trænes i: ${a.traener.length?a.traener.map(R=>aref(A,R)).join(''):'<i>intet</i>'}<br>Vises i: ${a.viser.length?a.viser.map(R=>aref(A,R)).join(''):'<i>intet</i>'}</div>${a.tekst?`<p>${esc(a.tekst)}</p>`:''}</div></div>`}).join(''):`<p class="hint">${A.lokal?'Kræver Claude.':'Ingen vurdering af de enkelte mål.'}</p>`}
   ${A.res.niveauer.length?`<h3>Progression</h3><div class="prog">${A.res.niveauer.map(n=>`<span>${aref(A,n.ref)} ${esc(n.niveau)}</span>`).join('<span class="arr">→</span>')}</div>`:''}</div>`;
  h+=`<div><h3>Forslag</h3>${A.res.forslag.length?A.res.forslag.map((f,i)=>sugHtml('r',i)).join(''):'<p class="hint">Ingen forslag.</p>'}<p class="hint">Et godkendt forslag kan fortrydes her eller med ↶ i toppen.</p></div></div>`;
  return h}
@@ -920,8 +930,8 @@ function aiInsp(x){const p=P(),id=x.node.id,A=getAIR(p.id);let h='';
 async function aiAsk(id){const p=P();reindex();const x=idx[id];if(!x||!sampleFn)return;const q=(($('#askQ')||{}).value||'').trim().slice(0,500);const {r,back}=aiRefs(p);ASK[id]={busy:true,q};renderPanel();
  const nm={el:'elementet',emne:'emnet',ue:'underemnet',dag:'dagen'}[x.kind];
  const prompt=`Opgave: råd om ét sted i et undervisningsforløb.
-Du er en erfaren didaktiker på en videregående uddannelse. Underviseren spørger om ${nm} ${back[id]}, som er markeret med <-- DETTE i forløbet. Se på det i sammenhæng med læringsmålene og det, der kommer før og efter. Skriv på dansk, konkret og kort.
-${q?'Underviserens spørgsmål: '+q:'Underviseren har ikke skrevet et spørgsmål. Giv dit bedste råd: passer det til læringsmålene, er typen og tiden rigtig, og hvad kunne gøre det stærkere?'}
+Du er en erfaren didaktiker på en videregående uddannelse. Underviseren spørger om ${nm} ${back[id]}, som er markeret med <-- DETTE i forløbet. Se på det i sammenhæng med problemfeltet, de valgte underspørgsmål og det, der kommer før og efter. Skriv på dansk, konkret og kort.
+${q?'Underviserens spørgsmål: '+q:'Underviseren har ikke skrevet et spørgsmål. Giv dit bedste råd: bidrager det til underspørgsmålene, er typen og tiden rigtig, og hvad kunne gøre det stærkere?'}
 
 FORLØBET
 ${aiOutline(p,back,id)}
@@ -941,7 +951,7 @@ Svar KUN med JSON: {"svar":"3–6 sætninger","forslag":[{"tekst":"…","begrund
    Uden for claude.ai kan browseren ikke selv nå Claude. På Netlify-sitet går kaldet i stedet
    gennem funktionen netlify/functions/ai.mjs, som har API-nøglen. Funktionen kræver en adgangskode,
    som brugeren skriver én gang; den gemmes i denne browser. Er funktionen ikke sat op, bruges hurtigtjekket. */
-const AIERR={not_granted:'Claude må ikke bruges fra denne side.',rate_limited:'Claude er optaget lige nu. Prøv igen om lidt.',refused:'Claude ville ikke svare på dette.',invalid_json:'Svaret kunne ikke læses. Prøv igen.',
+const AIERR={net:'Kunne ikke nå AI-tjenesten.',not_granted:'Claude må ikke bruges fra denne side.',rate_limited:'Claude er optaget lige nu. Prøv igen om lidt.',refused:'Claude ville ikke svare på dette.',invalid_json:'Svaret kunne ikke læses. Prøv igen.',
  cancelled:'Der blev ikke skrevet nogen adgangskode.',adgang:'Adgangskoden passer ikke.',ikke_sat_op:'AI er ikke sat op på sitet endnu.',noegle:'API-nøglen på sitet virker ikke. Tjek ANTHROPIC_API_KEY i Netlify.',
  kredit:'Der er ikke flere kreditter på API-kontoen.',timeout:'Claude nåede ikke at svare i tide. Prøv igen.',for_langt_svar:'Svaret blev for langt. Prøv igen.',for_lang:'Forløbet og studieordningen fylder for meget til ét kald.'};
 const NET_URL='/.netlify/functions/ai';

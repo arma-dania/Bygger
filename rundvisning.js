@@ -6,8 +6,9 @@
 (function(){
 const TRIN=[
  {s:['#planSel'],h:'Vælg dit forløb',p:'Dine dage fra sprintet ligger her som et forløb. Du kan også starte forfra med "+ Nyt forløb".'},
- {s:['[data-act=drawer][data-id=forloeb]'],h:'Forløb og grundlag',p:'Giv forløbet en titel, og sæt studieordning og læringsmål ind. Læringsmålene bruges, når didaktikken vurderes.'},
- {s:['#sv .dh','#sv'],h:'En kolonne pr. dag',p:'Hver dag har dato og tre blokke: blok 1 og 3 med underviser og blok 2, hvor de studerende arbejder selv. Klik på dagen for at rette dato, tid og formål.'},
+ {s:['[data-act=drawer][data-id=forloeb]'],h:'Problemfelt',p:'Under "Forløb og grundlag" står problemfeltet fra sprintet. Sæt flueben ved de underspørgsmål, forløbet bidrager til. Mangler det, så hent det fra sprintet eller skriv det selv.'},
+ {s:['#sv .fold[data-fold^="G:"]','#sv'],h:'Grundlag på tavlen',p:'Kolonnen Grundlag viser problemfeltet, de valgte underspørgsmål (S1, S2 …) og leverancen, så du har dem for øje, når du planlægger dagene.'},
+ {s:['#sv .dh','#sv'],h:'En kolonne pr. dag',p:'Hver dag har dato og tre blokke: blok 1 og 3 med underviser og blok 2, hvor de studerende arbejder selv. Klik på dagen for at rette dato og tid. Med "✦ Skriv formål" får du dagens formål skrevet ud fra dagens indhold og problemfeltets underspørgsmål.'},
  {s:['#sv .emh','#sv'],h:'Blokke og emner',p:'Hver blok er et emne med tider (Fra og Til). Klik på det for at rette titel og tid, eller tilføje underemner.'},
  {s:['#pal'],h:'Træk elementer ind',p:'Paletten har de didaktiske elementer: formidling, aktiviteter, refleksion, værktøjer og opsamling. Træk dem ind under en blok, eller klik for at tilføje.'},
  {s:['#sv .mdl + .fold','#sv .fold:not(.mdl)','#sv'],h:'Fold en dag sammen',p:'Klik på « ved en dag eller ved Grundlag for at folde kolonnen sammen, så du får overblik. Klik på den smalle kolonne for at folde den ud igen.'},

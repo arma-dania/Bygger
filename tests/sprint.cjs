@@ -16,7 +16,7 @@ let fail=0;const ok=(name,v)=>{console.log((v?'OK  ':'FEJL')+' '+name);if(!v)fai
  ok('forsiden linker til sprint og forløb',(await p.getAttribute('[data-to=sprint]','href'))==='sprint.html'&&(await p.getAttribute('[data-to=forloeb]','href'))==='index.html');
  await p.click('[data-to=sprint]');await p.waitForTimeout(500);
  await p.click('#tourBtn');await p.waitForTimeout(200);ok('rundvisningen starter ved sprintets navn',await p.evaluate(()=>__tour.trin())===0&&/navn/.test(await p.textContent('#tourBox')));
- for(let i=0;i<9;i++)await p.click('#tourBox .pri');ok('rundvisningen når sidste trin (10)',/10 af 10/.test(await p.textContent('#tourBox')));
+ for(let i=0;i<10;i++)await p.click('#tourBox .pri');ok('rundvisningen når sidste trin (11)',/11 af 11/.test(await p.textContent('#tourBox')));
  await p.keyboard.press('Escape');ok('rundvisningen lukkes',!(await p.$('#tourBox'))&&await p.evaluate(()=>localStorage.getItem('usprint.tur'))==='1');
  ok('holdets 11 undervisere er med',await p.evaluate(()=>__sprint.S().undervisere.map(u=>u.navn).join())==='Pernille,Helle,Karen Marie,Lana,Arne,Vash,Mariann,Rasmus,Laurids,Alan,Torben');
  ok('eksemplet har 15 dage',(await p.$$('.day')).length===15);
@@ -45,6 +45,17 @@ let fail=0;const ok=(name,v)=>{console.log((v?'OK  ':'FEJL')+' '+name);if(!v)fai
  ok('første dag står som man 4. jan.',/Man 4\. jan\./.test(await p.textContent('.day[data-i="0"] .dh')));
  await p.click('.chip[data-u=h1]');ok('filter dæmper andres dage',(await p.$$('.day.dim')).length>0);
  await p.reload();await p.waitForTimeout(400);ok('gemt efter genindlæsning',(await p.$$('.day')).length===20);
+ // Problemfelt: hele teksten sættes ind i problemfeltet, punkterne flyttes til underspørgsmålene
+ ok('eksemplet har et problemfelt',/elmarkedet/.test(await p.textContent('#pf'))&&/4 underspørgsmål/.test(await p.textContent('#pf')));
+ await p.click('[data-act=pfOpen]');await p.fill('#pfTekst','');await p.fill('#pfSpm','');
+ await p.evaluate(()=>{const ta=document.querySelector('#pfTekst');const dt=new DataTransfer();dt.setData('text/plain','Hvorfor stiger boligpriserne?\nUnderspørgsmål:\n1. Hvad driver efterspørgslen\n   efter boliger?\n2) Hvordan påvirker renten priserne?\n• Hvad kan staten gøre?');ta.focus();ta.dispatchEvent(new ClipboardEvent('paste',{clipboardData:dt,bubbles:true,cancelable:true}))});
+ ok('indsat tekst deles i problemfelt og underspørgsmål',await p.inputValue('#pfTekst')==='Hvorfor stiger boligpriserne?'&&await p.inputValue('#pfSpm')==='Hvad driver efterspørgslen efter boliger?\nHvordan påvirker renten priserne?\nHvad kan staten gøre?');
+ await p.fill('#pfLev','Rapport på 5 sider');const ids0=await p.evaluate(()=>__sprint.S().problemfelt.spm.map(q=>q.id));
+ await p.click('[data-x=pfGem]');await p.waitForTimeout(100);
+ const pf=await p.evaluate(()=>__sprint.S().problemfelt);ok('problemfeltet gemt',pf.spm.length===3&&pf.leverance==='Rapport på 5 sider'&&/3 underspørgsmål/.test(await p.textContent('#pf')));
+ ok('underspørgsmål beholder id ved samme plads',pf.spm[0].id===ids0[0]);
+ await p.click('[data-act=pfOpen]');await p.fill('#pfSpm','Hvad driver efterspørgslen efter boliger?\nHvordan påvirker renten boligpriserne?\nHvad kan staten gøre?');await p.click('[data-x=pfGem]');
+ ok('rettet underspørgsmål beholder id',await p.evaluate(()=>__sprint.S().problemfelt.spm[1].id)===pf.spm[1].id);
  await p.click('[data-act=sendOpen]');await p.selectOption('#sendU','h1');
  ok('Helle har dage i begge byer',/Randers/.test(await p.textContent('#sendL'))&&/Horsens/.test(await p.textContent('#sendL')));
  const nRows=await p.$$eval('#sendL li',l=>l.length);
@@ -53,6 +64,19 @@ let fail=0;const ok=(name,v)=>{console.log((v?'OK  ':'FEJL')+' '+name);if(!v)fai
  const plan=await p.evaluate(()=>{const q=__plan.P();return {titel:q.titel,dage:q.dage.length,em:q.dage[0].emner.map(m=>m.titel).join(),dato:q.dage[0].dato}});
  console.log(JSON.stringify(plan));
  ok('forløbet åbnet i planlæggeren',/Helle/.test(plan.titel)&&plan.dage===nRows&&plan.em==='Blok 1,Blok 2,Blok 3'&&/2027/.test(plan.dato));
+ const ppf=await p.evaluate(()=>{const q=__plan.P();return {pf:q.problemfelt,valgt:q.spmValgt,sprint:q.sprint,lm:q.laeringsmaal.length}});
+ ok('problemfeltet følger med til planlæggeren',ppf.pf.spm.length===3&&ppf.pf.leverance==='Rapport på 5 sider'&&ppf.valgt.length===0&&!!ppf.sprint.id);
+ await p.click('#bar [data-id=forloeb]');await p.waitForTimeout(100);
+ ok('ingen studieordning eller læringsmål i skuffen',!/Studieordning|Læringsmål/.test(await p.textContent('#drawer'))&&/Problemfelt/.test(await p.textContent('#drawer')));
+ await p.click('#drawer .spm input[type=checkbox] >> nth=1');await p.waitForTimeout(100);
+ ok('underviseren vælger et underspørgsmål',await p.evaluate(()=>__plan.P().spmValgt.join())===ppf.pf.spm[1].id&&/1 af 3 underspørgsmål/.test(await p.textContent('#bar .sum')));
+ await p.click('#drawer [data-act=hentPF]');await p.waitForTimeout(300);ok('hent fra sprint viser sprintet',/forløbets sprint/.test(await p.textContent('#pfList')));
+ await p.click('#pfList [data-x=pfVaelg] >> nth=0');await p.waitForTimeout(100);ok('valget bevares, når problemfeltet hentes igen',await p.evaluate(()=>__plan.P().spmValgt.length)===1);
+ await p.click('#bar [data-id=forloeb]');
+ ok('grundlag på tavlen viser S2',await p.evaluate(()=>[...document.querySelectorAll('#sv text')].some(t=>t.textContent==='S2')&&[...document.querySelectorAll('#sv text')].some(t=>t.textContent==='Problemfelt')));
+ await p.click('#sv .dh');await p.waitForTimeout(150);await p.click('.insp [data-act=formaal]');await p.waitForTimeout(150);
+ const fm=await p.evaluate(()=>__plan.P().dage[0].formaal);console.log('formål (skabelon):',fm);
+ ok('formål skrevet ud fra skabelon uden AI',/problemfeltet/.test(fm)&&/renten/.test(fm)&&/leverancen/.test(fm)&&await p.inputValue('.insp [data-f=formaal]')===fm);
  ok('planlæggeren har Start-link',await p.isVisible('header a[href="start.html"]'));
  await p.click('#tourBtn');await p.waitForTimeout(300);const pt=await p.evaluate(()=>__tour.antal());ok('planlæggeren har rundvisning ('+pt+' trin)',pt>=8&&await p.isVisible('#tourBox'));
  for(let i=1;i<pt;i++){await p.click('#tourBox .pri');await p.waitForTimeout(60)}ok('planlæggerens rundvisning når sidste trin',/gemmes/.test(await p.textContent('#tourBox')));await p.keyboard.press('Escape');ok('planlæggerens rundvisning lukkes',!(await p.$('#tourBox')));

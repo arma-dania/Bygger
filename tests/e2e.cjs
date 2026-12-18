@@ -3,12 +3,11 @@ const {chromium}=require('playwright');
 const path=require('path'),fs=require('fs');
 const URL='file://'+path.resolve(__dirname,'../index.html');
 const OUT=path.join(__dirname,'out')+'/';fs.mkdirSync(OUT,{recursive:true});
-fs.writeFileSync(OUT+'so.txt','Studieordning for markedsføringsøkonom.\nViden: innovation, forretningsmodeller.\nFærdigheder: anvende kreative metoder, vurdere idéer.\n');
 const MOCK=`(()=>{const store={};const subs=[];
 function snapAll(){return {metadata:{fromCache:false},docs:Object.entries(store).filter(([k])=>k.startsWith('forloeb/')).map(([k,v])=>({id:k.split('/')[1],exists:true,data:()=>v,metadata:{}}))}}
 const db={collection(c){return {doc(id){const k=c+'/'+id;return {set:async v=>{store[k]=JSON.parse(JSON.stringify(v));window.__writes=(window.__writes||0)+1;setTimeout(()=>subs.forEach(f=>f(snapAll())),10)},get:async()=>({exists:!!store[k],data:()=>store[k]}),delete:async()=>{delete store[k];subs.forEach(f=>f(snapAll()))}}},onSnapshot(f){subs.push(f);setTimeout(()=>f(snapAll()),50);return()=>{}}}}};
 window.__store=store;
-const sample=async()=>({text:''});sample.json=async(p)=>{window.__prompt=p;return [{tekst:'Kan anvende kreative metoder',kilde:'Færdigheder'},{tekst:'Kan vurdere idéer',kilde:'Færdigheder'}]};
+const sample=async()=>({text:''});sample.json=async(p)=>{window.__prompt=p;if(/formålet med én undervisningsdag/.test(p))return {formaal:'AI-formål: I dag bidrager vi til S1.'};return [{tekst:'Kan anvende kreative metoder',kilde:'Færdigheder'},{tekst:'Kan vurdere idéer',kilde:'Færdigheder'}]};
 window.claude={use:async n=>n==='db'?db:n==='sample'?sample:n==='downloads'?{save:async r=>{window.__dl=r.filename}}:null}})()`;
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1440,height:900},deviceScaleFactor:1});
 await ctx.addInitScript(MOCK);const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&errs.push(m.text()));
@@ -30,26 +29,26 @@ await p.click('.pi[data-kind=dag]');await p.waitForTimeout(100);await p.keyboard
 await p.click('.insp [data-act=addEmne]');await p.waitForTimeout(100);await p.keyboard.type('Emne B');
 console.log('efter dag to',JSON.stringify(await M()));
 await p.waitForTimeout(400);
-// LM + grundlag
-await p.click('#bar [data-id=forloeb]');await p.waitForTimeout(100);await p.click('[data-act=addLm]');await p.waitForTimeout(100);await p.keyboard.type('Kan teste ting');
-await p.setInputFiles('#fileIn',OUT+'so.txt');await p.waitForTimeout(500);
-await p.click('[data-act=suggest]');await p.waitForTimeout(500);await p.click('#dlg [data-x=add]');
-console.log('prompt has SO:',/Studieordning for markeds/.test(await p.evaluate(()=>window.__prompt)));
-// vælg første element på tavlen og sæt L1
+// Problemfelt i grundlaget (studieordning og læringsmål er fjernet)
+await p.click('#bar [data-id=forloeb]');await p.waitForTimeout(100);
+console.log('ingen studieordning/læringsmål i skuffen',!/Studieordning|Læringsmål|læringsmål/.test(await p.textContent('#drawer')),'ingen fil-upload',!(await p.$('#fileIn')));
+await p.fill('#drawer [data-pf=pf_tekst]','Hvordan virker markedet?');await p.click('[data-act=addSpm]');await p.waitForTimeout(100);await p.keyboard.type('Hvad er efterspørgsel?');
+await p.click('[data-act=pasteSpm]');await p.fill('#spmTxt','Underspørgsmål:\n1. Hvad er udbud\n   og hvorfor svinger det?\n2) Hvordan dannes prisen?');await p.waitForTimeout(100);
+console.log('fundne underspørgsmål',await p.textContent('#spmPrev'));await p.click('[data-x=spmPaste]');await p.waitForTimeout(150);
+await p.fill('#drawer [data-pf=pf_leverance]','En kort analyse');
+await p.click('#drawer .spm input[type=checkbox] >> nth=2');await p.click('#drawer .spm input[type=checkbox] >> nth=0');await p.waitForTimeout(100);
+console.log('problemfelt',JSON.stringify(await p.evaluate(()=>{const q=__plan.P();return {pf:q.problemfelt.tekst,spm:q.problemfelt.spm.map(x=>x.tekst),valgt:q.spmValgt.map(i=>q.problemfelt.spm.findIndex(x=>x.id===i)+1),lev:q.problemfelt.leverance}})));
+// vælg første element på tavlen
 await p.click('#bar [data-id=forloeb]');await p.waitForTimeout(100);console.log('skuffe lukket',await p.isHidden('#drawer'));
 await p.click('[data-act=fit]');await p.waitForTimeout(300);
+console.log('S1 og S3 på tavlen',await p.evaluate(()=>{const t=[...document.querySelectorAll('#sv text')].map(x=>x.textContent);return t.includes('S1')&&t.includes('S3')&&!t.includes('S2')&&t.includes('Leverance')}));
 await p.click('#sv .el');await p.waitForTimeout(150);console.log('valgt på tavlen',(await M()).sel);
 console.log('titel i overskriften',await p.isVisible('.insp .ih input[data-f=titel]'),'ingen sti',!/Dag \d/.test(await p.textContent('#insp')));
-console.log('ingen LM ved elementet',await p.isHidden('.insp .lms').catch(()=>true),'ingen LM-mærker på tavlen',(await p.$$eval('#sv .el text',ts=>ts.filter(t=>/^L\d$/.test(t.textContent)).length))===0);
-// indsæt læringsmål fra tekst
-await p.click('#bar [data-id=forloeb]');await p.waitForTimeout(100);await p.click('[data-act=pasteLm]');
-await p.fill('#lmTxt','Læringsmål for fagelementet\nDen studerende kan:\n• forklare, hvad der flytter udbuds-\n  og efterspørgselskurven;\n• finde ligevægtspris og -mængde grafisk, og\n2) anvende modellen på en aktuel sag\n- Kan teste ting');
-await p.waitForTimeout(100);
-const prev=await p.$$eval('#lmPrev .t1x',n=>n.map(x=>x.textContent));console.log('fundne mål',JSON.stringify(prev));
-const n0=await p.evaluate(()=>__plan.P().laeringsmaal.length);
-await p.click('#lmPrev input[data-i="0"]');await p.click('[data-x=lmPaste]');await p.waitForTimeout(150);
-console.log('indsat',n0,'->',await p.evaluate(()=>__plan.P().laeringsmaal.length));
-await p.click('#bar [data-id=forloeb]');await p.click('#sv .el');
+// dagens formål med AI (mock)
+await p.click('#sv .dh');await p.waitForTimeout(150);await p.click('.insp [data-act=formaal]');await p.waitForTimeout(300);
+console.log('formål med AI',await p.evaluate(()=>__plan.P().dage[0].formaal)==='AI-formål: I dag bidrager vi til S1.','prompt har problemfelt og dagens indhold',/PROBLEMFELT: Hvordan virker markedet\?/.test(await p.evaluate(()=>window.__prompt))&&/Hvordan dannes prisen\?/.test(await p.evaluate(()=>window.__prompt))&&/Element oplaeg/.test(await p.evaluate(()=>window.__prompt))&&!/Hvad er udbud og hvorfor/.test(await p.evaluate(()=>window.__prompt)));
+await p.click('[data-act=undo]');await p.waitForTimeout(100);console.log('formål fortrudt',await p.evaluate(()=>__plan.P().dage[0].formaal)==='');
+await p.click('#sv .el');
 // emne vælges fra tavlen
 await p.click('#sv .emh');await p.waitForTimeout(150);console.log('emne valgt',(await M()).sel,await p.inputValue('.insp [data-f=titel]'));
 await p.click('#sv .el');await p.waitForTimeout(150);
@@ -132,7 +131,7 @@ const n=p=>p.evaluate(()=>{let c=0;const q=__plan.P();q.dage.forEach(d=>d.emner.
  console.log('fejl uden claude',errs);await p.close()}
 // 2) med Claude (mock)
 const REV={samlet:'Et velstruktureret forløb med god variation.',kriterier:[{id:'alignment',status:'gul',tekst:'L3 vises kun i leverancen.'},{id:'variation',status:'groen',tekst:'God veksling.'},{id:'progression',status:'groen',tekst:'Fra forstå til anvende.'},{id:'feedback',status:'roed',tekst:'Udbud mangler opsamling.'},{id:'tid',status:'gul',tekst:'Gruppearbejdet er stramt.'}],
- alignment:[{lm:'L1',traener:['E1','E3','E4'],viser:['E4'],status:'groen',tekst:'Godt dækket.'},{lm:'L2',traener:['E8'],viser:['E9'],status:'groen',tekst:''},{lm:'L3',traener:['E11'],viser:['E15','E99'],status:'gul',tekst:'Mangler formativ feedback.'}],
+ alignment:[{spm:'S1',traener:['E1','E3','E4'],viser:['E4'],status:'groen',tekst:'Godt dækket.'},{spm:'S2',traener:['E8'],viser:['E9'],status:'groen',tekst:''},{spm:'S3',traener:['E11'],viser:['E15','E99'],status:'gul',tekst:'Mangler formativ feedback.'}],
  niveauer:[{ref:'D1',niveau:'Forstå'},{ref:'D2',niveau:'Anvende'}],
  kommentarer:[{ref:'E2',kriterium:'variation',status:'gul',tekst:'25 min formidling i træk.'},{ref:'M2',kriterium:'feedback',status:'roed',tekst:'Ingen opsamling.'},{ref:'E11',kriterium:'tid',status:'gul',tekst:'40 min er stramt.'},{ref:'E77',kriterium:'tid',status:'gul',tekst:'findes ikke'}],
  forslag:[{tekst:'Indsæt refleksion efter kurven',begrundelse:'Bryder formidlingen.',kriterium:'variation',handlinger:[{op:'indsaet',efter:'E2',type:'refleksion',titel:'Hvad flytter kurven?',min:5}]},
@@ -142,7 +141,7 @@ const REV={samlet:'Et velstruktureret forløb med god variation.',kriterier:[{id
 const MOCK2=`window.__prompts=[];const s=async()=>({text:''});s.json=async(p,o)=>{window.__prompts.push({p,o});await new Promise(r=>setTimeout(r,200));if(/didaktisk vurdering/.test(p))return ${JSON.stringify(REV)};if(/råd om ét sted/.test(p))return {svar:'Oplægget er fint, men kort det ned.',forslag:[{tekst:'Kort oplægget ned',handlinger:[{op:'ret',ref:'E1',min:10}]}]};return []};window.claude={use:async n=>n==='sample'?s:null}`;
 {const ctx=await b.newContext({viewport:{width:1440,height:900}});await ctx.addInitScript(MOCK2);const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto('file://'+path.resolve(__dirname,'../index.html'));await p.waitForTimeout(900);
  await p.click('header [data-act=aiReview]');await p.waitForTimeout(80);console.log('venter',await p.isVisible('#drawer .vbusy'));await p.waitForTimeout(500);
- const pr=await p.evaluate(()=>window.__prompts[0]);console.log('prompt',/E15 \[Opsamling og leverance \/ Leverance\]/.test(pr.p)&&/L3: Kan anvende/.test(pr.p)&&/tid til rådighed 3 t/.test(pr.p)&&/E2: 25 min formidling|Markering \(variation\) ved E2/.test(pr.p),'tier',pr.o.modelTier);
+ const pr=await p.evaluate(()=>window.__prompts[0]);console.log('prompt',/E15 \[Opsamling og leverance \/ Leverance\]/.test(pr.p)&&/S3: Hvordan dannes prisen/.test(pr.p)&&!/S4:/.test(pr.p)&&/tid til rådighed 3 t/.test(pr.p)&&/E2: 25 min formidling|Markering \(variation\) ved E2/.test(pr.p),'tier',pr.o.modelTier);
  console.log('scorekort',await p.$$eval('#drawer .krow .tl',x=>x.map(t=>t.className.replace('tl s-','')).join(' ')));
  console.log('mærker',await p.$$eval('#sv .aib',x=>x.length),'godkend-knapper',await p.$$eval('#drawer [data-id$="|ok"]',x=>x.map(b=>b.dataset.id).join(',')));
  await p.screenshot({path:OUTD+'9-vurdering.png'});
@@ -190,7 +189,7 @@ await p.click('[data-mx=begge]');await p.waitForTimeout(200);const clip=await p.
 console.log('kopieret',/Formål<\/div>/.test(clip)&&/Agenda<\/div>/.test(clip)&&/#A6192E/.test(clip)&&/Oplæg: Hvad er efterspørgsel\? \(20 min\)/.test(clip)&&/&amp; &lt;kurver&gt;/.test(clip)&&/10\.00 – 10\.15/.test(clip)&&/Frokost/.test(clip),await p.textContent('#mSt'));
 await p.screenshot({path:OUTD+'12-moodle.png'});await p.click('#dlg [data-x=close]');
 // fold en dag og grundlag
-await p.click('#bar [data-id=forloeb]');await p.click('[data-act=addLm]');await p.keyboard.type('Kan noget');await p.click('#bar [data-id=forloeb]');await p.waitForTimeout(200);
+await p.click('#bar [data-id=forloeb]');await p.fill('#drawer [data-pf=pf_tekst]','Hvad er noget?');await p.click('#bar [data-id=forloeb]');await p.waitForTimeout(200);
 const w0=await p.evaluate(()=>__plan.lay().w);
 await p.click('#sv .fold[data-fold^="G:"]');await p.waitForTimeout(200);
 const d1=await p.evaluate(()=>__plan.P().dage[0].id);await p.click(`#sv .fold[data-fold="${d1}"]`);await p.waitForTimeout(200);

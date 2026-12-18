@@ -36,6 +36,12 @@ header select:hover,header .hb:hover{border-color:var(--ink)}
 #bar label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:3px}
 .in{border:1px solid var(--line);border-radius:11px;padding:6px 10px;background:var(--field);font-size:15px;min-height:36px}
 #sTitel{font-size:18px;font-weight:600;min-width:240px}
+.pfb{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:1px solid var(--line);background:var(--soft);border-radius:14px;padding:9px 12px;min-height:44px;color:var(--ink)}
+.pfb:hover{border-color:var(--ink)}.pfb b{white-space:nowrap}.pfb .pft{flex:1;font-size:14px;color:var(--mut);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.pfb .pft.tom{font-style:italic}
+.pfb .pfn{font-size:12.5px;background:var(--pan);border:1px solid var(--line);border-radius:999px;padding:1px 9px;white-space:nowrap}
+dialog textarea.pf{min-height:0;font:15px/1.45 Outfit,system-ui,sans-serif;border:1px solid var(--line);border-radius:11px;padding:8px 10px;background:var(--field)}
+.pfl{font-size:13px;color:var(--mut);display:block;margin:10px 0 4px}.pfl b{color:var(--ink)}
+.spmv{list-style:none;padding:0;margin:6px 0 0;font-size:14px}.spmv li{display:flex;gap:8px;padding:3px 0}.spmv li b{font-size:11.5px;background:var(--ink);color:var(--pan);border-radius:5px;padding:1px 5px;height:fit-content;margin-top:2px}
 .ul{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 6px;font-size:14px;background:var(--field);min-height:32px}
 .ul .tb{min-width:24px;padding:2px 4px;margin-left:-4px}
@@ -137,6 +143,7 @@ dialog textarea{width:100%;min-height:220px;font:13px/1.45 ui-monospace,Menlo,Co
   <label>Første dag<input class="in" type="date" id="sStart" data-f="start"></label>
   <label>Uger<select class="in" id="sUger" data-f="uger"><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
   <label>Lokationer · klik for at vise eller skjule<span class="ul" id="ll"></span></label>
+  <div style="flex:1 1 100%" id="pf"></div>
   <label style="flex:1 1 100%">Undervisere · klik for at fremhæve deres dage<span class="ul" id="ul"></span></label>
 </div>
 <section class="board" id="board" aria-label="Sprintets dage"></section>
@@ -178,11 +185,24 @@ const dagTekst=(s,i)=>{const d=dayDate(s,i);return DAGE[i%5]+' '+kort(d)+' '+d.g
 /* Hver dag har ét spor pr. lokation (fx Randers og Horsens) med eget emne og egen underviser. */
 const LOK0=[{id:'randers',navn:'Randers'},{id:'horsens',navn:'Horsens'}];
 function blankDay(){return {fri:false,spor:{}}}
+/* Sprintets problemfelt: en tekst, underspørgsmål (hver med fast id, så forløbene kan pege på dem) og leverancen. */
+function normPF(o){o=o&&typeof o==='object'?o:{};return {tekst:String(o.tekst||''),spm:(Array.isArray(o.spm)?o.spm:[]).filter(x=>x&&String(x.tekst||'').trim()).map(x=>({id:String(x.id||uid()),tekst:String(x.tekst).trim()})),leverance:String(o.leverance||'')}}
+const pfTom=pf=>!pf||!pf.tekst.trim()&&!pf.spm.length&&!pf.leverance.trim();
+/* Underspørgsmål kopieret ind: én pr. linje eller punkt. Punkttegn og numre fjernes, brudte linjer sættes sammen. */
+const BUL=/^(?:[-–—•●▪◦■□➢►✓*·]|\(?\d{1,2}[.)]|\(?[a-zæøå][.)]|[ivx]{1,4}[.)])\s+/i;
+function parseSpm(txt){const lines=String(txt||'').replace(/\r/g,'').replace(/\u00a0/g,' ').split('\n').map(l=>l.replace(/\s+/g,' ').trim());const hasB=lines.some(l=>BUL.test(l));const out=[];let open=false;
+ for(const l of lines){if(!l){open=false;continue}if(BUL.test(l)){out.push(l.replace(BUL,''));open=true;continue}const last=out[out.length-1];
+  if(open&&last!=null&&hasB&&!/[?.!]$/.test(last)){out[out.length-1]=last+' '+l;continue}if(hasB&&/:$/.test(l)){open=false;continue}out.push(l);open=true}
+ return out.map(t=>t.trim()).filter(t=>t.length>2)}
+/* Nye tekster beholder id'erne: først samme tekst, så samme plads i listen (så en rettet stavefejl ikke mister koblingen i forløbene). */
+function spmIds(gl,tekster){const brugt=new Set(),res=tekster.map(t=>{const m=gl.find(x=>x.tekst===t&&!brugt.has(x.id));if(m){brugt.add(m.id);return {id:m.id,tekst:t}}return {id:'',tekst:t}});
+ res.forEach((x,i)=>{if(x.id)return;const m=gl[i]&&!brugt.has(gl[i].id)?gl[i]:null;x.id=m?m.id:'q'+uid();brugt.add(x.id)});return res}
 function normalize(o){
  const s={id:String(o.id||uid()),titel:String(o.titel||'Sprint'),start:parse(o.start)?iso(monday(parse(o.start))):iso(monday(new Date())),uger:Math.min(5,Math.max(2,+o.uger||3)),lokationer:[],undervisere:[],dage:[]};
  if(o.eksempel)s.eksempel=true;
  if(o.ejer)s.ejer=String(o.ejer).slice(0,60);
  if(o.anbefalet)s.anbefalet=true;
+ s.problemfelt=normPF(o.problemfelt);
  s.lokationer=(Array.isArray(o.lokationer)&&o.lokationer.length?o.lokationer:LOK0).filter(l=>l&&l.id).map(l=>({id:String(l.id),navn:String(l.navn||'Lokation')}));
  if(!s.lokationer.length)s.lokationer=clone(LOK0);
  s.undervisere=(o.undervisere||[]).filter(u=>u&&u.id).map((u,i)=>({id:String(u.id),navn:String(u.navn||'Underviser'),farve:FARVER.includes(u.farve)?u.farve:FARVER[i%FARVER.length]}));
@@ -201,7 +221,10 @@ function sample(){
  const E=['Introduktion til markedet','Efterspørgsel','Udbud','Ligevægt og prisdannelse','Opsamling og quiz','Elasticiteter','Forbruger- og producentoverskud','Markedsformer','Monopol','Studiedag','Statens indgreb: skatter og tilskud','Eksternaliteter','Case: elmarkedet','Repetition','Aflevering og fremlæggelser'];
  const R=['h0','h0','h1','h1','h0','h2','h2','h4','h4','','h0','h6','h6','h0','h1'],H=['h3','h3','h5','h5','h3','h7','h1','h8','h8','','h9','h10','h10','h3','h7'];
  const dage=E.map((emne,i)=>({fri:i===9,spor:i===9?{randers:{emne,u:''}}:{randers:{emne,u:R[i]},horsens:{emne,u:H[i]}}}));
- return normalize({id:uid(),eksempel:true,titel:'Eksempel: Sprint om markeder',start:iso(monday(new Date())),uger:3,lokationer:LOK0,undervisere:U,dage})}
+ const problemfelt={tekst:'Elprisen svinger kraftigt fra måned til måned. Hvordan kan udbud og efterspørgsel forklare prisudviklingen på elmarkedet, og hvad betyder det for husholdninger og virksomheder?',
+  spm:[{id:'q1',tekst:'Hvad bestemmer efterspørgslen efter el?'},{id:'q2',tekst:'Hvad bestemmer udbuddet af el, og hvorfor svinger det?'},{id:'q3',tekst:'Hvordan dannes prisen, når udbud og efterspørgsel mødes?'},{id:'q4',tekst:'Hvilke virkninger har statens indgreb på elmarkedet?'}],
+  leverance:'En skriftlig analyse på 3–5 sider af elmarkedet med grafer, der besvarer problemfeltet. Afleveres og fremlægges sidste dag.'};
+ return normalize({id:uid(),eksempel:true,titel:'Eksempel: Sprint om markeder',start:iso(monday(new Date())),uger:3,problemfelt,lokationer:LOK0,undervisere:U,dage})}
 function blank(){return normalize({...(window.holdLager&&holdLager.navn()?{ejer:holdLager.navn()}:{}),titel:'Nyt sprint',start:iso(monday(addDays(new Date(),7))),uger:3,lokationer:LOK0,undervisere:holdU(),dage:[]})}
 
 /* ---------- Tilstand og gem ---------- */
@@ -248,7 +271,9 @@ const count=id=>spor().filter(x=>has(x,id)).length;
 const aarAf=s=>Arkiv.skoleaar(parse(s.start));
 function renderSel(){const N=Arkiv.nu(),alle=Object.values(sprints),vis=alle.filter(s=>s.id===cur||s.eksempel||aarAf(s)>=N),gl=alle.length-vis.length;
  $('#sSel').innerHTML=vis.map(s=>`<option value="${esc(s.id)}"${s.id===cur?' selected':''}>${esc(s.titel||'Uden navn')}</option>`).join('')+`<option value="__arkiv">📚 Tidligere år${gl?' ('+gl+')':''} og søgning …</option>`}
-function renderBar(){const s=S();
+function renderPF(){const pf=S().problemfelt,tom=pfTom(pf);
+ $('#pf').innerHTML=`<button class="pfb" data-act="pfOpen" title="Skriv eller kopiér problemfeltet, underspørgsmålene og leverancen ind"><b>📌 Problemfelt</b><span class="pft${tom?' tom':''}">${tom?'Skriv eller kopiér sprintets problemfelt, underspørgsmål og leverance ind. Det følger med, når dagene sendes til undervisningsplanlæggeren.':esc(pf.tekst||'(intet problemfelt endnu)')}</span>${tom?'':`<span class="pfn">${pf.spm.length} ${pf.spm.length===1?'underspørgsmål':'underspørgsmål'}</span><span class="pfn">${pf.leverance.trim()?'Leverance ✓':'Ingen leverance'}</span>`}</button>`}
+function renderBar(){const s=S();renderPF();
  if(document.activeElement!==$('#sTitel'))$('#sTitel').value=s.titel;$('#sStart').value=s.start;$('#sUger').value=String(s.uger);
  const n=spor().filter(x=>x.emne&&!x.u).length;
  $('#ll').innerHTML=s.lokationer.map(l=>`<button class="chip${skjul.has(l.id)?'':' on'}" data-act="lok" data-l="${esc(l.id)}" aria-pressed="${!skjul.has(l.id)}" title="Vis eller skjul ${esc(l.navn)}">${skjul.has(l.id)?'○':'●'} ${esc(l.navn)}</button><button class="tb" data-act="editL" data-l="${esc(l.id)}" aria-label="Ret ${esc(l.navn)}">✎</button>`).join('')+`<button class="add" data-act="addL">+ Lokation</button>`;
@@ -282,9 +307,20 @@ function lDialog(id){const l=id?lOf(id):{navn:''};
  openDlg(`<h2>${id?'Ret lokation':'Ny lokation'}</h2><label class="hint" for="lNavn">Navn</label><input class="in" id="lNavn" style="width:100%" value="${esc(l.navn)}"><p class="hint">Hver lokation får sit eget spor på hver dag med emne og underviser.</p>
  <div class="act">${id&&S().lokationer.length>1?'<button class="btn" data-x="lDel" style="margin-right:auto">Slet lokation</button>':''}<button class="btn" data-x="close">Annullér</button><button class="btn pri" data-x="lSave">Gem</button></div>`);
  dlg.dataset.l=id||''}
+function pfDialog(){const pf=S().problemfelt;
+ openDlg(`<h2>Problemfelt og leverance</h2><p class="hint">Skriv eller kopiér sprintets problemfelt ind. Problemfeltet følger med, når en undervisers dage sendes til undervisningsplanlæggeren. Der vælger underviseren, hvilke underspørgsmål forløbet bidrager til.</p>
+ <label class="pfl" for="pfTekst"><b>Problemfelt</b> · det overordnede problem eller spørgsmål</label><textarea class="pf" id="pfTekst" rows="4" style="width:100%" placeholder="Fx Hvordan kan udbud og efterspørgsel forklare prisudviklingen på elmarkedet?">${esc(pf.tekst)}</textarea>
+ <label class="pfl" for="pfSpm"><b>Underspørgsmål</b> · ét pr. linje. Punkttegn og numre fjernes, når du sætter en liste ind.</label><textarea class="pf" id="pfSpm" rows="6" style="width:100%" placeholder="1. Hvad bestemmer efterspørgslen?&#10;2. Hvad bestemmer udbuddet?&#10;3. Hvordan dannes prisen?">${esc(pf.spm.map(x=>x.tekst).join('\n'))}</textarea><ul class="spmv" id="pfPrev"></ul>
+ <label class="pfl" for="pfLev"><b>Leverance</b> · det, de studerende afleverer</label><textarea class="pf" id="pfLev" rows="3" style="width:100%" placeholder="Fx En skriftlig analyse på 3–5 sider, der afleveres sidste dag.">${esc(pf.leverance)}</textarea>
+ <div class="act"><button class="btn" data-x="close">Annullér</button><button class="btn pri" data-x="pfGem">Gem</button></div>`);pfPrev()}
+function pfPrev(){const l=parseSpm($('#pfSpm').value);$('#pfPrev').innerHTML=l.length?l.map((t,i)=>`<li><b>S${i+1}</b><span>${esc(t)}</span></li>`).join(''):''}
+/* Sættes hele teksten (problemfelt plus punktliste) ind i problemfeltet, flyttes punkterne ned i underspørgsmålene. */
+function pfPaste(e){const t=(e.clipboardData||window.clipboardData)?.getData('text')||'';if(!t||$('#pfSpm').value.trim())return;const lines=t.replace(/\r/g,'').split('\n');const b=lines.filter(l=>BUL.test(l.trim()));if(b.length<2)return;
+ e.preventDefault();const i0=lines.findIndex(l=>BUL.test(l.trim()));const før=lines.slice(0,i0);while(før.length&&(!før[før.length-1].trim()||/:\s*$/.test(før[før.length-1].trim())&&før.length>1))før.pop();const fo=før.join('\n').trim();
+ const ta=e.target;ta.value=(ta.value?ta.value+'\n':'')+fo;$('#pfSpm').value=parseSpm(lines.slice(i0).join('\n')).join('\n');pfPrev();toast(parseSpm($('#pfSpm').value).length+' underspørgsmål er lagt i listen herunder.')}
 function sendDialog(){const s=S();if(!s.undervisere.length){toast('Tilføj først undervisere til sprintet.');return}
  const pick=filter&&uOf(filter)?filter:s.undervisere.slice().sort((a,b)=>count(b.id)-count(a.id))[0].id;
- openDlg(`<h2>Planlæg dagene i undervisningsplanlæggeren</h2><p class="hint">Vælg en underviser. Deres dage i sprintet bliver til et nyt forløb med dato og emne pr. dag og de tre blokke (08.30–14.00), klar til at fylde ud fra paletten.</p>
+ openDlg(`<h2>Planlæg dagene i undervisningsplanlæggeren</h2><p class="hint">Vælg en underviser. Deres dage i sprintet bliver til et nyt forløb med dato og emne pr. dag og de tre blokke (08.30–14.00), klar til at fylde ud fra paletten.${pfTom(s.problemfelt)?'':' Sprintets problemfelt og leverance følger med, og i planlæggeren vælger underviseren, hvilke underspørgsmål forløbet bidrager til.'}</p>
  <select class="in" id="sendU" style="width:100%">${s.undervisere.map(u=>`<option value="${esc(u.id)}"${u.id===pick?' selected':''}>${esc(u.navn)} (${count(u.id)} dage)</option>`).join('')}</select><ul class="dl" id="sendL"></ul>
  <div class="act"><button class="btn" data-x="close">Luk</button><button class="btn" data-x="sendCopy">Kopiér som forløbs-JSON</button><button class="btn pri" data-x="sendGo">Opret forløb og åbn undervisningsplanlæggeren</button></div>`);
  sendList()}
@@ -294,7 +330,7 @@ const med=(x,id)=>{const o=uOf(x.u===id?x.u2:x.u);return o?' · sammen med '+o.n
 function sendList(){const s=S(),id=$('#sendU').value,rows=mine(id);
  $('#sendL').innerHTML=rows.length?rows.map(x=>`<li><span>${esc(dagTekst(s,x.i))}</span>${esc(sporTekst(x)+med(x,id))}</li>`).join(''):'<li>Ingen dage til denne underviser endnu.</li>'}
 function forloeb(uId){const s=S(),u=uOf(uId),rows=mine(uId),many=s.lokationer.length>1;
- return {id:uid(),ejer:u.navn,skoleaar:aarAf(s),titel:(s.titel||'Sprint')+' – '+u.navn,beskrivelse:`Dagene fra sprintet »${s.titel}« (${dagTekst(s,0)} til ${dagTekst(s,s.uger*5-1)}) med ${u.navn} som underviser.`,instruktion:'',website:'',typer:[],studieordning:null,laeringsmaal:[],
+ return {id:uid(),ejer:u.navn,skoleaar:aarAf(s),titel:(s.titel||'Sprint')+' – '+u.navn,beskrivelse:`Dagene fra sprintet »${s.titel}« (${dagTekst(s,0)} til ${dagTekst(s,s.uger*5-1)}) med ${u.navn} som underviser.`,instruktion:'',website:'',typer:[],problemfelt:clone(s.problemfelt),spmValgt:[],sprint:{id:s.id,titel:s.titel},
   dage:rows.map(x=>({id:uid(),titel:x.emne,dato:dagTekst(s,x.i)+(many?' · '+(lOf(x.l)?.navn||''):'')+med(x,uId),raadig:285,emner:BLOKKE.map(([t,fra,til])=>({id:uid(),titel:t,fra,til,elementer:[],underemner:[]}))}))}}
 async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch(e){openDlg(`<h2>Kopiér</h2><p class="hint">Markér teksten og kopiér den.</p><textarea readonly>${esc(t)}</textarea><div class="act"><button class="btn" data-x="close">Luk</button></div>`);dlg.querySelector('textarea').select()}}
 async function sendGo(){const id=$('#sendU').value,f=forloeb(id);if(!f.dage.length){toast('Underviseren har ingen dage i sprintet.');return}
@@ -302,7 +338,7 @@ async function sendGo(){const id=$('#sendU').value,f=forloeb(id);if(!f.dage.leng
  const st=LS.get('uplan.v1')||{plans:{},cur:null};st.plans=st.plans||{};st.plans[f.id]=f;st.cur=f.id;
  if(!LS.set('uplan.v1',st)){toast('Kunne ikke gemme i browseren. Brug Kopiér som forløbs-JSON.');return}
  dlg.close();location.href=LINK.forloeb}
-function table(){const s=S(),L=s.lokationer;const out=[s.titel,'',['Dag',...L.flatMap(l=>[l.navn+': emne',l.navn+': underviser'])].join('\t')];
+function table(){const s=S(),L=s.lokationer;const pf=s.problemfelt,out=[s.titel,...(pfTom(pf)?[]:['','Problemfelt\t'+pf.tekst.replace(/\s+/g,' '),...pf.spm.map((x,i)=>'S'+(i+1)+'\t'+x.tekst),...(pf.leverance.trim()?['Leverance\t'+pf.leverance.replace(/\s+/g,' ')]:[])]),'',['Dag',...L.flatMap(l=>[l.navn+': emne',l.navn+': underviser'])].join('\t')];
  for(let i=0;i<s.uger*5;i++){if(i%5===0)out.push('Uge '+isoWeek(dayDate(s,i)));const d=s.dage[i];
   out.push([dagTekst(s,i),...(d.fri?[(sp(d,L[0].id).emne||'Fri')+' (ingen undervisning)']:L.flatMap(l=>{const x=sp(d,l.id);return [x.emne,[uOf(x.u)?.navn,uOf(x.u2)?.navn].filter(Boolean).join(' og ')]}))].join('\t'))}
  return out.join('\n')}
@@ -312,7 +348,7 @@ function visArkiv(){Arkiv.vis({hvad:'sprint',
  poster:()=>Object.values(sprints).filter(s=>!s.eksempel).map(s=>{const em=[...new Set(s.dage.flatMap(d=>Object.values(d.spor).map(x=>x.emne)).filter(Boolean))];
   const us=[...new Set(s.dage.flatMap(d=>Object.values(d.spor).flatMap(x=>[x.u,x.u2])).filter(Boolean))].map(id=>(s.undervisere.find(u=>u.id===id)||{}).navn).filter(Boolean);
   return {id:s.id,titel:s.titel||'Uden navn',aar:aarAf(s),ejer:s.ejer||'',anbefalet:!!s.anbefalet,info:'start uge '+isoWeek(parse(s.start))+', '+s.uger+' uger'+(us.length?' · '+us.join(', '):''),emner:em.slice(0,8).join(' · '),
-   soeg:[s.titel,s.ejer,...em,...us,...s.lokationer.map(l=>l.navn)].filter(Boolean).join(' ')}}),
+   soeg:[s.titel,s.ejer,s.problemfelt.tekst,s.problemfelt.leverance,...s.problemfelt.spm.map(x=>x.tekst),...em,...us,...s.lokationer.map(l=>l.navn)].filter(Boolean).join(' ')}}),
  aabn:id=>{cur=id;filter=null;undo=[];redo=[];localSave();render()},
  stjerne:id=>{const s=sprints[id];if(!s)return;if(s.anbefalet)delete s.anbefalet;else s.anbefalet=true;changed(id)},
  brug:(id,maal)=>{const s=sprints[id];if(!s)return;const fra=aarAf(s),n=Arkiv.foersteAar(maal)-Arkiv.foersteAar(fra);
@@ -352,6 +388,7 @@ document.addEventListener('click',async e=>{
  else if(a==='copyTable')copy(table(),'Sprintet er kopieret som tabel (kan sættes ind i et regneark).');
  else if(a==='importOpen')openDlg(`<h2>Indlæs sprint fra JSON</h2><textarea id="impTxt" placeholder="Sæt JSON ind her"></textarea><div class="act"><button class="btn" data-x="close">Annullér</button><button class="btn pri" data-x="imp">Indlæs</button></div>`);
  else if(a==='sendOpen')sendDialog();
+ else if(a==='pfOpen')pfDialog();
  if(x==='close')dlg.close();
  else if(x==='uSave'){const navn=$('#uNavn').value.trim();if(!navn){$('#uNavn').focus();return}const id=dlg.dataset.u,c=dlg.dataset.c,day=dlg.dataset.day,dl=dlg.dataset.l;
   change(()=>{const s=S();if(id){const u=uOf(id);u.navn=navn;u.farve=c}else{const nid=uid();s.undervisere.push({id:nid,navn,farve:c});if(day!=='')spSet(s.dage[+day],dl,dlg.dataset.k||'u',nid)}});dlg.close()}
@@ -367,8 +404,11 @@ document.addEventListener('click',async e=>{
  else if(x==='imp'){try{const o=JSON.parse($('#impTxt').value);const r=o.sprint||o;if(!Array.isArray(r.dage))throw 0;const n=normalize({...r,id:uid()});delete n.eksempel;sprints[n.id]=n;cur=n.id;changed(n.id);dlg.close();render();toast('Sprintet er indlæst.')}catch(e){toast('Det er ikke et sprint i JSON.')}}
  else if(x==='sendCopy'){const f=forloeb($('#sendU').value);copy(JSON.stringify({forloeb:f},null,1),'Kopieret. Indsæt i planlæggeren med Eksport › Indlæs forløb fra JSON.')}
  else if(x==='sendGo')sendGo();
+ else if(x==='pfGem'){const tekst=$('#pfTekst').value.trim(),lev=$('#pfLev').value.trim(),l=parseSpm($('#pfSpm').value);change(()=>{const s=S();s.problemfelt={tekst,spm:spmIds(s.problemfelt.spm,l),leverance:lev}});dlg.close();toast('Problemfeltet er gemt.')}
 });
 dlg.addEventListener('change',e=>{if(e.target.id==='sendU')sendList()});
+dlg.addEventListener('input',e=>{if(e.target.id==='pfSpm')pfPrev()});
+dlg.addEventListener('paste',e=>{if(e.target.id==='pfTekst')pfPaste(e)});
 dlg.addEventListener('keydown',e=>{if(e.key==='Enter'&&/^[ul]Navn$/.test(e.target.id)){e.preventDefault();dlg.querySelector(e.target.id==='uNavn'?'[data-x=uSave]':'[data-x=lSave]').click()}});
 document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||isTyping()&&e.target.closest('dialog'))return;const k=e.key.toLowerCase();
  if(k==='z'&&!e.shiftKey&&!isTyping()){e.preventDefault();doUndo(undo,redo)}else if((k==='y'||k==='z'&&e.shiftKey)&&!isTyping()){e.preventDefault();doUndo(redo,undo)}});
@@ -386,7 +426,7 @@ if(saved&&saved.sprints&&Object.keys(saved.sprints).length){Object.values(saved.
 else{const s=sample();sprints[s.id]=s;cur=s.id}
 addEventListener('pagehide',()=>{clearTimeout(lsT);localSave()});
 render();startDb();
-window.__sprint={S,sprints:()=>sprints,forloeb,uOf,sp};
+window.__sprint={S,sprints:()=>sprints,forloeb,uOf,sp,parseSpm};
 }
 </script>
 
@@ -397,12 +437,13 @@ const TRIN=[
  {s:'#sTitel',h:'1. Giv sprintet et navn',p:'Skriv fx emnet eller holdets navn, så du kan finde sprintet igen.'},
  {s:'#sStart',h:'2. Vælg første dag',p:'Vælg den dato, sprintet starter. Den rykkes til mandag i samme uge.'},
  {s:'#sUger',h:'3. Vælg antal uger',p:'Et sprint varer 2–5 uger. Tavlen får en række pr. uge.'},
- {s:'#ll',h:'4. Lokationer',p:'Hver dag har et spor for Randers og et for Horsens. Klik på en by for at skjule eller vise den.'},
- {s:'#ul',h:'5. Undervisere',p:'Holdets undervisere er klar. Klik på et navn for at fremhæve deres dage. Brug ✎ for at rette og + for at tilføje.'},
- {s:'.day:not(.fri) .spor textarea',h:'6. Skriv dagens emne',p:'Skriv emnet i sporet for hver by. Det er alt, dagen skal have her.'},
- {s:'.day:not(.fri) .spor select[data-f=u]',h:'7. Vælg underviser',p:'Vælg, hvem der har dagen. Klik bagefter på "+ Underviser 2", hvis I er to.'},
- {s:'.day:not(.fri) .dh',h:'8. Flyt og fridage',p:'Træk i ⋮⋮ for at bytte to dage. Klik på "Fridag", hvis der ikke er undervisning.'},
- {s:'[data-act=sendOpen]',h:'9. Planlæg dagene',p:'Når sprintet er lagt: vælg dig selv, og send dine dage til undervisningsplanlæggeren. Der planlægger du dagens tre blokke.'},
+ {s:'#pf',h:'4. Problemfelt',p:'Skriv eller kopiér sprintets problemfelt, underspørgsmål og leverance ind. Det følger med til undervisningsplanlæggeren.'},
+ {s:'#ll',h:'5. Lokationer',p:'Hver dag har et spor for Randers og et for Horsens. Klik på en by for at skjule eller vise den.'},
+ {s:'#ul',h:'6. Undervisere',p:'Holdets undervisere er klar. Klik på et navn for at fremhæve deres dage. Brug ✎ for at rette og + for at tilføje.'},
+ {s:'.day:not(.fri) .spor textarea',h:'7. Skriv dagens emne',p:'Skriv emnet i sporet for hver by. Det er alt, dagen skal have her.'},
+ {s:'.day:not(.fri) .spor select[data-f=u]',h:'8. Vælg underviser',p:'Vælg, hvem der har dagen. Klik bagefter på "+ Underviser 2", hvis I er to.'},
+ {s:'.day:not(.fri) .dh',h:'9. Flyt og fridage',p:'Træk i ⋮⋮ for at bytte to dage. Klik på "Fridag", hvis der ikke er undervisning.'},
+ {s:'[data-act=sendOpen]',h:'10. Planlæg dagene',p:'Når sprintet er lagt: vælg dig selv, og send dine dage til undervisningsplanlæggeren. Der planlægger du dagens tre blokke.'},
  {s:'#status',h:'Det gemmes af sig selv',p:'Alt gemmes automatisk. Fortryd med ↶ eller Ctrl+Z. God planlægning!'}
 ];
 let n=-1,hul,box;
