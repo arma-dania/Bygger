@@ -33,27 +33,14 @@ p{margin:0}
 ol.c{margin:4px 0 10px;padding-left:22px}ol.c li{margin:3px 0}
 .go{margin-top:auto;align-self:flex-start;display:inline-flex;gap:8px;align-items:center;color:#fff;text-decoration:none;font-weight:600;border-radius:12px;padding:12px 20px;min-height:48px;font-size:17px}
 .s .go{background:#2f6fd6}.f .go{background:#2e8b47}.go:hover{filter:brightness(1.1)}
-.day{grid-column:span 3}
-.bar{display:flex;border-radius:12px;overflow:hidden;font-size:14px;margin-top:4px}
-.bar div{padding:10px 12px;background:var(--blue)}.bar .b{background:var(--green)}.bar .p{background:var(--soft);color:var(--mut);font-size:12.5px;display:grid;place-items:center;padding:6px}
-.bar b{display:block}
-.lok{grid-column:span 1;background:var(--yel);border-color:var(--yelb)}
-.pins{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
-.pin{background:var(--t);border-radius:999px;padding:5px 12px;font-weight:600;display:inline-flex;gap:6px;align-items:center;font-size:15px}
-.pin::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--or)}
-.hold{grid-column:span 2}
-.n{font-size:40px;font-weight:700;line-height:1}
-.chips{display:flex;flex-wrap:wrap;gap:5px}
-.chips span{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;padding:2px 10px 2px 5px;font-size:14px}
-.chips i{width:11px;height:11px;border-radius:50%}
 .flow{grid-column:span 6;flex-direction:row;flex-wrap:wrap;gap:14px 24px;align-items:flex-start}
 .flow h3{flex:1 1 100%}
 .flow ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;counter-reset:s;flex:1 1 100%}
 .flow li{counter-increment:s;background:var(--soft);border-radius:16px;padding:14px 16px}
 .flow li::before{content:counter(s);width:28px;height:28px;border-radius:50%;background:var(--or);color:var(--on);font-weight:700;display:grid;place-items:center;margin-bottom:6px}
 .flow b{display:block;font-size:17px}
-@media (max-width:980px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero,.big,.day,.hold,.flow{grid-column:span 2}.lok{grid-column:span 2}.flow ol{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:560px){.bar{flex-direction:column}.bar .p{display:none}.bar div{width:auto!important}.hero{padding:22px}}
+@media (max-width:980px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero,.big,.flow{grid-column:span 2}.flow ol{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.hero{padding:22px}}
 </style>
 </head>
 <body>
@@ -104,27 +91,6 @@ ol.c{margin:4px 0 10px;padding-left:22px}ol.c li{margin:3px 0}
       </div>
     </article>
 
-    <section class="t day">
-      <h3>En dag: 08.30–14.00</h3>
-      <p class="k">Underviseren er til stede i blok 1 og 3. I blok 2 arbejder de studerende selv.</p>
-      <div class="bar" role="img" aria-label="Blok 1 08.30–10.00 med underviser, pause, blok 2 10.15–11.45 selvstændigt arbejde, frokost, blok 3 12.15–14.00 med underviser">
-        <div style="width:28%"><b>Blok 1</b>08.30–10.00</div><div class="p" style="width:5%">pause</div>
-        <div class="b" style="width:28%"><b>Blok 2</b>10.15–11.45</div><div class="p" style="width:9%">frokost</div>
-        <div style="width:30%"><b>Blok 3</b>12.15–14.00</div>
-      </div>
-    </section>
-
-    <section class="t lok">
-      <h3>To byer</h3>
-      <p class="k">Et spor pr. by hver dag.</p>
-      <div class="pins"><span class="pin">Randers</span><span class="pin">Horsens</span></div>
-    </section>
-
-    <section class="t hold">
-      <h3><span class="n" id="antal">11</span> undervisere på holdet</h3>
-      <div class="chips" id="hold"></div>
-    </section>
-
     <section class="t flow">
       <h3>Sådan hænger de to sammen</h3>
       <ol>
@@ -141,9 +107,6 @@ const WEB=/^https?:$/.test(location.protocol)&&!/claude|localhost|127\.0\.0\.1/.
 const LINK={start:WEB?'/':'start.html',forloeb:WEB?'/forloeb':'index.html',sprint:WEB?'/sprint':'sprint.html'};
 document.querySelectorAll('[data-to]').forEach(a=>a.href=LINK[a.dataset.to]);
 const F=['#2f6fd6','#2e8b47','#c2417d','#a87f00','#7b4fc9','#1f8a8a','#c0392b','#8a5a2b','#f08a24','#6b6b6b','#0f5f9e'];
-const N=['Pernille','Helle','Karen Marie','Lana','Arne','Vash','Mariann','Rasmus','Laurids','Alan','Torben'];
-document.getElementById('antal').textContent=N.length;
-document.getElementById('hold').innerHTML=N.map((n,i)=>`<span><i style="background:${F[i]}"></i>${n}</span>`).join('');
 const P=[0,0,1,1,0,2,2,4,4,-1,0,6,6,0,1];
 document.getElementById('sprintPic').innerHTML=P.map((c,i)=>{const x=6+(i%5)*78,y=6+Math.floor(i/5)*58;
  return c<0?`<rect x="${x}" y="${y}" width="70" height="50" rx="9" fill="#fff" opacity=".5" stroke="#999" stroke-dasharray="4 4"/>`
