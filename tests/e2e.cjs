@@ -55,7 +55,7 @@ await p.click('#sv .emh');await p.waitForTimeout(150);console.log('emne valgt',(
 await p.click('#sv .el');await p.waitForTimeout(150);
 await p.screenshot({path:OUT+'2-test.png'});
 // træk element på tavlen til anden dag
-const cnt=()=>p.evaluate(()=>__plan.P().dage[0].emner[0].underemner[0].elementer.length);
+const cnt=()=>p.evaluate(()=>__plan.P().dage[0].emner.find(m=>m.underemner.length).underemner[0].elementer.length);
 const before=await cnt();
 const el=await p.$('#sv .el');const bb=await el.boundingBox();
 const ph=await p.$$('#sv .ph');const tb=await ph[ph.length-1].boundingBox();
@@ -165,3 +165,39 @@ const MOCK2=`window.__prompts=[];const s=async()=>({text:''});s.json=async(p,o)=
  await p.reload();await p.waitForTimeout(900);console.log('vurdering efter genindlæsning',!!(await p.evaluate(()=>__plan.air())));
  console.log('fejl med claude',errs);await ctx.close()}
 await b.close()})();
+
+// Blokke, foldning og Moodle-agenda
+(async()=>{const {chromium}=require('playwright');const path=require('path');const OUTD=path.join(__dirname,'out')+'/';const b=await chromium.launch();
+const ctx=await b.newContext({viewport:{width:1440,height:900},permissions:['clipboard-read','clipboard-write']});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+path.resolve(__dirname,'../index.html'));await p.waitForTimeout(900);
+await p.click('[data-act=newPlan]');await p.waitForTimeout(150);await p.keyboard.type('Blokforløb');
+const em=()=>p.evaluate(()=>__plan.P().dage.map(d=>d.emner.map(m=>m.titel+' '+m.fra+'-'+m.til).join(' | ')));
+console.log('nyt forløb har 3 blokke',JSON.stringify(await em()));
+await p.click('#bar [data-id=forloeb]');await p.click('.pi[data-kind=dag]');await p.waitForTimeout(150);await p.keyboard.type('Dag to');
+const e2=await em();console.log('ny dag har 3 blokke',e2.length===2&&e2[1].split(' | ').length===3);
+// tid på tavlen
+console.log('tider på tavlen',await p.$$eval('#sv .emtid',t=>t.map(x=>x.textContent).join(',')));
+// elementer i blok 1 og 3
+await p.click('#sv .emh');await p.waitForTimeout(100);
+await p.click('.pgh[data-id=f]');await p.click('.pgh[data-id=a]');
+await p.click('.pi[data-type=oplaeg]');await p.waitForTimeout(80);await p.keyboard.type('Hvad er efterspørgsel?');await p.fill('.insp [data-f=min]','20');
+await p.click('.pi[data-type=oevelse]');await p.waitForTimeout(80);await p.keyboard.type('Fem eksempler & <kurver>');
+// dagens formål og Moodle-kode
+await p.click('#sv .dh');await p.waitForTimeout(100);await p.fill('.insp [data-f=formaal]','Formålet er at forstå efterspørgsel.');
+await p.click('.insp [data-act=moodle]');await p.waitForTimeout(200);
+console.log('moodle-dialog',await p.isVisible('#dlg .mprev'),'rækker',await p.$$eval('#dlg .mprev tr',r=>r.map(x=>x.innerText.replace(/\s+/g,' ').trim()).join(' / ')));
+await p.click('[data-mx=begge]');await p.waitForTimeout(200);const clip=await p.evaluate(()=>navigator.clipboard.readText());
+console.log('kopieret',/Formål<\/div>/.test(clip)&&/Agenda<\/div>/.test(clip)&&/#A6192E/.test(clip)&&/Oplæg: Hvad er efterspørgsel\? \(20 min\)/.test(clip)&&/&amp; &lt;kurver&gt;/.test(clip)&&/10\.00 – 10\.15/.test(clip)&&/Frokost/.test(clip),await p.textContent('#mSt'));
+await p.screenshot({path:OUTD+'12-moodle.png'});await p.click('#dlg [data-x=close]');
+// fold en dag og grundlag
+await p.click('#bar [data-id=forloeb]');await p.click('[data-act=addLm]');await p.keyboard.type('Kan noget');await p.click('#bar [data-id=forloeb]');await p.waitForTimeout(200);
+const w0=await p.evaluate(()=>__plan.lay().w);
+await p.click('#sv .fold[data-fold^="G:"]');await p.waitForTimeout(200);
+const d1=await p.evaluate(()=>__plan.P().dage[0].id);await p.click(`#sv .fold[data-fold="${d1}"]`);await p.waitForTimeout(200);
+const w1=await p.evaluate(()=>__plan.lay().w);console.log('foldet smallere',w0,'->',w1,'elementer skjult',await p.$$eval('#sv .el',x=>x.length)===0);
+await p.click('[data-act=fit]');await p.waitForTimeout(200);await p.screenshot({path:OUTD+'13-foldet.png'});
+await p.reload();await p.waitForTimeout(900);console.log('foldning huskes',await p.$$eval('#sv .fold rect[width="76"]',x=>x.length));
+await p.click('#bar [data-act=foldAll]');await p.waitForTimeout(200);console.log('fold alle',await p.$$eval('#sv .fold rect[width="76"]',x=>x.length));
+await p.click('#bar [data-act=foldAll]');await p.waitForTimeout(200);console.log('fold alle ud',await p.$$eval('#sv .fold rect[width="76"]',x=>x.length));
+await p.click(`#sv .fold[data-fold^="G:"]`);await p.waitForTimeout(200);console.log('grundlag ud',await p.$$eval('#sv .fold rect[width="76"]',x=>x.length));
+console.log('blok-fejl',errs);await b.close()})();
