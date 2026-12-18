@@ -10,7 +10,7 @@ let fail=0;const ok=(n,v)=>{console.log((v?'OK  ':'FEJL')+' '+n);if(!v)fail++};
   async get(k){return mem.has(k)?JSON.parse(mem.get(k).v):null},
   async setJSON(k,v,o){mem.set(k,{v:JSON.stringify(v),m:o&&o.metadata})},async delete(k){mem.delete(k)}}}`);
  fs.writeFileSync(tmp+'/data.mjs',fs.readFileSync(ROOT+'/netlify/functions/data.mjs','utf8').replace('"@netlify/blobs"','"./blobs.mjs"'));
- process.env.HOLD_KODE='hemmelig';
+ process.env.AI_ADGANGSKODE='hemmelig';
  const fn=(await import('file://'+tmp+'/data.mjs')).default;
  const srv=http.createServer(async(q,r)=>{const u=new URL(q.url,'http://x');
   if(u.pathname==='/api/data'){const body=await new Promise(ok=>{let b='';q.on('data',c=>b+=c);q.on('end',()=>ok(b))});
@@ -36,6 +36,7 @@ let fail=0;const ok=(n,v)=>{console.log((v?'OK  ':'FEJL')+' '+n);if(!v)fail++};
  await p.fill('.hl-box input','hemmelig');await p.click('.hl-box .pri');await p.waitForSelector('.hl-navne');
  await p.screenshot({path:OUT+'h2-navn.png'});
  await p.click('.hl-navne [data-n=Arne]');await p.waitForTimeout(2500);
+ ok('koden gemmes samme sted som AI-koden',await p.evaluate(()=>JSON.parse(localStorage.getItem('uplan.aikode')))==='hemmelig');
  ok('navneknap i headeren',/Arne/.test(await p.textContent('#hlChip')));
  const mem=()=>p.evaluate(()=>0).then(()=>[...globalThis.__mem.entries()]);
  let m=await mem();const gammel=m.find(([k,v])=>k.startsWith('forloeb/')&&/Arnes gamle/.test(v.v));
@@ -44,7 +45,7 @@ let fail=0;const ok=(n,v)=>{console.log((v?'OK  ':'FEJL')+' '+n);if(!v)fail++};
  ok('status siger delt',/delt/.test(await p.textContent('#status')));
  // 2) Helle på en anden computer ser Arnes forløb under hans navn og laver sit eget
  const c2=await b.newContext({viewport:{width:1440,height:900}});const q=await c2.newPage();q.on('pageerror',e=>errs.push(e.message));
- await c2.addInitScript(()=>{localStorage.setItem('hold.kode','hemmelig');localStorage.setItem('hold.navn','Helle')});
+ await c2.addInitScript(()=>{localStorage.setItem('uplan.aikode',JSON.stringify('hemmelig'));localStorage.setItem('hold.navn','Helle')});
  await q.goto(B+'/index.html');await q.waitForTimeout(1500);
  ok('Helle slipper for login (koden huskes)',!(await q.$('.hl-box')));
  await q.click('[data-act=newPlan]');await q.waitForTimeout(100);await q.keyboard.type('Helles forløb');await q.waitForTimeout(1500);
@@ -82,8 +83,8 @@ let fail=0;const ok=(n,v)=>{console.log((v?'OK  ':'FEJL')+' '+n);if(!v)fail++};
  const ns=await s2.evaluate(()=>__sprint.S());ok('sprint kopieret til samme uge året efter (uge 6)',ns.start==='2027-02-08'&&ns.ejer==='Arne');
  // 6) Log ud
  await p.click('#hlChip');await p.click('.hl-box [data-x=ud]');await p.waitForSelector('.hl-box input');ok('log ud beder om koden igen',true);
- // 7) Uden HOLD_KODE: siden virker som før, kun i browseren
- delete process.env.HOLD_KODE;const c3=await b.newContext();const r=await c3.newPage();await r.goto(B+'/index.html');await r.waitForTimeout(800);
- ok('uden HOLD_KODE: intet login, gemmes i browseren',!(await r.$('.hl-box'))&&/browser/.test(await r.textContent('#status')));
+ // 7) Uden AI_ADGANGSKODE: siden virker som før, kun i browseren
+ delete process.env.AI_ADGANGSKODE;const c3=await b.newContext();const r=await c3.newPage();await r.goto(B+'/index.html');await r.waitForTimeout(800);
+ ok('uden AI_ADGANGSKODE: intet login, gemmes i browseren',!(await r.$('.hl-box'))&&/browser/.test(await r.textContent('#status')));
  ok('ingen JS-fejl',errs.length===0);if(errs.length)console.log(errs);
  await b.close();srv.close();console.log(fail?fail+' fejl':'Alle tjek bestået');process.exit(fail?1:0)})();

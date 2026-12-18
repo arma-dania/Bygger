@@ -1,5 +1,6 @@
 // Fælles lager for holdet: sprint, forløb og kilder gemmes i Netlify Blobs.
-// Adgang: én fælles holdkode (Netlify-variablen HOLD_KODE) i headeren x-holdkode.
+// Adgang: holdets fælles kode i headeren x-holdkode. Det er den samme kode som AI-vurderingens
+// (Netlify-variablen AI_ADGANGSKODE), så man kun skal kende og skrive én kode.
 // Navnet, man har valgt, kommer i x-navn og gemmes som metadata (hvem rettede sidst).
 // Senere kan koden skiftes ud med personligt login her, uden at de gemte data ændres.
 import { getStore } from "@netlify/blobs";
@@ -19,8 +20,8 @@ const h = (s) => createHash("sha256").update(String(s)).digest();
 const sammeKode = (a, b) => timingSafeEqual(h(a), h(b));
 
 export default async (req) => {
-  const kode = process.env.HOLD_KODE;
-  if (!kode) return svar({ fejl: "ikke-sat-op", besked: "Netlify-variablen HOLD_KODE mangler." }, 503);
+  const kode = process.env.AI_ADGANGSKODE;
+  if (!kode) return svar({ fejl: "ikke-sat-op", besked: "Netlify-variablen AI_ADGANGSKODE mangler." }, 503);
   if (!sammeKode(req.headers.get("x-holdkode") || "", kode)) return svar({ fejl: "forkert-kode" }, 401);
 
   const url = new URL(req.url);

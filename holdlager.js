@@ -5,9 +5,10 @@
    Åbnes siden som fil eller i artifacten, bruges lageret ikke (window.holdLager.db() giver null). */
 (function(){
 'use strict';
-const API='/api/data',KK='hold.kode',KN='hold.navn',POLL=12000;
+/* Koden er den samme som AI-vurderingens (AI_ADGANGSKODE) og gemmes samme sted (uplan.aikode, JSON), så den kun skrives én gang. */
+const API='/api/data',KK='uplan.aikode',KN='hold.navn',POLL=12000;
 const HOLD=['Pernille','Helle','Karen Marie','Lana','Arne','Vash','Mariann','Rasmus','Laurids','Alan','Torben'];
-const LS={get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const LS={get(k){try{const v=localStorage.getItem(k);if(!v)return '';try{const j=JSON.parse(v);return typeof j==='string'?j:v}catch(e){return v}}catch(e){return ''}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let kode=LS.get(KK),navn=LS.get(KN),aktiv=false;
 const hdr=()=>({'x-holdkode':kode,'x-navn':encodeURIComponent(navn)});
@@ -38,7 +39,7 @@ function css(){if(document.getElementById('hl-css'))return;const s=document.crea
 function vindue(html){css();const bg=document.createElement('div');bg.className='hl-bg';bg.innerHTML=`<div class="hl-box" role="dialog" aria-modal="true">${html}</div>`;document.body.appendChild(bg);return bg}
 
 function bedOmKode(fejl){return new Promise(res=>{
- const bg=vindue(`<h2>Holdets kode</h2><p>Sprint og forløb deles med kollegerne. Skriv den fælles kode, som holdet har fået.</p>
+ const bg=vindue(`<h2>Holdets kode</h2><p>Sprint og forløb deles med kollegerne. Skriv den fælles kode, som holdet har fået. Den samme kode bruges til AI-vurderingen.</p>
   <form><input type="password" autocomplete="current-password" aria-label="Holdets kode" placeholder="Fælles kode"><div class="hl-err">${fejl?esc(fejl):''}</div>
   <div class="hl-act"><button type="button" class="hl-b" data-x="lokal">Arbejd kun i denne browser</button><button class="hl-b pri">Fortsæt</button></div></form>`);
  const f=bg.querySelector('form'),i=bg.querySelector('input'),err=bg.querySelector('.hl-err'),knap=bg.querySelector('.pri');i.focus();

@@ -69,7 +69,7 @@ En ny version udgives ved at publicere `index.html` til samme artifact. Siden er
 
 På Netlify gemmes sprint og forløb centralt i Netlify Blobs via `netlify/functions/data.mjs` (`/api/data`), så hele holdet ser det samme.
 
-- Sæt Netlify-variablen **`HOLD_KODE`** til holdets fælles kode og byg sitet igen. Uden den virker siderne som før og gemmer kun i browseren.
+- Holdets kode er Netlify-variablen **`AI_ADGANGSKODE`**, den samme som AI-vurderingen bruger. Koden skrives én gang og huskes i browseren (`uplan.aikode`) til begge dele. Uden variablen virker siderne som før og gemmer kun i browseren.
 - Første gang skriver man koden og vælger sit navn (`holdlager.js`). Egne forløb står øverst, kollegernes under deres navn.
 - Lokale data i browseren flyttes automatisk over ved første login.
 - **Tidligere år** (`arkiv.js`): alt har et skoleår (1/8–31/7). Arkivet søger i titel, emner og undervisere, og *Brug som udgangspunkt* kopierer til et nyt skoleår med datoerne flyttet til samme uge og ugedag. ★ markerer anbefalede.
