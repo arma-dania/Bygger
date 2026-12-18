@@ -33,7 +33,8 @@ header .hb.ai{background:#f08a24;border-color:#f08a24;color:#16181d;font-weight:
 .in{border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--field);font-size:15px;min-height:36px}
 #sTitel{font-size:18px;font-weight:600;min-width:240px}
 .ul{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 11px 4px 6px;font-size:14px;background:var(--field);min-height:34px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 6px;font-size:14px;background:var(--field);min-height:32px}
+.ul .tb{min-width:24px;padding:2px 4px;margin-left:-4px}
 .chip:hover{border-color:var(--ink)}
 .chip.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
 .chip i{width:16px;height:16px;border-radius:50%;border:1.5px solid #0003;flex:none}
@@ -92,6 +93,7 @@ dialog textarea{width:100%;min-height:220px;font:13px/1.45 ui-monospace,Menlo,Co
   <button class="hb" data-act="newSprint">+ Nyt sprint</button>
   <span class="menu" id="sMenu"><button class="hb" data-act="menu" aria-label="Flere valg for sprintet">⋯</button><div>
     <button data-act="dup">Dupliker sprintet</button>
+    <button data-act="hold">Tilføj holdets undervisere</button>
     <button data-act="del">Slet sprintet</button>
   </div></span>
   <span class="sp"></span>
@@ -110,7 +112,7 @@ dialog textarea{width:100%;min-height:220px;font:13px/1.45 ui-monospace,Menlo,Co
   <label>Første dag<input class="in" type="date" id="sStart" data-f="start"></label>
   <label>Uger<select class="in" id="sUger" data-f="uger"><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
   <label>Lokationer · klik for at vise eller skjule<span class="ul" id="ll"></span></label>
-  <label style="flex:1 1 300px">Undervisere · klik for at fremhæve deres dage<span class="ul" id="ul"></span></label>
+  <label style="flex:1 1 100%">Undervisere · klik for at fremhæve deres dage<span class="ul" id="ul"></span></label>
 </div>
 <section class="board" id="board" aria-label="Sprintets dage"></section>
 <div id="toast"></div>
@@ -122,7 +124,10 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
-const FARVER=['#2f6fd6','#2e8b47','#c2417d','#a87f00','#7b4fc9','#1f8a8a','#c0392b','#8a5a2b','#f08a24','#6b6b6b'];
+const FARVER=['#2f6fd6','#2e8b47','#c2417d','#a87f00','#7b4fc9','#1f8a8a','#c0392b','#8a5a2b','#f08a24','#6b6b6b','#0f5f9e','#7a9a1a'];
+/* Holdets undervisere: står klar i hvert nyt sprint, hver med sin farve. */
+const HOLD=['Pernille','Helle','Karen Marie','Lana','Arne','Vash','Mariann','Rasmus','Laurids','Alan','Torben'];
+const holdU=()=>HOLD.map((navn,i)=>({id:'h'+i,navn,farve:FARVER[i%FARVER.length]}));
 const DAGE=['Mandag','Tirsdag','Onsdag','Torsdag','Fredag'];
 const MDR=['jan.','feb.','mar.','apr.','maj','jun.','jul.','aug.','sep.','okt.','nov.','dec.'];
 const BLOKKE=[['Blok 1','08.30','10.00'],['Blok 2','10.15','11.45'],['Blok 3','12.15','14.00']];
@@ -160,12 +165,12 @@ function normalize(o){
 const sp=(d,l)=>d.spor[l]||{emne:'',u:''};
 const spSet=(d,l,k,v)=>{d.spor[l]=d.spor[l]||{emne:'',u:''};d.spor[l][k]=v;if(!d.spor[l].emne&&!d.spor[l].u)delete d.spor[l]};
 function sample(){
- const U=[{id:'u1',navn:'Anne',farve:FARVER[0]},{id:'u2',navn:'Bjarne',farve:FARVER[1]},{id:'u3',navn:'Camilla',farve:FARVER[2]},{id:'u4',navn:'Dorte',farve:FARVER[4]}];
+ const U=holdU();
  const E=['Introduktion til markedet','Efterspørgsel','Udbud','Ligevægt og prisdannelse','Opsamling og quiz','Elasticiteter','Forbruger- og producentoverskud','Markedsformer','Monopol','Studiedag','Statens indgreb: skatter og tilskud','Eksternaliteter','Case: elmarkedet','Repetition','Aflevering og fremlæggelser'];
- const R=['u1','u1','u2','u2','u1','u3','u3','u2','u2','','u1','u3','u3','u1','u2'],H=['u4','u4','u4','u3','u4','u2','u2','u4','u3','','u4','u2','u4','u4','u3'];
+ const R=['h0','h0','h1','h1','h0','h2','h2','h4','h4','','h0','h6','h6','h0','h1'],H=['h3','h3','h5','h5','h3','h7','h1','h8','h8','','h9','h10','h10','h3','h7'];
  const dage=E.map((emne,i)=>({fri:i===9,spor:i===9?{randers:{emne,u:''}}:{randers:{emne,u:R[i]},horsens:{emne,u:H[i]}}}));
  return normalize({id:uid(),eksempel:true,titel:'Eksempel: Sprint om markeder',start:iso(monday(new Date())),uger:3,lokationer:LOK0,undervisere:U,dage})}
-function blank(){return normalize({titel:'Nyt sprint',start:iso(monday(addDays(new Date(),7))),uger:3,lokationer:LOK0,undervisere:[],dage:[]})}
+function blank(){return normalize({titel:'Nyt sprint',start:iso(monday(addDays(new Date(),7))),uger:3,lokationer:LOK0,undervisere:holdU(),dage:[]})}
 
 /* ---------- Tilstand og gem ---------- */
 let sprints={},cur=null,filter=null,skjul=new Set(),undo=[],redo=[],lastKey='',lastT=0;
@@ -282,12 +287,13 @@ document.addEventListener('click',async e=>{
  const a=b.dataset.act,x=b.dataset.x;
  if(a==='menu'){const m=b.parentElement;const o=m.classList.contains('open');document.querySelectorAll('.menu.open').forEach(q=>q.classList.remove('open'));m.classList.toggle('open',!o);return}
  if(a)b.closest('.menu')?.classList.remove('open');
- if(a==='newSprint'){const n=blank();if(S())n.undervisere=clone(S().undervisere);sprints[n.id]=n;cur=n.id;filter=null;changed(n.id);render();$('#sTitel').select();toast('Nyt sprint oprettet med samme undervisere.')}
+ if(a==='newSprint'){const n=blank();if(S())n.undervisere=clone(S().undervisere);HOLD.forEach((navn,i)=>{if(!n.undervisere.some(u=>u.navn===navn))n.undervisere.push({id:'h'+i+uid(),navn,farve:FARVER[(n.undervisere.length)%FARVER.length]})});sprints[n.id]=n;cur=n.id;filter=null;changed(n.id);render();$('#sTitel').select();toast('Nyt sprint oprettet med holdets undervisere.')}
  else if(a==='dup'){const n=normalize({...clone(S()),id:uid(),titel:S().titel+' (kopi)'});delete n.eksempel;sprints[n.id]=n;cur=n.id;changed(n.id);render()}
  else if(a==='del'){openDlg(`<h2>Slet sprintet?</h2><p>»${esc(S().titel)}« slettes for alle, der har adgang.</p><div class="act"><button class="btn" data-x="close">Annullér</button><button class="btn pri" data-x="delOk">Slet</button></div>`)}
  else if(a==='undo')doUndo(undo,redo);else if(a==='redo')doUndo(redo,undo);
  else if(a==='fri'){const i=+b.closest('.day').dataset.i;change(()=>{const d=S().dage[i];d.fri=!d.fri})}
  else if(a==='filter'){filter=filter===b.dataset.u?null:b.dataset.u;render()}
+ else if(a==='hold'){const mangler=HOLD.filter(n=>!S().undervisere.some(u=>u.navn===n));if(!mangler.length){toast('Alle holdets undervisere er med.');return}change(()=>{const s=S();mangler.forEach(navn=>s.undervisere.push({id:'h'+uid(),navn,farve:FARVER[s.undervisere.length%FARVER.length]}))});toast(mangler.length+' undervisere tilføjet.')}
  else if(a==='lok'){const id=b.dataset.l;if(skjul.has(id))skjul.delete(id);else if(S().lokationer.filter(l=>!skjul.has(l.id)).length>1)skjul.add(id);else toast('Mindst én lokation skal vises.');render()}
  else if(a==='addL')lDialog(null);else if(a==='editL')lDialog(b.dataset.l);
  else if(a==='addU')uDialog(null);else if(a==='editU')uDialog(b.dataset.u);
