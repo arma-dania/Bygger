@@ -56,6 +56,7 @@ let fail=0;const ok=(name,v)=>{console.log((v?'OK  ':'FEJL')+' '+name);if(!v)fai
  ok('planlæggeren har Start-link',await p.isVisible('header a[href="start.html"]'));
  await p.click('#tourBtn');await p.waitForTimeout(300);const pt=await p.evaluate(()=>__tour.antal());ok('planlæggeren har rundvisning ('+pt+' trin)',pt>=8&&await p.isVisible('#tourBox'));
  for(let i=1;i<pt;i++){await p.click('#tourBox .pri');await p.waitForTimeout(60)}ok('planlæggerens rundvisning når sidste trin',/gemmes/.test(await p.textContent('#tourBox')));await p.keyboard.press('Escape');ok('planlæggerens rundvisning lukkes',!(await p.$('#tourBox')));
+ await p.click('#sv .mdl');await p.waitForTimeout(200);ok('M i dagens overskrift åbner Moodle-koden',/Moodle-kode til dag 1/.test(await p.textContent('#dlg h2')));await p.keyboard.press('Escape');
  await p.screenshot({path:OUT+'s2-forloeb.png'});
  ok('ingen fejl uden database',errs.length===0);if(errs.length)console.log(errs);
  await ctx.close();ctx=await b.newContext();p=await ctx.newPage();
