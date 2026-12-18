@@ -228,7 +228,7 @@ function renderBar(){const s=S();
  $('#ul').innerHTML=s.undervisere.map(u=>`<button class="chip${filter===u.id?' on':''}" data-act="filter" data-u="${esc(u.id)}" title="Fremhæv ${esc(u.navn)}s dage"><i style="background:${u.farve}"></i>${esc(u.navn)} <small>${count(u.id)} dage</small></button><button class="tb" data-act="editU" data-u="${esc(u.id)}" aria-label="Ret ${esc(u.navn)}">✎</button>`).join('')+(n?`<span class="hint">${n} ${n===1?'spor':'spor'} uden underviser</span>`:'')+`<button class="add" data-act="addU">+ Underviser</button>`}
 function renderBoard(){const s=S(),t=iso(new Date()),L=visL(),many=s.lokationer.length>1;let h='';
  for(let w=0;w<s.uger;w++){const d0=dayDate(s,w*5);
-  h+=`<div class="wk"><div class="wl"><b>Uge ${w+1}</b>uge ${isoWeek(d0)} · ${kort(d0)}–${kort(addDays(d0,4))}</div>`;
+  h+=`<div class="wk"><div class="wl"><b>Uge ${isoWeek(d0)}</b>${kort(d0)}–${kort(addDays(d0,4))}<br>sprintuge ${w+1}</div>`;
   for(let k=0;k<5;k++){const i=w*5+k,d=s.dage[i],dd=dayDate(s,i),dn=DAGE[k]+' '+kort(dd);
    const hit=filter&&!d.fri&&L.some(l=>has(sp(d,l.id),filter));
    const cls=['day',d.fri?'fri':'',filter&&!hit?'dim':'',iso(dd)===t?'today':''].filter(Boolean).join(' ');
@@ -276,7 +276,7 @@ async function sendGo(){const id=$('#sendU').value,f=forloeb(id);if(!f.dage.leng
  if(!LS.set('uplan.v1',st)){toast('Kunne ikke gemme i browseren. Brug Kopiér som forløbs-JSON.');return}
  dlg.close();location.href=LINK.forloeb}
 function table(){const s=S(),L=s.lokationer;const out=[s.titel,'',['Dag',...L.flatMap(l=>[l.navn+': emne',l.navn+': underviser'])].join('\t')];
- for(let i=0;i<s.uger*5;i++){if(i%5===0)out.push('Uge '+(i/5+1));const d=s.dage[i];
+ for(let i=0;i<s.uger*5;i++){if(i%5===0)out.push('Uge '+isoWeek(dayDate(s,i)));const d=s.dage[i];
   out.push([dagTekst(s,i),...(d.fri?[(sp(d,L[0].id).emne||'Fri')+' (ingen undervisning)']:L.flatMap(l=>{const x=sp(d,l.id);return [x.emne,[uOf(x.u)?.navn,uOf(x.u2)?.navn].filter(Boolean).join(' og ')]}))].join('\t'))}
  return out.join('\n')}
 

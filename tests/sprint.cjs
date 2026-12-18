@@ -38,6 +38,7 @@ let fail=0;const ok=(name,v)=>{console.log((v?'OK  ':'FEJL')+' '+name);if(!v)fai
  ok('dage byttet ved træk',await p.evaluate(()=>JSON.stringify(__sprint.S().dage[0]))===a5&&await p.evaluate(()=>JSON.stringify(__sprint.S().dage[5]))===a0);
  await p.selectOption('#sUger','4');ok('4 uger = 20 dage',(await p.$$('.day')).length===20);
  await p.fill('#sStart','2027-01-06');ok('start rykkes til mandag',await p.evaluate(()=>__sprint.S().start)==='2027-01-04');
+ ok('kalenderuge vises',(await p.textContent('.wk .wl b'))==='Uge 1');
  ok('første dag står som man 4. jan.',/Man 4\. jan\./.test(await p.textContent('.day[data-i="0"] .dh')));
  await p.click('.chip[data-u=h1]');ok('filter dæmper andres dage',(await p.$$('.day.dim')).length>0);
  await p.reload();await p.waitForTimeout(400);ok('gemt efter genindlæsning',(await p.$$('.day')).length===20);
