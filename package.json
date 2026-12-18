@@ -2,8 +2,9 @@
   "name": "bygger",
   "private": true,
   "type": "module",
-  "description": "Undervisningsplanlægger. Siderne er statiske uden byg; netlify/functions/data.mjs er holdets fælles lager (Netlify Blobs).",
+  "description": "Undervisningsplanlægger. Siderne er statiske uden byg; netlify/functions/ai.mjs kalder Claude, og netlify/functions/data.mjs er holdets fælles lager (Netlify Blobs).",
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.21.0",
     "@netlify/blobs": "^11.1.14"
   }
 }

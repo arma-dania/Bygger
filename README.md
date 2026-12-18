@@ -58,6 +58,17 @@ På claude.ai gemmes forløbene i artifactens database (capability `db`): samlin
 
 Test: `node tests/sprint.cjs`.
 
+## AI på Netlify-sitet
+
+På claude.ai kalder siden Claude direkte. Uden for claude.ai (Netlify-sitet *emneindhold*) går *✦ Vurdér didaktikken*, *Spørg AI* og *Foreslå læringsmål* gennem Netlify-funktionen `netlify/functions/ai.mjs`. Den kalder Anthropic Messages API (model `claude-opus-5-5`) med nøglen fra miljøvariablen `ANTHROPIC_API_KEY`, så nøglen aldrig kommer ud i browseren.
+
+- **Adgangskode:** funktionen svarer kun, når headeren `x-adgangskode` passer med miljøvariablen `AI_ADGANGSKODE`. Brugeren skriver den én gang, og den gemmes i browseren (`localStorage`). Forkert kode giver en ny dialog. Der er desuden et loft på 15 kald pr. minut pr. IP.
+- **Loft:** vurderingen må bruge op til 12.000 tokens (effort `medium`), spørgsmål og forslag 4.000 (effort `low`). Prompten må højst være 200.000 tegn.
+- **Tilbagefald:** er nøglen eller adgangskoden ikke sat, svarer funktionen `{klar:false}`, og siden laver hurtigtjekket i browseren som før.
+- Sæt `ANTHROPIC_API_KEY` og `AI_ADGANGSKODE` under *Site configuration › Environment variables* med scope *Functions*, og byg sitet igen.
+
+Funktionen testes uden rigtig nøgle med `node tests/funktion.mjs`.
+
 ## Udvikling
 
 ```bash
