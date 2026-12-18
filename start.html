@@ -4,148 +4,150 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Planlæg undervisningen</title>
-<meta name="claude:search" content="Forside til to whiteboards til undervisningsplanlægning: en sprintplanlægger til den overordnede plan over to til fem uger med dato, emne og underviser pr. dag, og en forløbsplanlægger, hvor den enkelte underviser planlægger sine dage med emner og didaktiske elementer. Siden forklarer hvert whiteboard og linker til dem.">
+<meta name="claude:search" content="Forside i bento-stil til to whiteboards til undervisningsplanlægning: en sprintplanlægger til den overordnede plan over to til fem uger med dato, emne og underviser pr. dag i Randers og Horsens, og en forløbsplanlægger, hvor den enkelte underviser planlægger sine dage. Lyse fliser forklarer hvert whiteboard, dagens blokke, byerne, holdet og arbejdsgangen.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f6f5f1,#121317);--pan:light-dark(#fff,#1a1c21);--ink:light-dark(#16181d,#eceae4);--mut:light-dark(#585c65,#a3a6ad);--line:light-dark(#e3e1da,#30333a);--soft:light-dark(#efece4,#23262c);--dot:light-dark(#d9d6cc,#2a2d33);--acc:#f08a24}
+:root{color-scheme:light dark;--bg:light-dark(#f4f2ec,#121317);--t:light-dark(#fff,#1a1c21);--ink:light-dark(#17191e,#eceae4);--mut:light-dark(#5d616a,#a3a6ad);--line:light-dark(#e4e1d8,#30333a);--blue:light-dark(#dfeaff,#1c2940);--green:light-dark(#dcf0df,#1a2e20);--yel:light-dark(#fff1c4,#3a3118);--yelb:light-dark(#f0dc9a,#5a4a20);--soft:light-dark(#efece4,#24272e);--dot:light-dark(#d6d2c6,#2f333a);--or:#f08a24}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
-a{color:inherit}
-:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
-header{background:#16181d;color:#fff;padding:12px 20px}
-header b{font-size:19px;font-weight:600}
-.hero{background-color:#16181d;color:#fff;background-image:radial-gradient(#2c3038 1px,transparent 1px);background-size:22px 22px;padding:34px 20px 120px}
-.wrap{max-width:1180px;margin:0 auto}
-h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 12px;font-weight:700;max-width:22ch}
-.hero p{font-size:19px;max-width:62ch;margin:0;color:#d4d6db}
-.boards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:-92px;padding:0 20px}
-.bd{background:var(--pan);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 50px #0002;display:flex;flex-direction:column;overflow:hidden}
-.pic{height:210px;background-color:var(--bg);background-image:radial-gradient(var(--dot) 1px,transparent 1px);background-size:18px 18px;border-bottom:1px solid var(--line);padding:18px;display:flex;align-items:center;justify-content:center}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}:focus-visible{outline:2px solid var(--or);outline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 18px 60px}
+.top{display:flex;align-items:center;gap:9px;margin-bottom:16px;font-weight:700;font-size:18px}
+.logo{width:26px;height:26px;border-radius:8px;background:var(--or) radial-gradient(circle,#fff 0 5px,transparent 5.5px)}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+.t{background:var(--t);border:1px solid var(--line);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.hero{grid-column:span 6;background:#17191e;color:#fff;border:0;padding:30px;flex-direction:row;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.hero h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0;flex:1 1 420px}
+.hero p{margin:0;color:#cfd2d8;font-size:17px;flex:1 1 300px;max-width:46ch}
+.big{grid-column:span 3;padding:0}
+.pic{height:220px;background-image:radial-gradient(var(--dot) 1px,transparent 1px);background-size:16px 16px;display:grid;place-items:center;padding:18px}
+.s .pic{background-color:var(--blue)}.f .pic{background-color:var(--green)}
 .pic svg{width:100%;height:100%}
-.bd .in{padding:22px 24px 24px;display:flex;flex-direction:column;flex:1}
-.bd h2{font-size:30px;line-height:1.1;margin:0 0 4px}
-.bd .kind{color:var(--mut);margin:0 0 12px;font-size:16px}
-.bd ol{margin:4px 0 18px;padding-left:22px}.bd li{margin:4px 0}
-.go{margin-top:auto;display:inline-flex;align-self:flex-start;align-items:center;gap:8px;background:#16181d;color:#fff;text-decoration:none;font-weight:600;border-radius:10px;padding:12px 20px;min-height:48px;font-size:17px}
-.go.or{background:var(--acc);color:#16181d}
-.go:hover{filter:brightness(1.12)}
-:root:not([data-theme=light]) .go:not(.or){background:light-dark(#16181d,#eceae4);color:light-dark(#fff,#16181d)}
-section.more{padding:46px 20px 60px}
-section.more h2{font-size:30px;line-height:1.1;margin:0 0 6px}
-.lead{color:var(--mut);margin:0 0 20px;max-width:70ch}
-.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;list-style:none;padding:0;margin:0 0 40px;counter-reset:s}
-.flow li{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:16px 18px;counter-increment:s;font-size:16px}
-.flow li::before{content:counter(s);display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#16181d;font-weight:700;margin-bottom:6px}
-.flow b{display:block;font-size:18px}
-.day{display:flex;border-radius:12px;overflow:hidden;border:1px solid var(--line);font-size:15px}
-.day div{padding:12px 14px;background:var(--pan)}
-.day .t{background:#cfe2ff;color:#16181d}.day .s{background:#cdebd1;color:#16181d}.day .p{background:var(--soft);color:var(--mut);font-size:13px;display:grid;place-items:center;padding:6px}
-.day b{display:block}
-.note{font-size:14px;color:var(--mut);margin-top:8px}
-@media (max-width:820px){
-  .boards{grid-template-columns:minmax(0,1fr);margin-top:-80px}
-  .flow{grid-template-columns:minmax(0,1fr)}
-  .day{flex-direction:column}.day div{width:auto!important}.day .p{display:none}
-}
+.big .in{padding:20px 24px 24px;display:flex;flex-direction:column;gap:8px;flex:1}
+h2{font-size:30px;line-height:1.1;margin:0}
+h3{font-size:18px;margin:0}
+.k{color:var(--mut);margin:0}
+p{margin:0}
+ol.c{margin:4px 0 10px;padding-left:22px}ol.c li{margin:3px 0}
+.go{margin-top:auto;align-self:flex-start;display:inline-flex;gap:8px;align-items:center;color:#fff;text-decoration:none;font-weight:600;border-radius:12px;padding:12px 20px;min-height:48px;font-size:17px}
+.s .go{background:#2f6fd6}.f .go{background:#2e8b47}.go:hover{filter:brightness(1.1)}
+.day{grid-column:span 3}
+.bar{display:flex;border-radius:12px;overflow:hidden;font-size:14px;margin-top:4px}
+.bar div{padding:10px 12px;background:var(--blue)}.bar .b{background:var(--green)}.bar .p{background:var(--soft);color:var(--mut);font-size:12.5px;display:grid;place-items:center;padding:6px}
+.bar b{display:block}
+.lok{grid-column:span 1;background:var(--yel);border-color:var(--yelb)}
+.pins{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+.pin{background:var(--t);border-radius:999px;padding:5px 12px;font-weight:600;display:inline-flex;gap:6px;align-items:center;font-size:15px}
+.pin::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--or)}
+.hold{grid-column:span 2}
+.n{font-size:40px;font-weight:700;line-height:1}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chips span{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;padding:2px 10px 2px 5px;font-size:14px}
+.chips i{width:11px;height:11px;border-radius:50%}
+.flow{grid-column:span 6;flex-direction:row;flex-wrap:wrap;gap:14px 24px;align-items:flex-start}
+.flow h3{flex:1 1 100%}
+.flow ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;counter-reset:s;flex:1 1 100%}
+.flow li{counter-increment:s;background:var(--soft);border-radius:16px;padding:14px 16px}
+.flow li::before{content:counter(s);width:28px;height:28px;border-radius:50%;background:var(--or);color:#17191e;font-weight:700;display:grid;place-items:center;margin-bottom:6px}
+.flow b{display:block;font-size:17px}
+@media (max-width:980px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero,.big,.day,.hold,.flow{grid-column:span 2}.lok{grid-column:span 2}.flow ol{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.bar{flex-direction:column}.bar .p{display:none}.bar div{width:auto!important}.hero{padding:22px}}
 </style>
 </head>
 <body>
-<header><div class="wrap"><b>Undervisningsplanlægger</b></div></header>
-<div class="hero"><div class="wrap">
-  <h1>Hvad skal planlægges i dag?</h1>
-  <p>Planlægningen sker i to lag. Først lægges sprintet for hele holdet, så planlægger hver underviser sine egne dage i detaljer.</p>
-</div></div>
+<div class="wrap">
+  <div class="top"><span class="logo" aria-hidden="true"></span>Undervisningsplanlægger</div>
+  <main class="grid">
+    <section class="t hero">
+      <h1>Hvad skal planlægges i dag?</h1>
+      <p>Planlægningen sker i to lag. Først lægges sprintet for hele holdet, og så planlægger hver underviser sine egne dage i detaljer.</p>
+    </section>
 
-<div class="boards wrap">
-  <article class="bd">
-    <div class="pic" aria-hidden="true">
-      <svg viewBox="0 0 420 170">
-        <g font-family="Outfit,system-ui,sans-serif" font-size="11">
-        <text x="0" y="14" fill="currentColor" opacity=".6">Uge 1</text><text x="0" y="74" fill="currentColor" opacity=".6">Uge 2</text><text x="0" y="134" fill="currentColor" opacity=".6">Uge 3</text>
-        </g>
-        <g id="wkrows"></g>
-      </svg>
-    </div>
-    <div class="in">
-      <h2>Sprint</h2>
-      <p class="kind">Den overordnede plan for 2–5 uger</p>
-      <p>Et whiteboard med ugerne som rækker og én post-it pr. undervisningsdag. Hver dag har kun dato, emne og underviser, med ét spor for hver lokation (Randers og Horsens). Brug det, når holdet skal fordele emner og undervisere over sprintet.</p>
+    <article class="t big s">
+      <div class="pic" aria-hidden="true"><svg viewBox="0 0 400 180" id="sprintPic"></svg></div>
+      <div class="in">
+        <h2>Sprint</h2>
+        <p class="k">Den overordnede plan for 2–5 uger</p>
+        <p>Et whiteboard, hvor ugerne står som rækker med én seddel pr. undervisningsdag. Hver dag har kun dato, emne og underviser, og der er ét spor for hver by. Brug det, når holdet skal fordele emner og undervisere over sprintet.</p>
+        <ol class="c">
+          <li>Navngiv sprintet, og vælg første dag og antal uger.</li>
+          <li>Skriv emnet i hvert spor, og vælg underviser. Holdets undervisere er klar.</li>
+          <li>Markér fridage, og byt to dage ved at trække den ene oven på den anden.</li>
+          <li>Klik <b>Planlæg dagene →</b> for at sende en undervisers dage til forløbsplanlæggeren.</li>
+        </ol>
+        <a class="go" data-to="sprint" href="sprint.html">Planlæg et sprint →</a>
+      </div>
+    </article>
+
+    <article class="t big f">
+      <div class="pic" aria-hidden="true"><svg viewBox="0 0 400 180" font-family="Outfit,system-ui,sans-serif">
+        <g transform="translate(14 6)"><rect width="112" height="20" rx="6" fill="#fff" opacity=".85"/><text x="10" y="14" font-size="11" fill="#555">Blok 1 · 08.30</text>
+        <rect y="28" width="112" height="34" rx="6" fill="#cfe2ff" stroke="#2f6fd6" stroke-width="1.5"/><rect y="70" width="112" height="24" rx="6" fill="#cdebd1" stroke="#2e8b47" stroke-width="1.5"/><polygon points="20,104 92,104 104,122 92,140 20,140 8,122" fill="#e7e6e1" stroke="#6b6b6b" stroke-width="1.5"/></g>
+        <g transform="translate(144 6)"><rect width="112" height="20" rx="6" fill="#fff" opacity=".85"/><text x="10" y="14" font-size="11" fill="#555">Blok 2 · 10.15</text>
+        <rect y="28" width="112" height="60" rx="6" fill="#cdebd1" stroke="#2e8b47" stroke-width="1.5"/><rect y="96" width="112" height="26" rx="6" fill="#ffe7a3" stroke="#a87f00" stroke-width="1.5"/></g>
+        <g transform="translate(274 6)"><rect width="112" height="20" rx="6" fill="#fff" opacity=".85"/><text x="10" y="14" font-size="11" fill="#555">Blok 3 · 12.15</text>
+        <rect y="28" width="112" height="30" rx="6" fill="#cfe2ff" stroke="#2f6fd6" stroke-width="1.5"/><rect y="66" width="112" height="22" rx="6" fill="#ffe7a3" stroke="#a87f00" stroke-width="1.5"/><circle cx="56" cy="128" r="26" fill="#f08a24" stroke="#b85d0a" stroke-width="1.5"/></g>
+      </svg></div>
+      <div class="in">
+        <h2>Forløb</h2>
+        <p class="k">Den enkelte undervisers dage i detaljer</p>
+        <p>Et whiteboard med én kolonne pr. dag. Her bygger underviseren dagens tre blokke op med emner, underemner og didaktiske elementer: formidling, aktiviteter, refleksion, værktøjer og opsamling.</p>
+        <ol class="c">
+          <li>Opret et forløb, eller send dine dage over fra sprintet.</li>
+          <li>Træk elementer fra paletten ind under dagens blokke.</li>
+          <li>Skriv forløbets grundlag: studieordning og læringsmål.</li>
+          <li>Få didaktikken vurderet, kopiér dagens agenda til Moodle, eller lav et website med AI.</li>
+        </ol>
+        <a class="go" data-to="forloeb" href="index.html">Planlæg et forløb →</a>
+      </div>
+    </article>
+
+    <section class="t day">
+      <h3>En dag: 08.30–14.00</h3>
+      <p class="k">Underviseren er til stede i blok 1 og 3. I blok 2 arbejder de studerende selv.</p>
+      <div class="bar" role="img" aria-label="Blok 1 08.30–10.00 med underviser, pause, blok 2 10.15–11.45 selvstændigt arbejde, frokost, blok 3 12.15–14.00 med underviser">
+        <div style="width:28%"><b>Blok 1</b>08.30–10.00</div><div class="p" style="width:5%">pause</div>
+        <div class="b" style="width:28%"><b>Blok 2</b>10.15–11.45</div><div class="p" style="width:9%">frokost</div>
+        <div style="width:30%"><b>Blok 3</b>12.15–14.00</div>
+      </div>
+    </section>
+
+    <section class="t lok">
+      <h3>To byer</h3>
+      <p class="k">Et spor pr. by hver dag.</p>
+      <div class="pins"><span class="pin">Randers</span><span class="pin">Horsens</span></div>
+    </section>
+
+    <section class="t hold">
+      <h3><span class="n" id="antal">11</span> undervisere på holdet</h3>
+      <div class="chips" id="hold"></div>
+    </section>
+
+    <section class="t flow">
+      <h3>Sådan hænger de to sammen</h3>
       <ol>
-        <li>Navngiv sprintet, vælg første dag og antal uger.</li>
-        <li>Tilføj underviserne. Hver får sin farve. Lokationerne kan rettes, og du kan vise begge eller kun den ene.</li>
-        <li>Skriv emnet på hver dag, og vælg underviser. Træk en dag oven på en anden for at bytte dem, og markér fridage.</li>
-        <li>Klik <b>Planlæg dagene →</b> for at sende en undervisers dage til forløbsplanlæggeren.</li>
+        <li><b>Læg sprintet</b>Holdet fordeler emner og undervisere på dagene i sprintets 2–5 uger.</li>
+        <li><b>Send dagene videre</b>Hver underviser sender sine dage til forløbsplanlæggeren med dato, emne, by og dagens tre blokke.</li>
+        <li><b>Planlæg dagene</b>Underviseren fylder blokkene ud og kopierer dagens agenda til Moodle eller bygger et website.</li>
       </ol>
-      <a class="go or" data-to="sprint" href="sprint.html">Planlæg et sprint →</a>
-    </div>
-  </article>
-  <article class="bd">
-    <div class="pic" aria-hidden="true">
-      <svg viewBox="0 0 420 170" font-family="Outfit,system-ui,sans-serif">
-        <g>
-          <rect x="10" y="4" width="120" height="22" rx="6" fill="none" stroke="currentColor" opacity=".35"/><text x="20" y="19" font-size="11" fill="currentColor" opacity=".7">Blok 1 · 08.30</text>
-          <rect x="10" y="34" width="120" height="34" rx="5" fill="#cfe2ff" stroke="#2f6fd6" stroke-width="1.5"/>
-          <rect x="10" y="76" width="120" height="26" rx="5" fill="#cdebd1" stroke="#2e8b47" stroke-width="1.5"/>
-          <polygon points="30,110 110,110 122,128 110,146 30,146 18,128" fill="#e7e6e1" stroke="#6b6b6b" stroke-width="1.5"/>
-        </g>
-        <g transform="translate(145 0)">
-          <rect x="10" y="4" width="120" height="22" rx="6" fill="none" stroke="currentColor" opacity=".35"/><text x="20" y="19" font-size="11" fill="currentColor" opacity=".7">Blok 2 · 10.15</text>
-          <rect x="10" y="34" width="120" height="58" rx="5" fill="#cdebd1" stroke="#2e8b47" stroke-width="1.5"/>
-          <rect x="10" y="100" width="120" height="28" rx="5" fill="#ffe7a3" stroke="#a87f00" stroke-width="1.5"/>
-        </g>
-        <g transform="translate(290 0)">
-          <rect x="10" y="4" width="120" height="22" rx="6" fill="none" stroke="currentColor" opacity=".35"/><text x="20" y="19" font-size="11" fill="currentColor" opacity=".7">Blok 3 · 12.15</text>
-          <rect x="10" y="34" width="120" height="30" rx="5" fill="#cfe2ff" stroke="#2f6fd6" stroke-width="1.5"/>
-          <rect x="10" y="72" width="120" height="24" rx="5" fill="#ffe7a3" stroke="#a87f00" stroke-width="1.5"/>
-          <circle cx="70" cy="132" r="28" fill="#f08a24" stroke="#b85d0a" stroke-width="1.5"/>
-        </g>
-      </svg>
-    </div>
-    <div class="in">
-      <h2>Forløb</h2>
-      <p class="kind">Den enkelte undervisers dage i detaljer</p>
-      <p>Et whiteboard med én kolonne pr. dag. Her bygger underviseren dagen op med emner, underemner og didaktiske elementer: formidling, aktiviteter, refleksion, værktøjer og opsamling. Brug det, når sprintet er lagt, og dagene skal fyldes ud.</p>
-      <ol>
-        <li>Opret et forløb, eller send dine dage over fra sprintet.</li>
-        <li>Træk elementer fra paletten ind under dagens emner.</li>
-        <li>Skriv forløbets grundlag: studieordning og læringsmål.</li>
-        <li>Få didaktikken vurderet, og lav en byggeinstruks til et website med AI.</li>
-      </ol>
-      <a class="go" data-to="forloeb" href="index.html">Planlæg et forløb →</a>
-    </div>
-  </article>
+    </section>
+  </main>
 </div>
-
-<section class="more"><div class="wrap">
-  <h2>Sådan hænger de to sammen</h2>
-  <p class="lead">Sprintet er holdets fælles plan. Forløbet er underviserens plan for de dage, der står med deres navn.</p>
-  <ol class="flow">
-    <li><b>Læg sprintet</b>Holdet fordeler emner og undervisere på dagene i sprintets 2–5 uger.</li>
-    <li><b>Send dagene videre</b>Hver underviser sender sine dage til forløbsplanlæggeren. De kommer med dato, emne og dagens tre blokke.</li>
-    <li><b>Planlæg dagene</b>Underviseren fylder blokkene ud med elementer fra paletten og kan bygge dagens indhold til Moodle eller et website.</li>
-  </ol>
-  <h2>En dag</h2>
-  <p class="lead">Dagene løber fra 08.30 til 14.00 i tre blokke. Underviseren er til stede i første og tredje blok, og i anden blok arbejder de studerende selv.</p>
-  <div class="day" role="img" aria-label="Dagen fra 08.30 til 14.00: blok 1 med underviser, pause, blok 2 selvstændigt arbejde, frokost, blok 3 med underviser">
-    <div class="t" style="width:27%"><b>Blok 1 · 08.30–10.00</b>Med underviser</div>
-    <div class="p" style="width:5%">pause</div>
-    <div class="s" style="width:27%"><b>Blok 2 · 10.15–11.45</b>De studerende arbejder selv</div>
-    <div class="p" style="width:9%">frokost</div>
-    <div class="t" style="width:32%"><b>Blok 3 · 12.15–14.00</b>Med underviser</div>
-  </div>
-</div></section>
 <script>
 {
 const WEB=/^https?:$/.test(location.protocol)&&!/claude|localhost|127\.0\.0\.1/.test(location.hostname);
 const LINK={start:WEB?'/':'start.html',forloeb:WEB?'/forloeb':'index.html',sprint:WEB?'/sprint':'sprint.html'};
 document.querySelectorAll('[data-to]').forEach(a=>a.href=LINK[a.dataset.to]);
-const C=['#2f6fd6','#2e8b47','#c2417d'];
-const P=[0,0,1,1,0, 2,2,1,-1,1, 0,2,2,0,1];
-document.getElementById('wkrows').innerHTML=P.map((c,i)=>{const x=48+(i%5)*74,y=22+Math.floor(i/5)*60-18;
- return c<0?`<rect x="${x}" y="${y}" width="66" height="46" rx="6" fill="none" stroke="currentColor" opacity=".3" stroke-dasharray="4 4"/>`
- :`<rect x="${x}" y="${y}" width="66" height="46" rx="6" fill="${C[c]}" fill-opacity=".18" stroke="${C[c]}" stroke-opacity=".5"/><rect x="${x}" y="${y}" width="6" height="46" rx="2" fill="${C[c]}"/><rect x="${x+12}" y="${y+12}" width="${30+(i*7)%22}" height="6" rx="3" fill="currentColor" opacity=".55"/><rect x="${x+12}" y="${y+28}" width="26" height="6" rx="3" fill="${C[c]}"/>`}).join('');
+const F=['#2f6fd6','#2e8b47','#c2417d','#a87f00','#7b4fc9','#1f8a8a','#c0392b','#8a5a2b','#f08a24','#6b6b6b','#0f5f9e'];
+const N=['Pernille','Helle','Karen Marie','Lana','Arne','Vash','Mariann','Rasmus','Laurids','Alan','Torben'];
+document.getElementById('antal').textContent=N.length;
+document.getElementById('hold').innerHTML=N.map((n,i)=>`<span><i style="background:${F[i]}"></i>${n}</span>`).join('');
+const P=[0,0,1,1,0,2,2,4,4,-1,0,6,6,0,1];
+document.getElementById('sprintPic').innerHTML=P.map((c,i)=>{const x=6+(i%5)*78,y=6+Math.floor(i/5)*58;
+ return c<0?`<rect x="${x}" y="${y}" width="70" height="50" rx="9" fill="#fff" opacity=".5" stroke="#999" stroke-dasharray="4 4"/>`
+ :`<rect x="${x}" y="${y}" width="70" height="50" rx="9" fill="#fff"/><rect x="${x}" y="${y+6}" width="5" height="38" rx="2" fill="${F[c]}"/><rect x="${x+12}" y="${y+12}" width="${28+(i*7)%22}" height="6" rx="3" fill="#2a2d33" opacity=".6"/><rect x="${x+12}" y="${y+30}" width="24" height="6" rx="3" fill="${F[c]}"/>`}).join('');
 }
 </script>
 </body>
