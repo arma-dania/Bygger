@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sprintplanlægger</title>
+<meta name="claude:search" content="Et whiteboard til den overordnede planlægning af et sprint på to til fem uger. Hver undervisningsdag er et kort med dato, emne og underviser, farvet efter underviseren, og ugerne står som rækker. Kortene kan byttes ved at trække dem, og en undervisers dage kan sendes videre til forløbsplanlæggeren.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f1,#121317);--pan:light-dark(#fff,#1a1c21);--ink:light-dark(#16181d,#eceae4);--mut:light-dark(#62666f,#a3a6ad);--line:light-dark(#e3e1da,#30333a);--field:light-dark(#fff,#22252c);--soft:light-dark(#f1efe9,#24272e);--dot:light-dark(#d9d6cc,#2a2d33);--acc:#f08a24}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Outfit,system-ui,sans-serif;display:grid;grid-template-rows:auto auto 1fr;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 14px;background:#16181d;color:#fff}
+header h1{font-size:19px;margin:0 8px 0 0;font-weight:600;white-space:nowrap}
+header select,header .hb{font-size:14px;border-radius:8px;border:1px solid #3a3e46;background:#22252c;color:#fff;padding:7px 11px;min-height:36px;text-decoration:none;display:inline-flex;align-items:center}
+header select{max-width:260px}
+header .sp{flex:1}
+header .hb.ai{background:#f08a24;border-color:#f08a24;color:#16181d;font-weight:600}
+#status{font-size:13px;color:#b9bcc4;white-space:nowrap}
+.menu{position:relative}
+.menu>div{position:absolute;right:0;top:calc(100% + 6px);background:var(--pan);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px #0003;padding:6px;min-width:220px;z-index:20;display:none}
+.menu.open>div{display:block}
+.menu>div button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;font-size:14px}
+.menu>div button:hover{background:var(--soft)}
+#bar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 14px;padding:8px 14px 10px;background:var(--pan);border-bottom:1px solid var(--line)}
+#bar label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:3px}
+.in{border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--field);font-size:15px;min-height:36px}
+#sTitel{font-size:18px;font-weight:600;min-width:240px}
+.ul{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 11px 4px 6px;font-size:14px;background:var(--field);min-height:34px}
+.chip:hover{border-color:var(--ink)}
+.chip.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.chip i{width:16px;height:16px;border-radius:50%;border:1.5px solid #0003;flex:none}
+.chip small{color:var(--mut)}
+.add{border:1px dashed var(--mut);background:none;border-radius:999px;padding:4px 12px;font-size:13.5px;color:var(--mut);min-height:34px}
+.add:hover{color:var(--ink);border-color:var(--ink)}
+.board{overflow:auto;background-color:var(--bg);background-image:radial-gradient(var(--dot) 1px,transparent 1px);background-size:22px 22px;padding:18px 18px 60px}
+.wk{display:grid;grid-template-columns:120px repeat(5,minmax(150px,1fr));gap:12px;margin:0 auto 16px;max-width:1500px}
+.wl{padding:10px 4px;font-size:13px;color:var(--mut)}.wl b{display:block;font-size:16px;color:var(--ink)}
+.day{position:relative;background:var(--pan);border:1px solid var(--line);border-left:8px solid var(--c,var(--line));border-radius:10px;padding:8px 10px 10px;box-shadow:0 2px 6px #0001;min-height:132px;display:flex;flex-direction:column;gap:6px}
+.day.has{background:color-mix(in srgb,var(--c) 14%,var(--pan))}
+.day.fri{background:repeating-linear-gradient(135deg,var(--soft) 0 8px,var(--pan) 8px 16px);border-left-color:var(--line)}
+.day.dim{opacity:.32}
+.day.over{outline:3px dashed var(--acc);outline-offset:2px}
+.dh{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--mut);cursor:grab;user-select:none}
+.dh .d{flex:1}.dh .grip{letter-spacing:-2px;opacity:.6}
+.tb{border:0;background:none;color:var(--mut);font-size:12.5px;border-radius:6px;padding:2px 7px;min-height:26px}
+.tb:hover{background:var(--soft);color:var(--ink)}
+.tb.act{background:var(--ink);color:var(--pan)}
+.day textarea{border:1px solid transparent;background:transparent;border-radius:6px;padding:4px 6px;margin:0 -6px;font-size:16px;font-weight:600;line-height:1.3;resize:none;min-height:46px;flex:1}
+.day textarea:hover,.day textarea:focus{border-color:var(--line);background:var(--field)}
+.day select{border:1px solid var(--line);border-radius:8px;background:var(--field);padding:5px 8px;font-size:14px;min-height:34px}
+.day .tag{font-size:12px;color:var(--mut)}
+.today .dh .d::after{content:' · i dag';color:var(--acc)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#16181d;color:#fff;padding:10px 14px;border-radius:10px;font-size:14px;display:none;z-index:40;box-shadow:0 8px 24px #0004}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--pan);color:var(--ink);padding:18px;width:min(600px,calc(100vw - 24px));box-shadow:0 20px 60px #0004}
+dialog::backdrop{background:#0006}
+dialog h2{margin:0 0 10px;font-size:19px}
+dialog .act{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+dialog textarea{width:100%;min-height:220px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}
+.btn{border:1px solid var(--line);background:var(--field);border-radius:8px;padding:8px 14px;min-height:40px}
+.btn.pri{background:#16181d;color:#fff;border-color:#16181d}
+.hint{font-size:13.5px;color:var(--mut);margin:6px 0}
+.dl{list-style:none;padding:0;margin:8px 0;max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.dl li{padding:6px 10px;border-bottom:1px solid var(--line);font-size:14px;display:flex;gap:10px}.dl li:last-child{border:0}.dl li span{color:var(--mut);min-width:130px}
+.sws{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.sws button{width:32px;height:32px;border-radius:50%;border:2px solid transparent}.sws button.on{border-color:var(--ink)}
+@media (max-width:820px){
+  header h1{font-size:17px}header select{flex:1 1 160px;max-width:100%}#status{order:9;width:100%}
+  .board{padding:10px}
+  .wk{grid-template-columns:minmax(0,1fr);gap:8px}
+  .wl{padding:6px 2px 0}
+  .day{min-height:0}
+}
+@media print{
+  header,#bar .ul .add,#toast{display:none}body{display:block;overflow:visible}.board{overflow:visible;background:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="hb" id="toStart" href="start.html" data-to="start" title="Tilbage til forsiden">← Start</a>
+  <h1>Sprintplanlægger</h1>
+  <select id="sSel" aria-label="Vælg sprint"></select>
+  <button class="hb" data-act="newSprint">+ Nyt sprint</button>
+  <span class="menu" id="sMenu"><button class="hb" data-act="menu" aria-label="Flere valg for sprintet">⋯</button><div>
+    <button data-act="dup">Dupliker sprintet</button>
+    <button data-act="del">Slet sprintet</button>
+  </div></span>
+  <span class="sp"></span>
+  <span id="status">Gemt i denne browser</span>
+  <button class="hb" data-act="undo" aria-label="Fortryd" title="Fortryd (Ctrl+Z)">↶</button>
+  <button class="hb" data-act="redo" aria-label="Gentag" title="Gentag (Ctrl+Y)">↷</button>
+  <span class="menu" id="eMenu"><button class="hb" data-act="menu">Eksport ▾</button><div>
+    <button data-act="copyTable">Kopiér sprintet som tabel</button>
+    <button data-act="copyJson">Kopiér sprintet som JSON</button>
+    <button data-act="importOpen">Indlæs sprint fra JSON</button>
+  </div></span>
+  <button class="hb ai" data-act="sendOpen" title="Send en undervisers dage til forløbsplanlæggeren">Planlæg dagene →</button>
+</header>
+<div id="bar">
+  <label>Sprint<input class="in" id="sTitel" data-f="titel" placeholder="Navn på sprintet"></label>
+  <label>Første dag<input class="in" type="date" id="sStart" data-f="start"></label>
+  <label>Uger<select class="in" id="sUger" data-f="uger"><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+  <label style="flex:1 1 300px">Undervisere · klik for at fremhæve deres dage<span class="ul" id="ul"></span></label>
+</div>
+<section class="board" id="board" aria-label="Sprintets dage"></section>
+<div id="toast"></div>
+<dialog id="dlg"></dialog>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const FARVER=['#2f6fd6','#2e8b47','#c2417d','#a87f00','#7b4fc9','#1f8a8a','#c0392b','#8a5a2b','#f08a24','#6b6b6b'];
+const DAGE=['Mandag','Tirsdag','Onsdag','Torsdag','Fredag'];
+const MDR=['jan.','feb.','mar.','apr.','maj','jun.','jul.','aug.','sep.','okt.','nov.','dec.'];
+const BLOKKE=[['Blok 1','08.30','10.00'],['Blok 2','10.15','11.45'],['Blok 3','12.15','14.00']];
+/* Netlify-sitet bruger pæne stier; lokalt og på claude.ai bruges filnavnene. */
+const WEB=/^https?:$/.test(location.protocol)&&!/claude|localhost|127\.0\.0\.1/.test(location.hostname);
+const LINK={start:WEB?'/':'start.html',forloeb:WEB?'/forloeb':'index.html',sprint:WEB?'/sprint':'sprint.html'};
+document.querySelectorAll('[data-to]').forEach(a=>a.href=LINK[a.dataset.to]);
+
+/* ---------- Datoer (lokal tid, aldrig toISOString) ---------- */
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parse=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const isoWeek=d=>{const t=new Date(d.getFullYear(),d.getMonth(),d.getDate());t.setDate(t.getDate()+3-((t.getDay()+6)%7));const w1=new Date(t.getFullYear(),0,4);return 1+Math.round(((t-w1)/864e5-3+((w1.getDay()+6)%7))/7)};
+const kort=d=>d.getDate()+'. '+MDR[d.getMonth()];
+const dayDate=(s,i)=>addDays(monday(parse(s.start)||new Date()),Math.floor(i/5)*7+i%5);
+const dagTekst=(s,i)=>{const d=dayDate(s,i);return DAGE[i%5]+' '+kort(d)+' '+d.getFullYear()};
+
+/* ---------- Model ---------- */
+function blankDay(){return {emne:'',u:'',fri:false}}
+function normalize(o){
+ const s={id:String(o.id||uid()),titel:String(o.titel||'Sprint'),start:parse(o.start)?iso(monday(parse(o.start))):iso(monday(new Date())),uger:Math.min(5,Math.max(2,+o.uger||3)),undervisere:[],dage:[]};
+ if(o.eksempel)s.eksempel=true;
+ s.undervisere=(o.undervisere||[]).filter(u=>u&&u.id).map((u,i)=>({id:String(u.id),navn:String(u.navn||'Underviser'),farve:FARVER.includes(u.farve)?u.farve:FARVER[i%FARVER.length]}));
+ const ids=new Set(s.undervisere.map(u=>u.id));
+ s.dage=(o.dage||[]).map(d=>({emne:String(d&&d.emne||''),u:d&&ids.has(d.u)?d.u:'',fri:!!(d&&d.fri)}));
+ while(s.dage.length<25)s.dage.push(blankDay());
+ return s}
+function sample(){
+ const U=[{id:'u1',navn:'Anne',farve:FARVER[0]},{id:'u2',navn:'Bjarne',farve:FARVER[1]},{id:'u3',navn:'Camilla',farve:FARVER[2]}];
+ const E=[['Introduktion til markedet','u1'],['Efterspørgsel','u1'],['Udbud','u2'],['Ligevægt og prisdannelse','u2'],['Opsamling og quiz','u1'],
+  ['Elasticiteter','u3'],['Forbruger- og producentoverskud','u3'],['Markedsformer','u2'],['Monopol','u2'],['',''],
+  ['Statens indgreb: skatter og tilskud','u1'],['Eksternaliteter','u3'],['Case: elmarkedet','u3'],['Repetition','u1'],['Aflevering og fremlæggelser','u2']];
+ const dage=E.map(([emne,u])=>({emne,u,fri:false}));dage[9]={emne:'Studiedag',u:'',fri:true};
+ return normalize({id:uid(),eksempel:true,titel:'Eksempel: Sprint om markeder',start:iso(monday(new Date())),uger:3,undervisere:U,dage})}
+function blank(){return normalize({titel:'Nyt sprint',start:iso(monday(addDays(new Date(),7))),uger:3,undervisere:[],dage:[]})}
+
+/* ---------- Tilstand og gem ---------- */
+let sprints={},cur=null,filter=null,undo=[],redo=[],lastKey='',lastT=0;
+let db=null,dbReady=false,canWrite=true,pend={},writing={},planDb=null;
+const S=()=>sprints[cur];
+function setStatus(t){$('#status').textContent=t}
+function localSave(){const ok=LS.set('usprint.v1',{sprints,cur});if(!db)setStatus(ok?'Gemt i denne browser':'Kunne ikke gemme i browseren')}
+let lsT;function changed(id){clearTimeout(lsT);lsT=setTimeout(localSave,300);if(db&&dbReady&&canWrite&&!sprints[id]?.eksempel){pend[id]=true;setStatus('Gemmer …');clearTimeout(changed['t'+id]);changed['t'+id]=setTimeout(()=>push(id),700)}}
+async function push(id){if(writing[id]){writing[id].again=true;return}const s=sprints[id];if(!s){pend[id]=false;return}writing[id]={};
+ try{const b=clone(s);b.opdateret=Date.now();await db.collection('sprints').doc(id).set(b)}catch(e){if(e&&e.code==='invalid_argument'){canWrite=false;setStatus('Kun læseadgang: ændringer gemmes i denne browser')}else setStatus('Kunne ikke gemme – prøver igen ved næste ændring')}
+ const again=writing[id].again;delete writing[id];if(again)return push(id);pend[id]=false;if(!Object.values(pend).some(Boolean)&&canWrite)setStatus('Gemt · delt med dem, der har adgang til siden')}
+function snap(key){const now=Date.now();if(key&&key===lastKey&&now-lastT<1200){lastT=now;return}lastKey=key||'';lastT=now;undo.push({id:cur,s:JSON.stringify(S())});if(undo.length>150)undo.shift();redo=[]}
+function change(fn,key,rerender=true){snap(key);fn();const s=S();if(s.eksempel)delete s.eksempel;changed(s.id);if(rerender)render()}
+function doUndo(from,to){const h=from.pop();if(!h||!sprints[h.id])return;to.push({id:h.id,s:JSON.stringify(sprints[h.id])});sprints[h.id]=JSON.parse(h.s);cur=h.id;lastKey='';changed(h.id);render()}
+let toastT;function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>e.style.display='none',3200)}
+function isTyping(){const a=document.activeElement;return a&&/INPUT|TEXTAREA/.test(a.tagName)}
+
+async function startDb(){
+ if(!window.claude||!claude.use)return;
+ try{db=await claude.use('db')}catch(e){db=null}
+ if(!db)return;planDb=db;
+ setStatus('Henter sprint …');
+ db.collection('sprints').onSnapshot(q=>{
+  if(q.metadata&&q.metadata.fromCache&&!dbReady)return;
+  const first=!dbReady;dbReady=true;const seen=new Set();let curCh=false;
+  q.docs.forEach(d=>{seen.add(d.id);if(pend[d.id]||writing[d.id])return;const r=normalize({...d.data(),id:d.id});if(sprints[d.id]&&JSON.stringify(sprints[d.id])===JSON.stringify(r))return;if(d.id===cur&&isTyping())return;sprints[d.id]=r;if(d.id===cur)curCh=true});
+  if(first){Object.values(sprints).forEach(s=>{if(!seen.has(s.id)&&!s.eksempel)changed(s.id)});if(!sprints[cur])cur=Object.keys(sprints).find(i=>!sprints[i].eksempel)||Object.keys(sprints)[0]}
+  else Object.keys(sprints).forEach(id=>{if(!seen.has(id)&&!sprints[id].eksempel&&!pend[id]&&!writing[id]){delete sprints[id];if(id===cur)curCh=true}});
+  if(!sprints[cur]){cur=Object.keys(sprints)[0];if(!cur){const n=blank();sprints[n.id]=n;cur=n.id}}
+  if(!Object.values(pend).some(Boolean))setStatus(canWrite?'Gemt · delt med dem, der har adgang til siden':'Kun læseadgang');
+  localSave();if(first||curCh)render();else renderSel();
+ },()=>{db=null;setStatus('Gemt i denne browser')});
+}
+
+/* ---------- Tegning ---------- */
+const uOf=id=>S().undervisere.find(u=>u.id===id);
+const count=id=>S().dage.slice(0,S().uger*5).filter(d=>d.u===id&&!d.fri).length;
+function renderSel(){$('#sSel').innerHTML=Object.values(sprints).map(s=>`<option value="${esc(s.id)}"${s.id===cur?' selected':''}>${esc(s.titel||'Uden navn')}</option>`).join('')}
+function renderBar(){const s=S();
+ if(document.activeElement!==$('#sTitel'))$('#sTitel').value=s.titel;$('#sStart').value=s.start;$('#sUger').value=String(s.uger);
+ const n=s.dage.slice(0,s.uger*5).filter(d=>!d.fri&&!d.u&&d.emne).length;
+ $('#ul').innerHTML=s.undervisere.map(u=>`<button class="chip${filter===u.id?' on':''}" data-act="filter" data-u="${esc(u.id)}" title="Fremhæv ${esc(u.navn)}s dage"><i style="background:${u.farve}"></i>${esc(u.navn)} <small>${count(u.id)} dage</small></button><button class="tb" data-act="editU" data-u="${esc(u.id)}" aria-label="Ret ${esc(u.navn)}">✎</button>`).join('')+(n?`<span class="hint">${n} ${n===1?'dag':'dage'} uden underviser</span>`:'')+`<button class="add" data-act="addU">+ Underviser</button>`}
+function renderBoard(){const s=S(),t=iso(new Date());let h='';
+ for(let w=0;w<s.uger;w++){const d0=dayDate(s,w*5);
+  h+=`<div class="wk"><div class="wl"><b>Uge ${w+1}</b>uge ${isoWeek(d0)} · ${kort(d0)}–${kort(addDays(d0,4))}</div>`;
+  for(let k=0;k<5;k++){const i=w*5+k,d=s.dage[i],dd=dayDate(s,i),u=uOf(d.u);
+   const cls=['day',d.fri?'fri':'',u&&!d.fri?'has':'',filter&&(d.u!==filter||d.fri)?'dim':'',iso(dd)===t?'today':''].filter(Boolean).join(' ');
+   h+=`<article class="${cls}" data-i="${i}" style="${u?'--c:'+u.farve:''}" aria-label="${DAGE[k]} ${kort(dd)}">
+    <div class="dh" draggable="true" title="Træk for at bytte med en anden dag"><span class="grip">⋮⋮</span><span class="d">${DAGE[k].slice(0,3)} ${kort(dd)}</span><button class="tb${d.fri?' act':''}" data-act="fri" aria-pressed="${d.fri}" title="Ingen undervisning denne dag">Fridag</button></div>
+    <textarea data-i="${i}" data-f="emne" rows="2" placeholder="${d.fri?'Fx helligdag eller studiedag':'Emne'}" aria-label="Emne ${DAGE[k]} ${kort(dd)}">${esc(d.emne)}</textarea>
+    ${d.fri?'<span class="tag">Ingen undervisning</span>':`<select data-i="${i}" data-f="u" aria-label="Underviser ${DAGE[k]} ${kort(dd)}"><option value="">Underviser …</option>${s.undervisere.map(x=>`<option value="${esc(x.id)}"${x.id===d.u?' selected':''}>${esc(x.navn)}</option>`).join('')}<option value="+">+ Ny underviser …</option></select>`}
+   </article>`}
+  h+='</div>'}
+ $('#board').innerHTML=h}
+function render(){if(!S())return;renderSel();renderBar();renderBoard()}
+
+/* ---------- Dialoger ---------- */
+const dlg=$('#dlg');
+function openDlg(html){dlg.innerHTML=html;dlg.showModal();const f=dlg.querySelector('input,textarea,select');if(f)f.focus()}
+function uDialog(id,thenDay){const s=S(),u=id?uOf(id):{navn:'',farve:FARVER[s.undervisere.length%FARVER.length]};
+ openDlg(`<h2>${id?'Ret underviser':'Ny underviser'}</h2><label class="hint" for="uNavn">Navn eller initialer</label><input class="in" id="uNavn" style="width:100%" value="${esc(u.navn)}"><p class="hint">Farve</p><div class="sws">${FARVER.map(c=>`<button type="button" data-c="${c}" class="${c===u.farve?'on':''}" style="background:${c}" aria-label="Farve ${c}"></button>`).join('')}</div>
+ <div class="act">${id?'<button class="btn" data-x="uDel" style="margin-right:auto">Slet underviser</button>':''}<button class="btn" data-x="close">Annullér</button><button class="btn pri" data-x="uSave">Gem</button></div>`);
+ dlg.dataset.u=id||'';dlg.dataset.day=thenDay??'';dlg.dataset.c=u.farve}
+function sendDialog(){const s=S();if(!s.undervisere.length){toast('Tilføj først undervisere til sprintet.');return}
+ const pick=filter&&uOf(filter)?filter:s.undervisere.slice().sort((a,b)=>count(b.id)-count(a.id))[0].id;
+ openDlg(`<h2>Planlæg dagene i forløbsplanlæggeren</h2><p class="hint">Vælg en underviser. Deres dage i sprintet bliver til et nyt forløb med dato og emne pr. dag og de tre blokke (08.30–14.00), klar til at fylde ud fra paletten.</p>
+ <select class="in" id="sendU" style="width:100%">${s.undervisere.map(u=>`<option value="${esc(u.id)}"${u.id===pick?' selected':''}>${esc(u.navn)} (${count(u.id)} dage)</option>`).join('')}</select><ul class="dl" id="sendL"></ul>
+ <div class="act"><button class="btn" data-x="close">Luk</button><button class="btn" data-x="sendCopy">Kopiér som forløbs-JSON</button><button class="btn pri" data-x="sendGo">Opret forløb og åbn planlæggeren</button></div>`);
+ sendList()}
+function sendList(){const s=S(),id=$('#sendU').value;const rows=s.dage.slice(0,s.uger*5).map((d,i)=>({d,i})).filter(x=>x.d.u===id&&!x.d.fri);
+ $('#sendL').innerHTML=rows.length?rows.map(x=>`<li><span>${esc(dagTekst(s,x.i))}</span>${esc(x.d.emne||'(intet emne)')}</li>`).join(''):'<li>Ingen dage til denne underviser endnu.</li>'}
+function forloeb(uId){const s=S(),u=uOf(uId);const rows=s.dage.slice(0,s.uger*5).map((d,i)=>({d,i})).filter(x=>x.d.u===uId&&!x.d.fri);
+ return {id:uid(),titel:(s.titel||'Sprint')+' – '+u.navn,beskrivelse:`Dagene fra sprintet »${s.titel}« (${dagTekst(s,0)} til ${dagTekst(s,s.uger*5-1)}) med ${u.navn} som underviser.`,instruktion:'',website:'',typer:[],studieordning:null,laeringsmaal:[],
+  dage:rows.map(x=>({id:uid(),titel:x.d.emne,dato:dagTekst(s,x.i),raadig:285,emner:BLOKKE.map(([t,fra,til])=>({id:uid(),titel:t,fra,til,elementer:[],underemner:[]}))}))}}
+async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch(e){openDlg(`<h2>Kopiér</h2><p class="hint">Markér teksten og kopiér den.</p><textarea readonly>${esc(t)}</textarea><div class="act"><button class="btn" data-x="close">Luk</button></div>`);dlg.querySelector('textarea').select()}}
+async function sendGo(){const id=$('#sendU').value,f=forloeb(id);if(!f.dage.length){toast('Underviseren har ingen dage i sprintet.');return}
+ if(planDb){try{await planDb.collection('forloeb').doc(f.id).set({...f,opdateret:Date.now()});dlg.close();toast('Forløbet er oprettet i planlæggeren.');setTimeout(()=>location.href=LINK.forloeb,600);return}catch(e){}}
+ const st=LS.get('uplan.v1')||{plans:{},cur:null};st.plans=st.plans||{};st.plans[f.id]=f;st.cur=f.id;
+ if(!LS.set('uplan.v1',st)){toast('Kunne ikke gemme i browseren. Brug Kopiér som forløbs-JSON.');return}
+ dlg.close();location.href=LINK.forloeb}
+function table(){const s=S();const L=[s.titel,''];for(let i=0;i<s.uger*5;i++){if(i%5===0)L.push('Uge '+(i/5+1));const d=s.dage[i],u=uOf(d.u);L.push([dagTekst(s,i),d.fri?(d.emne||'Fri')+' (ingen undervisning)':d.emne,d.fri?'':u?u.navn:''].join('\t'))}return L.join('\n')}
+
+/* ---------- Hændelser ---------- */
+$('#sSel').addEventListener('change',e=>{cur=e.target.value;filter=null;undo=[];redo=[];localSave();render()});
+$('#bar').addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;const v=e.target.value;
+ if(f==='titel')change(()=>S().titel=v,'titel',false),renderSel();
+ if(f==='start'&&parse(v))change(()=>S().start=iso(monday(parse(v))));
+ if(f==='uger')change(()=>S().uger=+v)});
+$('#board').addEventListener('input',e=>{const t=e.target;if(t.dataset.f!=='emne')return;const i=+t.dataset.i;change(()=>S().dage[i].emne=t.value,'emne'+i,false);renderBar()});
+$('#board').addEventListener('change',e=>{const t=e.target;if(t.dataset.f!=='u')return;const i=+t.dataset.i;if(t.value==='+'){t.value=S().dage[i].u;uDialog(null,i);return}change(()=>S().dage[i].u=t.value)});
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-act],[data-x],.sws button');
+ if(!e.target.closest('.menu'))document.querySelectorAll('.menu.open').forEach(m=>m.classList.remove('open'));
+ if(!b)return;
+ if(b.matches('.sws button')){dlg.querySelectorAll('.sws button').forEach(x=>x.classList.toggle('on',x===b));dlg.dataset.c=b.dataset.c;return}
+ const a=b.dataset.act,x=b.dataset.x;
+ if(a==='menu'){const m=b.parentElement;const o=m.classList.contains('open');document.querySelectorAll('.menu.open').forEach(q=>q.classList.remove('open'));m.classList.toggle('open',!o);return}
+ if(a)b.closest('.menu')?.classList.remove('open');
+ if(a==='newSprint'){const n=blank();if(S())n.undervisere=clone(S().undervisere);sprints[n.id]=n;cur=n.id;filter=null;changed(n.id);render();$('#sTitel').select();toast('Nyt sprint oprettet med samme undervisere.')}
+ else if(a==='dup'){const n=normalize({...clone(S()),id:uid(),titel:S().titel+' (kopi)'});delete n.eksempel;sprints[n.id]=n;cur=n.id;changed(n.id);render()}
+ else if(a==='del'){openDlg(`<h2>Slet sprintet?</h2><p>»${esc(S().titel)}« slettes for alle, der har adgang.</p><div class="act"><button class="btn" data-x="close">Annullér</button><button class="btn pri" data-x="delOk">Slet</button></div>`)}
+ else if(a==='undo')doUndo(undo,redo);else if(a==='redo')doUndo(redo,undo);
+ else if(a==='fri'){const i=+b.closest('.day').dataset.i;change(()=>{const d=S().dage[i];d.fri=!d.fri})}
+ else if(a==='filter'){filter=filter===b.dataset.u?null:b.dataset.u;render()}
+ else if(a==='addU')uDialog(null);else if(a==='editU')uDialog(b.dataset.u);
+ else if(a==='copyJson')copy(JSON.stringify({sprint:S()},null,1),'Sprintet er kopieret som JSON.');
+ else if(a==='copyTable')copy(table(),'Sprintet er kopieret som tabel (kan sættes ind i et regneark).');
+ else if(a==='importOpen')openDlg(`<h2>Indlæs sprint fra JSON</h2><textarea id="impTxt" placeholder="Sæt JSON ind her"></textarea><div class="act"><button class="btn" data-x="close">Annullér</button><button class="btn pri" data-x="imp">Indlæs</button></div>`);
+ else if(a==='sendOpen')sendDialog();
+ if(x==='close')dlg.close();
+ else if(x==='uSave'){const navn=$('#uNavn').value.trim();if(!navn){$('#uNavn').focus();return}const id=dlg.dataset.u,c=dlg.dataset.c,day=dlg.dataset.day;
+  change(()=>{const s=S();if(id){const u=uOf(id);u.navn=navn;u.farve=c}else{const nid=uid();s.undervisere.push({id:nid,navn,farve:c});if(day!=='')s.dage[+day].u=nid}});dlg.close()}
+ else if(x==='uDel'){const id=dlg.dataset.u;change(()=>{const s=S();s.undervisere=s.undervisere.filter(u=>u.id!==id);s.dage.forEach(d=>{if(d.u===id)d.u=''})});if(filter===id)filter=null;dlg.close();render()}
+ else if(x==='delOk'){const id=cur;delete sprints[id];if(db&&dbReady&&canWrite){try{await db.collection('sprints').doc(id).delete()}catch(e){}}cur=Object.keys(sprints)[0];if(!cur){const n=blank();sprints[n.id]=n;cur=n.id}dlg.close();localSave();render()}
+ else if(x==='imp'){try{const o=JSON.parse($('#impTxt').value);const r=o.sprint||o;if(!Array.isArray(r.dage))throw 0;const n=normalize({...r,id:uid()});delete n.eksempel;sprints[n.id]=n;cur=n.id;changed(n.id);dlg.close();render();toast('Sprintet er indlæst.')}catch(e){toast('Det er ikke et sprint i JSON.')}}
+ else if(x==='sendCopy'){const f=forloeb($('#sendU').value);copy(JSON.stringify({forloeb:f},null,1),'Kopieret. Indsæt i planlæggeren med Eksport › Indlæs forløb fra JSON.')}
+ else if(x==='sendGo')sendGo();
+});
+dlg.addEventListener('change',e=>{if(e.target.id==='sendU')sendList()});
+dlg.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='uNavn'){e.preventDefault();dlg.querySelector('[data-x=uSave]').click()}});
+document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||isTyping()&&e.target.closest('dialog'))return;const k=e.key.toLowerCase();
+ if(k==='z'&&!e.shiftKey&&!isTyping()){e.preventDefault();doUndo(undo,redo)}else if((k==='y'||k==='z'&&e.shiftKey)&&!isTyping()){e.preventDefault();doUndo(redo,undo)}});
+/* Træk en dag oven på en anden for at bytte indhold */
+let dragI=null;
+$('#board').addEventListener('dragstart',e=>{const d=e.target.closest('.day');if(!d)return;dragI=+d.dataset.i;e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',String(dragI))}catch(_){}});
+$('#board').addEventListener('dragover',e=>{const d=e.target.closest('.day');if(dragI===null||!d)return;e.preventDefault();document.querySelectorAll('.day.over').forEach(x=>x!==d&&x.classList.remove('over'));d.classList.add('over')});
+$('#board').addEventListener('dragleave',e=>{const d=e.target.closest('.day');if(d&&!d.contains(e.relatedTarget))d.classList.remove('over')});
+$('#board').addEventListener('drop',e=>{const d=e.target.closest('.day');if(dragI===null||!d)return;e.preventDefault();const j=+d.dataset.i,i=dragI;dragI=null;if(i===j){render();return}change(()=>{const a=S().dage;[a[i],a[j]]=[a[j],a[i]]});toast('Dagene er byttet. Ctrl+Z fortryder.')});
+$('#board').addEventListener('dragend',()=>{dragI=null;document.querySelectorAll('.day.over').forEach(x=>x.classList.remove('over'))});
+
+/* ---------- Start ---------- */
+const saved=LS.get('usprint.v1');
+if(saved&&saved.sprints&&Object.keys(saved.sprints).length){Object.values(saved.sprints).forEach(s=>{const n=normalize(s);sprints[n.id]=n});cur=sprints[saved.cur]?saved.cur:Object.keys(sprints)[0]}
+else{const s=sample();sprints[s.id]=s;cur=s.id}
+addEventListener('pagehide',()=>{clearTimeout(lsT);localSave()});
+render();startDb();
+window.__sprint={S,sprints:()=>sprints,forloeb,uOf};
+}
+</script>
+</body>
+</html>

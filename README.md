@@ -42,6 +42,16 @@ Knappen **✦ Byg website med AI** laver en byggeinstruks i Markdown til Claude,
 
 På claude.ai gemmes forløbene i artifactens database (capability `db`): samlingen `forloeb` (ét dokument pr. forløb) og `kilder` (studieordningens tekst). Alle, siden er delt med, kan se forløbene, og dem med Contributor-adgang eller mere kan rette. Uden databasen, fx når filen åbnes lokalt, gemmes alt i browseren (`localStorage`).
 
+## Forside og sprintplanlægger
+
+- **`start.html`** er forsiden: man vælger *Sprint* eller *Forløb*, og hvert whiteboard har en kort introduktion. Den viser også, hvordan de to hænger sammen, og dagens tre blokke (08.30–14.00).
+- **`sprint.html`** er whiteboardet til den overordnede plan for et sprint på 2–5 uger. Ugerne står som rækker med én post-it pr. dag (mandag–fredag): dato, emne og underviser. Undervisere får hver sin farve, og et klik på en underviser fremhæver deres dage. En dag kan markeres som fridag, og to dage byttes ved at trække den ene oven på den anden. Fortryd med Ctrl+Z. Eksport: kopiér som tabel eller JSON, og indlæs fra JSON.
+- **Planlæg dagene →** laver et nyt forløb i planlæggeren med én undervisers dage (dato, emne og blokkene 1–3). På claude.ai skrives det i samme database (`forloeb`), ellers i browserens lager; det kan også kopieres som JSON og indlæses i planlæggeren.
+- Sprintene gemmes i databasen (samlingen `sprints`) på claude.ai og ellers i browseren (`usprint.v1`).
+- På Netlify sender `_redirects` forsiden `/` til `start.html`; planlæggeren ligger på `/forloeb` og sprintet på `/sprint`.
+
+Test: `node tests/sprint.cjs`.
+
 ## Udvikling
 
 ```bash
