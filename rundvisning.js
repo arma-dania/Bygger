@@ -10,9 +10,9 @@ const TRIN=[
  {s:['#sv .dh','#sv'],h:'En kolonne pr. dag',p:'Hver dag har dato og tre blokke: blok 1 og 3 med underviser og blok 2, hvor de studerende arbejder selv. Klik på dagen for at rette dato, tid og formål.'},
  {s:['#sv .emh','#sv'],h:'Blokke og emner',p:'Hver blok er et emne med tider (Fra og Til). Klik på det for at rette titel og tid, eller tilføje underemner.'},
  {s:['#pal'],h:'Træk elementer ind',p:'Paletten har de didaktiske elementer: formidling, aktiviteter, refleksion, værktøjer og opsamling. Træk dem ind under en blok, eller klik for at tilføje.'},
- {s:['#sv .dh + .fold','#sv .fold','#sv'],h:'Fold en dag sammen',p:'Klik på « ved en dag eller ved Grundlag for at folde kolonnen sammen, så du får overblik. Klik på den smalle kolonne for at folde den ud igen.'},
+ {s:['#sv .mdl + .fold','#sv .fold:not(.mdl)','#sv'],h:'Fold en dag sammen',p:'Klik på « ved en dag eller ved Grundlag for at folde kolonnen sammen, så du får overblik. Klik på den smalle kolonne for at folde den ud igen.'},
  {s:['[data-act=foldAll]'],h:'Fold alle dage',p:'Fold alle dage sammen eller ud på én gang.'},
- {s:['#insp [data-act=moodle]','#sv .dh','#sv'],h:'Agenda til Moodle',p:'Klik på en dag, og vælg "Kopiér dagens agenda til Moodle" i panelet. Koden med formål og agenda sættes ind i Moodles HTML-visning.'},
+ {s:['#sv .mdl','#insp [data-act=moodle]','#sv .dh','#sv'],h:'Agenda til Moodle',p:'Klik på M ved dagens overskrift (eller på dagen og "Kopiér dagens agenda til Moodle" i panelet). Koden med formål og agenda sættes ind i Moodles HTML-visning.'},
  {s:['header [data-act=aiReview]'],h:'Vurdér didaktikken',p:'Få forløbet vurderet ud fra fem didaktiske kriterier, med forslag du kan godkende eller fortryde.'},
  {s:['header [data-act=aiOpen]'],h:'Byg website med AI',p:'Lav en byggeinstruks, som du sætter ind i Claude, Gemini, Copilot eller ChatGPT, så forløbet bliver til et website.'},
  {s:['#status'],h:'Det gemmes af sig selv',p:'Alt gemmes automatisk. Fortryd med ↶ eller Ctrl+Z. God planlægning!'}
