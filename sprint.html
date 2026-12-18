@@ -48,7 +48,10 @@ header select:hover,header .hb:hover{border-color:var(--ink)}
 .wl{padding:10px 4px;font-size:13px;color:var(--mut)}.wl b{display:block;font-size:16px;color:var(--ink)}
 .day{position:relative;background:var(--pan);border:1px solid var(--line);border-radius:18px;padding:8px 8px 8px;box-shadow:0 4px 14px #0000000b;min-height:132px;display:flex;flex-direction:column;gap:6px}
 .spor{display:flex;flex-direction:column;gap:5px;border-left:6px solid var(--c,var(--line));border-radius:12px;padding:6px 8px;background:var(--soft)}
-.spor.has{background:color-mix(in srgb,var(--c) 15%,var(--pan))}.spor.dim{opacity:.35}
+.spor.has{background:color-mix(in srgb,var(--c) 15%,var(--pan))}
+.spor[style*="--c2"]{border-image:linear-gradient(var(--c) 50%,var(--c2) 50%) 1;border-image-width:0 0 0 6px}
+.spor select.u2{font-size:13px;min-height:30px;padding:3px 8px}
+.tb.plus{align-self:flex-start;font-size:12.5px}.spor.dim{opacity:.35}
 .lk{font-size:11.5px;font-weight:600;color:var(--mut)}
 .day.fri{background:repeating-linear-gradient(135deg,var(--soft) 0 8px,var(--pan) 8px 16px)}
 .day.dim{opacity:.32}
@@ -162,11 +165,13 @@ function normalize(o){
  const ids=new Set(s.undervisere.map(u=>u.id)),L0=s.lokationer[0].id;
  s.dage=(o.dage||[]).map(d=>{d=d||{};const n={fri:!!d.fri,spor:{}};
   const src=d.spor&&typeof d.spor==='object'?d.spor:(d.emne||d.u?{[L0]:{emne:d.emne,u:d.u}}:{});
-  Object.entries(src).forEach(([k,v])=>{if(v&&(v.emne||v.u))n.spor[k]={emne:String(v.emne||''),u:ids.has(v.u)?v.u:''}});return n});
+  Object.entries(src).forEach(([k,v])=>{if(v&&(v.emne||v.u||v.u2)){const o={emne:String(v.emne||''),u:ids.has(v.u)?v.u:''};if(ids.has(v.u2)&&v.u2!==o.u)o.u2=v.u2;if(!o.u&&o.u2){o.u=o.u2;delete o.u2}n.spor[k]=o}});return n});
  while(s.dage.length<25)s.dage.push(blankDay());
  return s}
 const sp=(d,l)=>d.spor[l]||{emne:'',u:''};
-const spSet=(d,l,k,v)=>{d.spor[l]=d.spor[l]||{emne:'',u:''};d.spor[l][k]=v;if(!d.spor[l].emne&&!d.spor[l].u)delete d.spor[l]};
+const spSet=(d,l,k,v)=>{const x=d.spor[l]=d.spor[l]||{emne:'',u:''};if(v)x[k]=v;else if(k==='u2')delete x.u2;else x[k]='';if(!x.u&&x.u2){x.u=x.u2;delete x.u2}if(x.u2===x.u)delete x.u2;if(!x.emne&&!x.u)delete d.spor[l]};
+/* Et spor kan have to undervisere: u og medunderviseren u2. */
+const has=(x,id)=>x.u===id||x.u2===id;
 function sample(){
  const U=holdU();
  const E=['Introduktion til markedet','Efterspørgsel','Udbud','Ligevægt og prisdannelse','Opsamling og quiz','Elasticiteter','Forbruger- og producentoverskud','Markedsformer','Monopol','Studiedag','Statens indgreb: skatter og tilskud','Eksternaliteter','Case: elmarkedet','Repetition','Aflevering og fremlæggelser'];
@@ -176,7 +181,7 @@ function sample(){
 function blank(){return normalize({titel:'Nyt sprint',start:iso(monday(addDays(new Date(),7))),uger:3,lokationer:LOK0,undervisere:holdU(),dage:[]})}
 
 /* ---------- Tilstand og gem ---------- */
-let sprints={},cur=null,filter=null,skjul=new Set(),undo=[],redo=[],lastKey='',lastT=0;
+let sprints={},cur=null,filter=null,skjul=new Set(),vis2=new Set(),undo=[],redo=[],lastKey='',lastT=0;
 let db=null,dbReady=false,canWrite=true,pend={},writing={},planDb=null;
 const S=()=>sprints[cur];
 function setStatus(t){$('#status').textContent=t}
@@ -213,8 +218,8 @@ const uOf=id=>S().undervisere.find(u=>u.id===id);
 const lOf=id=>S().lokationer.find(l=>l.id===id);
 const visL=()=>{const L=S().lokationer.filter(l=>!skjul.has(l.id));return L.length?L:S().lokationer};
 /* Alle undervisningsspor i sprintet: {i,l,emne,u} */
-const spor=()=>{const s=S(),out=[];s.dage.slice(0,s.uger*5).forEach((d,i)=>{if(d.fri)return;s.lokationer.forEach(l=>{const x=sp(d,l.id);out.push({i,l:l.id,emne:x.emne,u:x.u})})});return out};
-const count=id=>spor().filter(x=>x.u===id).length;
+const spor=()=>{const s=S(),out=[];s.dage.slice(0,s.uger*5).forEach((d,i)=>{if(d.fri)return;s.lokationer.forEach(l=>{const x=sp(d,l.id);out.push({i,l:l.id,emne:x.emne,u:x.u,u2:x.u2||''})})});return out};
+const count=id=>spor().filter(x=>has(x,id)).length;
 function renderSel(){$('#sSel').innerHTML=Object.values(sprints).map(s=>`<option value="${esc(s.id)}"${s.id===cur?' selected':''}>${esc(s.titel||'Uden navn')}</option>`).join('')}
 function renderBar(){const s=S();
  if(document.activeElement!==$('#sTitel'))$('#sTitel').value=s.titel;$('#sStart').value=s.start;$('#sUger').value=String(s.uger);
@@ -225,15 +230,15 @@ function renderBoard(){const s=S(),t=iso(new Date()),L=visL(),many=s.lokationer.
  for(let w=0;w<s.uger;w++){const d0=dayDate(s,w*5);
   h+=`<div class="wk"><div class="wl"><b>Uge ${w+1}</b>uge ${isoWeek(d0)} · ${kort(d0)}–${kort(addDays(d0,4))}</div>`;
   for(let k=0;k<5;k++){const i=w*5+k,d=s.dage[i],dd=dayDate(s,i),dn=DAGE[k]+' '+kort(dd);
-   const hit=filter&&!d.fri&&L.some(l=>sp(d,l.id).u===filter);
+   const hit=filter&&!d.fri&&L.some(l=>has(sp(d,l.id),filter));
    const cls=['day',d.fri?'fri':'',filter&&!hit?'dim':'',iso(dd)===t?'today':''].filter(Boolean).join(' ');
    h+=`<article class="${cls}" data-i="${i}" aria-label="${dn}">
     <div class="dh" draggable="true" title="Træk for at bytte med en anden dag"><span class="grip">⋮⋮</span><span class="d">${DAGE[k].slice(0,3)} ${kort(dd)}</span><button class="tb${d.fri?' act':''}" data-act="fri" aria-pressed="${d.fri}" title="Ingen undervisning denne dag">Fridag</button></div>`;
    if(d.fri){const l0=s.lokationer[0].id;h+=`<textarea data-i="${i}" data-l="${esc(l0)}" data-f="emne" rows="2" placeholder="Fx helligdag eller studiedag" aria-label="Fridag ${dn}">${esc(sp(d,l0).emne)}</textarea><span class="tag">Ingen undervisning</span>`}
    else for(const l of L){const x=sp(d,l.id),u=uOf(x.u),lab=(many?l.navn+' ':'')+dn;
-    h+=`<div class="spor${u?' has':''}${filter&&x.u!==filter?' dim':''}" style="${u?'--c:'+u.farve:''}">${many?`<span class="lk">${esc(l.navn)}</span>`:''}
+    h+=`<div class="spor${u?' has':''}${filter&&!has(x,filter)?' dim':''}" style="${u?'--c:'+u.farve:''}${uOf(x.u2)?';--c2:'+uOf(x.u2).farve:''}">${many?`<span class="lk">${esc(l.navn)}</span>`:''}
      <textarea data-i="${i}" data-l="${esc(l.id)}" data-f="emne" rows="2" placeholder="Emne" aria-label="Emne ${esc(lab)}">${esc(x.emne)}</textarea>
-     <select data-i="${i}" data-l="${esc(l.id)}" data-f="u" aria-label="Underviser ${esc(lab)}"><option value="">Underviser …</option>${s.undervisere.map(y=>`<option value="${esc(y.id)}"${y.id===x.u?' selected':''}>${esc(y.navn)}</option>`).join('')}<option value="+">+ Ny underviser …</option></select></div>`}
+     <select data-i="${i}" data-l="${esc(l.id)}" data-f="u" aria-label="Underviser ${esc(lab)}"><option value="">Underviser …</option>${s.undervisere.map(y=>`<option value="${esc(y.id)}"${y.id===x.u?' selected':''}>${esc(y.navn)}</option>`).join('')}<option value="+">+ Ny underviser …</option></select>${x.u?(x.u2||vis2.has(i+'|'+l.id)?`<select class="u2" data-i="${i}" data-l="${esc(l.id)}" data-f="u2" aria-label="Medunderviser ${esc(lab)}"><option value="">Ingen medunderviser</option>${s.undervisere.filter(y=>y.id!==x.u).map(y=>`<option value="${esc(y.id)}"${y.id===x.u2?' selected':''}>${esc(y.navn)}</option>`).join('')}<option value="+">+ Ny underviser …</option></select>`:`<button class="tb plus" data-act="addU2" data-i="${i}" data-l="${esc(l.id)}">+ Underviser 2</button>`):''}</div>`}
    h+='</article>'}
   h+='</div>'}
  $('#board').innerHTML=h}
@@ -245,7 +250,7 @@ function openDlg(html){dlg.innerHTML=html;dlg.showModal();const f=dlg.querySelec
 function uDialog(id,thenDay){const s=S(),u=id?uOf(id):{navn:'',farve:FARVER[s.undervisere.length%FARVER.length]};
  openDlg(`<h2>${id?'Ret underviser':'Ny underviser'}</h2><label class="hint" for="uNavn">Navn eller initialer</label><input class="in" id="uNavn" style="width:100%" value="${esc(u.navn)}"><p class="hint">Farve</p><div class="sws">${FARVER.map(c=>`<button type="button" data-c="${c}" class="${c===u.farve?'on':''}" style="background:${c}" aria-label="Farve ${c}"></button>`).join('')}</div>
  <div class="act">${id?'<button class="btn" data-x="uDel" style="margin-right:auto">Slet underviser</button>':''}<button class="btn" data-x="close">Annullér</button><button class="btn pri" data-x="uSave">Gem</button></div>`);
- dlg.dataset.u=id||'';dlg.dataset.day=thenDay?thenDay.i:'';dlg.dataset.l=thenDay?thenDay.l:'';dlg.dataset.c=u.farve}
+ dlg.dataset.u=id||'';dlg.dataset.day=thenDay?thenDay.i:'';dlg.dataset.l=thenDay?thenDay.l:'';dlg.dataset.k=thenDay&&thenDay.k||'u';dlg.dataset.c=u.farve}
 function lDialog(id){const l=id?lOf(id):{navn:''};
  openDlg(`<h2>${id?'Ret lokation':'Ny lokation'}</h2><label class="hint" for="lNavn">Navn</label><input class="in" id="lNavn" style="width:100%" value="${esc(l.navn)}"><p class="hint">Hver lokation får sit eget spor på hver dag med emne og underviser.</p>
  <div class="act">${id&&S().lokationer.length>1?'<button class="btn" data-x="lDel" style="margin-right:auto">Slet lokation</button>':''}<button class="btn" data-x="close">Annullér</button><button class="btn pri" data-x="lSave">Gem</button></div>`);
@@ -256,13 +261,14 @@ function sendDialog(){const s=S();if(!s.undervisere.length){toast('Tilføj førs
  <select class="in" id="sendU" style="width:100%">${s.undervisere.map(u=>`<option value="${esc(u.id)}"${u.id===pick?' selected':''}>${esc(u.navn)} (${count(u.id)} dage)</option>`).join('')}</select><ul class="dl" id="sendL"></ul>
  <div class="act"><button class="btn" data-x="close">Luk</button><button class="btn" data-x="sendCopy">Kopiér som forløbs-JSON</button><button class="btn pri" data-x="sendGo">Opret forløb og åbn planlæggeren</button></div>`);
  sendList()}
-const mine=uId=>spor().filter(x=>x.u===uId);
+const mine=uId=>spor().filter(x=>has(x,uId));
 const sporTekst=x=>S().lokationer.length>1?(x.emne||'(intet emne)')+' · '+(lOf(x.l)?.navn||''):(x.emne||'(intet emne)');
-function sendList(){const s=S(),rows=mine($('#sendU').value);
- $('#sendL').innerHTML=rows.length?rows.map(x=>`<li><span>${esc(dagTekst(s,x.i))}</span>${esc(sporTekst(x))}</li>`).join(''):'<li>Ingen dage til denne underviser endnu.</li>'}
+const med=(x,id)=>{const o=uOf(x.u===id?x.u2:x.u);return o?' · sammen med '+o.navn:''};
+function sendList(){const s=S(),id=$('#sendU').value,rows=mine(id);
+ $('#sendL').innerHTML=rows.length?rows.map(x=>`<li><span>${esc(dagTekst(s,x.i))}</span>${esc(sporTekst(x)+med(x,id))}</li>`).join(''):'<li>Ingen dage til denne underviser endnu.</li>'}
 function forloeb(uId){const s=S(),u=uOf(uId),rows=mine(uId),many=s.lokationer.length>1;
  return {id:uid(),titel:(s.titel||'Sprint')+' – '+u.navn,beskrivelse:`Dagene fra sprintet »${s.titel}« (${dagTekst(s,0)} til ${dagTekst(s,s.uger*5-1)}) med ${u.navn} som underviser.`,instruktion:'',website:'',typer:[],studieordning:null,laeringsmaal:[],
-  dage:rows.map(x=>({id:uid(),titel:x.emne,dato:dagTekst(s,x.i)+(many?' · '+(lOf(x.l)?.navn||''):''),raadig:285,emner:BLOKKE.map(([t,fra,til])=>({id:uid(),titel:t,fra,til,elementer:[],underemner:[]}))}))}}
+  dage:rows.map(x=>({id:uid(),titel:x.emne,dato:dagTekst(s,x.i)+(many?' · '+(lOf(x.l)?.navn||''):'')+med(x,uId),raadig:285,emner:BLOKKE.map(([t,fra,til])=>({id:uid(),titel:t,fra,til,elementer:[],underemner:[]}))}))}}
 async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch(e){openDlg(`<h2>Kopiér</h2><p class="hint">Markér teksten og kopiér den.</p><textarea readonly>${esc(t)}</textarea><div class="act"><button class="btn" data-x="close">Luk</button></div>`);dlg.querySelector('textarea').select()}}
 async function sendGo(){const id=$('#sendU').value,f=forloeb(id);if(!f.dage.length){toast('Underviseren har ingen dage i sprintet.');return}
  if(planDb){try{await planDb.collection('forloeb').doc(f.id).set({...f,opdateret:Date.now()});dlg.close();toast('Forløbet er oprettet i planlæggeren.');setTimeout(()=>location.href=LINK.forloeb,600);return}catch(e){}}
@@ -271,7 +277,7 @@ async function sendGo(){const id=$('#sendU').value,f=forloeb(id);if(!f.dage.leng
  dlg.close();location.href=LINK.forloeb}
 function table(){const s=S(),L=s.lokationer;const out=[s.titel,'',['Dag',...L.flatMap(l=>[l.navn+': emne',l.navn+': underviser'])].join('\t')];
  for(let i=0;i<s.uger*5;i++){if(i%5===0)out.push('Uge '+(i/5+1));const d=s.dage[i];
-  out.push([dagTekst(s,i),...(d.fri?[(sp(d,L[0].id).emne||'Fri')+' (ingen undervisning)']:L.flatMap(l=>{const x=sp(d,l.id);return [x.emne,uOf(x.u)?.navn||'']}))].join('\t'))}
+  out.push([dagTekst(s,i),...(d.fri?[(sp(d,L[0].id).emne||'Fri')+' (ingen undervisning)']:L.flatMap(l=>{const x=sp(d,l.id);return [x.emne,[uOf(x.u)?.navn,uOf(x.u2)?.navn].filter(Boolean).join(' og ')]}))].join('\t'))}
  return out.join('\n')}
 
 /* ---------- Hændelser ---------- */
@@ -281,7 +287,7 @@ $('#bar').addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;c
  if(f==='start'&&parse(v))change(()=>S().start=iso(monday(parse(v))));
  if(f==='uger')change(()=>S().uger=+v)});
 $('#board').addEventListener('input',e=>{const t=e.target;if(t.dataset.f!=='emne')return;const i=+t.dataset.i,l=t.dataset.l;change(()=>spSet(S().dage[i],l,'emne',t.value),'emne'+i+l,false);renderBar()});
-$('#board').addEventListener('change',e=>{const t=e.target;if(t.dataset.f!=='u')return;const i=+t.dataset.i,l=t.dataset.l;if(t.value==='+'){t.value=sp(S().dage[i],l).u;uDialog(null,{i,l});return}change(()=>spSet(S().dage[i],l,'u',t.value))});
+$('#board').addEventListener('change',e=>{const t=e.target,k=t.dataset.f;if(k!=='u'&&k!=='u2')return;const i=+t.dataset.i,l=t.dataset.l;if(t.value==='+'){t.value=sp(S().dage[i],l)[k]||'';uDialog(null,{i,l,k});return}if(k==='u2'&&!t.value)vis2.delete(i+'|'+l);change(()=>spSet(S().dage[i],l,k,t.value))});
 document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-act],[data-x],.sws button');
  if(!e.target.closest('.menu'))document.querySelectorAll('.menu.open').forEach(m=>m.classList.remove('open'));
@@ -297,6 +303,7 @@ document.addEventListener('click',async e=>{
  else if(a==='fri'){const i=+b.closest('.day').dataset.i;change(()=>{const d=S().dage[i];d.fri=!d.fri})}
  else if(a==='filter'){filter=filter===b.dataset.u?null:b.dataset.u;render()}
  else if(a==='hold'){const mangler=HOLD.filter(n=>!S().undervisere.some(u=>u.navn===n));if(!mangler.length){toast('Alle holdets undervisere er med.');return}change(()=>{const s=S();mangler.forEach(navn=>s.undervisere.push({id:'h'+uid(),navn,farve:FARVER[s.undervisere.length%FARVER.length]}))});toast(mangler.length+' undervisere tilføjet.')}
+ else if(a==='addU2'){vis2.add(b.dataset.i+'|'+b.dataset.l);renderBoard();const q=document.querySelector(`select[data-f=u2][data-i="${b.dataset.i}"][data-l="${b.dataset.l}"]`);if(q)q.focus()}
  else if(a==='lok'){const id=b.dataset.l;if(skjul.has(id))skjul.delete(id);else if(S().lokationer.filter(l=>!skjul.has(l.id)).length>1)skjul.add(id);else toast('Mindst én lokation skal vises.');render()}
  else if(a==='addL')lDialog(null);else if(a==='editL')lDialog(b.dataset.l);
  else if(a==='addU')uDialog(null);else if(a==='editU')uDialog(b.dataset.u);
@@ -306,8 +313,8 @@ document.addEventListener('click',async e=>{
  else if(a==='sendOpen')sendDialog();
  if(x==='close')dlg.close();
  else if(x==='uSave'){const navn=$('#uNavn').value.trim();if(!navn){$('#uNavn').focus();return}const id=dlg.dataset.u,c=dlg.dataset.c,day=dlg.dataset.day,dl=dlg.dataset.l;
-  change(()=>{const s=S();if(id){const u=uOf(id);u.navn=navn;u.farve=c}else{const nid=uid();s.undervisere.push({id:nid,navn,farve:c});if(day!=='')spSet(s.dage[+day],dl,'u',nid)}});dlg.close()}
- else if(x==='uDel'){const id=dlg.dataset.u;change(()=>{const s=S();s.undervisere=s.undervisere.filter(u=>u.id!==id);s.dage.forEach(d=>Object.keys(d.spor).forEach(k=>{if(d.spor[k].u===id)spSet(d,k,'u','')}))});if(filter===id)filter=null;dlg.close();render()}
+  change(()=>{const s=S();if(id){const u=uOf(id);u.navn=navn;u.farve=c}else{const nid=uid();s.undervisere.push({id:nid,navn,farve:c});if(day!=='')spSet(s.dage[+day],dl,dlg.dataset.k||'u',nid)}});dlg.close()}
+ else if(x==='uDel'){const id=dlg.dataset.u;change(()=>{const s=S();s.undervisere=s.undervisere.filter(u=>u.id!==id);s.dage.forEach(d=>Object.keys(d.spor).forEach(k=>{if(d.spor[k].u2===id)spSet(d,k,'u2','');if(d.spor[k]&&d.spor[k].u===id)spSet(d,k,'u','')}))});if(filter===id)filter=null;dlg.close();render()}
  else if(x==='lSave'){const navn=$('#lNavn').value.trim();if(!navn){$('#lNavn').focus();return}const id=dlg.dataset.l;change(()=>{const s=S();if(id)lOf(id).navn=navn;else s.lokationer.push({id:'l'+uid(),navn})});dlg.close()}
  else if(x==='lDel'){const id=dlg.dataset.l;change(()=>{const s=S();s.lokationer=s.lokationer.filter(l=>l.id!==id);s.dage.forEach(d=>delete d.spor[id])});skjul.delete(id);dlg.close();toast('Lokationen er slettet. Ctrl+Z fortryder.')}
  else if(x==='delOk'){const id=cur;delete sprints[id];if(db&&dbReady&&canWrite){try{await db.collection('sprints').doc(id).delete()}catch(e){}}cur=Object.keys(sprints)[0];if(!cur){const n=blank();sprints[n.id]=n;cur=n.id}dlg.close();localSave();render()}

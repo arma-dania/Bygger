@@ -25,11 +25,16 @@ let fail=0;const ok=(name,v)=>{console.log((v?'OK  ':'FEJL')+' '+name);if(!v)fai
  ok('underviser skiftet i Randers',await p.evaluate(()=>__sprint.S().dage[1].spor.randers.u)==='h2');
  await p.selectOption('.day[data-i="4"] select[data-l=horsens]','+');await p.fill('#uNavn','Erik');await p.click('[data-x=uSave]');await p.waitForTimeout(100);
  ok('ny underviser sat på sporet',await p.evaluate(()=>__sprint.uOf(__sprint.S().dage[4].spor.horsens.u)?.navn)==='Erik');
+ await p.click('.day[data-i="1"] [data-act=addU2][data-l=randers]');await p.selectOption('.day[data-i="1"] select[data-f=u2][data-l=randers]','h4');
+ ok('to undervisere på et spor',await p.evaluate(()=>{const x=__sprint.S().dage[1].spor.randers;return x.u==='h2'&&x.u2==='h4'}));
+ ok('medunderviseren tælles med',/Arne\s*3 dage/.test(await p.textContent('.chip[data-u=h4]')));
+ await p.selectOption('.day[data-i="1"] select[data-f=u2][data-l=randers]','');ok('medunderviser fjernet',await p.evaluate(()=>!('u2' in __sprint.S().dage[1].spor.randers)));
+ await p.click('.day[data-i="1"] [data-act=addU2][data-l=randers]');await p.selectOption('.day[data-i="1"] select[data-f=u2][data-l=randers]','h1');
  await p.click('.chip[data-l=horsens]');ok('kun Randers vises',(await p.$$('.day[data-i="0"] .spor')).length===1);await p.click('.chip[data-l=horsens]');
  await p.click('.day[data-i="2"] [data-act=fri]');ok('fri markeret',await p.evaluate(()=>__sprint.S().dage[2].fri));
  await p.keyboard.press('Control+z');ok('fortryd fjerner fri',!(await p.evaluate(()=>__sprint.S().dage[2].fri)));
  const a0=await p.evaluate(()=>JSON.stringify(__sprint.S().dage[0])),a5=await p.evaluate(()=>JSON.stringify(__sprint.S().dage[5]));
- await p.dragAndDrop('.day[data-i="0"] .dh','.day[data-i="5"]');await p.waitForTimeout(100);
+ await p.dragAndDrop('.day[data-i="0"] .dh','.day[data-i="5"]',{targetPosition:{x:60,y:12}});await p.waitForTimeout(100);
  ok('dage byttet ved træk',await p.evaluate(()=>JSON.stringify(__sprint.S().dage[0]))===a5&&await p.evaluate(()=>JSON.stringify(__sprint.S().dage[5]))===a0);
  await p.selectOption('#sUger','4');ok('4 uger = 20 dage',(await p.$$('.day')).length===20);
  await p.fill('#sStart','2027-01-06');ok('start rykkes til mandag',await p.evaluate(()=>__sprint.S().start)==='2027-01-04');
