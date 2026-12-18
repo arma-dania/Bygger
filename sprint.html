@@ -89,12 +89,28 @@ dialog textarea{width:100%;min-height:220px;font:13px/1.45 ui-monospace,Menlo,Co
 @media print{
   header,#bar .ul .add,#toast{display:none}body{display:block;overflow:visible}.board{overflow:visible;background:none}
 }
+
+/* Rundvisning */
+#tourBtn{background:light-dark(#fbd3cc,#3a2220);border-color:light-dark(#f4b8ad,#5a302b);font-weight:600}
+#tourBtn.ny{animation:tp 1.6s ease-in-out 4}
+@keyframes tp{50%{box-shadow:0 0 0 6px light-dark(#f4b8ad88,#5a302b88)}}
+#tourHul{position:fixed;z-index:90;border-radius:14px;box-shadow:0 0 0 9999px rgba(20,22,28,.5);pointer-events:none;transition:all .28s ease}
+#tourBox{position:fixed;z-index:91;width:min(340px,calc(100vw - 24px));background:var(--pan);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:16px 18px 14px;box-shadow:0 18px 40px rgba(0,0,0,.25);transition:top .28s ease,left .28s ease;font-size:15px;line-height:1.45}
+#tourBox h4{margin:0 0 4px;font-size:16px}
+#tourBox p{margin:0}
+#tourBox .tn{display:flex;align-items:center;gap:8px;margin-top:12px}
+#tourBox .tn span{flex:1;font-size:13px;color:var(--mut)}
+#tourBox button{font:inherit;font-size:14px;border-radius:11px;border:1px solid var(--line);background:var(--soft);color:var(--ink);padding:6px 12px;cursor:pointer}
+#tourBox button.pri{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:600}
+#tourBox .x{position:absolute;top:8px;right:8px;border:0;background:none;padding:4px 8px;color:var(--mut)}
+#tourBox .pr{height:4px;border-radius:2px;background:var(--soft);margin-top:10px;overflow:hidden}#tourBox .pr i{display:block;height:100%;background:var(--acc);transition:width .28s}
 </style>
 </head>
 <body>
 <header>
   <a class="hb" id="toStart" href="start.html" data-to="start" title="Tilbage til forsiden">← Start</a>
   <h1>Sprintplanlægger</h1>
+  <button class="hb" id="tourBtn" type="button" title="En kort rundvisning på under et minut">▶ Vis mig hvordan</button>
   <select id="sSel" aria-label="Vælg sprint"></select>
   <button class="hb" data-act="newSprint">+ Nyt sprint</button>
   <span class="menu" id="sMenu"><button class="hb" data-act="menu" aria-label="Flere valg for sprintet">⋯</button><div>
@@ -341,6 +357,45 @@ else{const s=sample();sprints[s.id]=s;cur=s.id}
 addEventListener('pagehide',()=>{clearTimeout(lsT);localSave()});
 render();startDb();
 window.__sprint={S,sprints:()=>sprints,forloeb,uOf,sp};
+}
+</script>
+
+<script>
+/* Rundvisning: en kort guidet tur gennem sprintplanlæggeren */
+{
+const TRIN=[
+ {s:'#sTitel',h:'1. Giv sprintet et navn',p:'Skriv fx emnet eller holdets navn, så du kan finde sprintet igen.'},
+ {s:'#sStart',h:'2. Vælg første dag',p:'Vælg den dato, sprintet starter. Den rykkes til mandag i samme uge.'},
+ {s:'#sUger',h:'3. Vælg antal uger',p:'Et sprint varer 2–5 uger. Tavlen får en række pr. uge.'},
+ {s:'#ll',h:'4. Lokationer',p:'Hver dag har et spor for Randers og et for Horsens. Klik på en by for at skjule eller vise den.'},
+ {s:'#ul',h:'5. Undervisere',p:'Holdets undervisere er klar. Klik på et navn for at fremhæve deres dage. Brug ✎ for at rette og + for at tilføje.'},
+ {s:'.day:not(.fri) .spor textarea',h:'6. Skriv dagens emne',p:'Skriv emnet i sporet for hver by. Det er alt, dagen skal have her.'},
+ {s:'.day:not(.fri) .spor select[data-f=u]',h:'7. Vælg underviser',p:'Vælg, hvem der har dagen. Klik bagefter på "+ Underviser 2", hvis I er to.'},
+ {s:'.day:not(.fri) .dh',h:'8. Flyt og fridage',p:'Træk i ⋮⋮ for at bytte to dage. Klik på "Fridag", hvis der ikke er undervisning.'},
+ {s:'[data-act=sendOpen]',h:'9. Planlæg dagene',p:'Når sprintet er lagt: vælg dig selv, og send dine dage til forløbsplanlæggeren. Der planlægger du dagens tre blokke.'},
+ {s:'#status',h:'Det gemmes af sig selv',p:'Alt gemmes automatisk. Fortryd med ↶ eller Ctrl+Z. God planlægning!'}
+];
+let n=-1,hul,box;
+const $=s=>document.querySelector(s);
+function luk(){n=-1;hul&&hul.remove();box&&box.remove();hul=box=null;removeEventListener('resize',plac);removeEventListener('scroll',plac,true);removeEventListener('keydown',tast);try{localStorage.setItem('usprint.tur','1')}catch(_){}$('#tourBtn').classList.remove('ny');$('#tourBtn').focus()}
+function plac(){if(n<0||!box)return;const el=$(TRIN[n].s);if(!el)return;const r=el.getBoundingClientRect(),p=6;
+ Object.assign(hul.style,{top:r.top-p+'px',left:r.left-p+'px',width:r.width+2*p+'px',height:r.height+2*p+'px'});
+ const bw=box.offsetWidth,bh=box.offsetHeight,vw=innerWidth,vh=innerHeight;
+ let top=r.bottom+14;if(top+bh>vh-8)top=r.top-bh-14;if(top<8)top=Math.min(vh-bh-8,Math.max(8,r.top+14));
+ let left=Math.min(Math.max(8,r.left),vw-bw-8);box.style.top=top+'px';box.style.left=left+'px'}
+function vis(i){n=i;const t=TRIN[i],el=$(t.s);if(!el){if(i<TRIN.length-1)return vis(i+1);return luk()}
+ el.scrollIntoView({block:'center',inline:'nearest'});
+ box.innerHTML=`<button class="x" data-t="luk" aria-label="Luk rundvisningen">✕</button><h4>${t.h}</h4><p>${t.p}</p><div class="pr"><i style="width:${(i+1)/TRIN.length*100}%"></i></div><div class="tn"><span>${i+1} af ${TRIN.length}</span>${i?'<button data-t="tilbage">Tilbage</button>':''}<button class="pri" data-t="${i<TRIN.length-1?'naeste':'luk'}">${i<TRIN.length-1?'Næste':'Færdig'}</button></div>`;
+ requestAnimationFrame(()=>{if(!box)return;plac();box.querySelector('.pri').focus({preventScroll:true})})}
+function tast(e){if(e.key==='Escape')luk();else if(e.key==='ArrowRight'&&n<TRIN.length-1)vis(n+1);else if(e.key==='ArrowLeft'&&n>0)vis(n-1)}
+function start(){if(n>=0)return;document.querySelectorAll('.menu.open').forEach(m=>m.classList.remove('open'));
+ hul=document.createElement('div');hul.id='tourHul';box=document.createElement('div');box.id='tourBox';box.setAttribute('role','dialog');box.setAttribute('aria-label','Rundvisning');
+ document.body.append(hul,box);
+ box.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const a=b.dataset.t;if(a==='luk')luk();else if(a==='naeste')vis(n+1);else vis(n-1)});
+ addEventListener('resize',plac);addEventListener('scroll',plac,true);addEventListener('keydown',tast);vis(0)}
+$('#tourBtn').addEventListener('click',start);
+try{if(!localStorage.getItem('usprint.tur'))$('#tourBtn').classList.add('ny')}catch(_){}
+window.__tour={start,luk,trin:()=>n};
 }
 </script>
 </body>

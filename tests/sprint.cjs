@@ -15,6 +15,9 @@ let fail=0;const ok=(name,v)=>{console.log((v?'OK  ':'FEJL')+' '+name);if(!v)fai
  await p.goto(F('start.html'));await p.waitForTimeout(400);await p.screenshot({path:OUT+'s0-start.png',fullPage:true});
  ok('forsiden linker til sprint og forløb',(await p.getAttribute('[data-to=sprint]','href'))==='sprint.html'&&(await p.getAttribute('[data-to=forloeb]','href'))==='index.html');
  await p.click('[data-to=sprint]');await p.waitForTimeout(500);
+ await p.click('#tourBtn');await p.waitForTimeout(200);ok('rundvisningen starter ved sprintets navn',await p.evaluate(()=>__tour.trin())===0&&/navn/.test(await p.textContent('#tourBox')));
+ for(let i=0;i<9;i++)await p.click('#tourBox .pri');ok('rundvisningen når sidste trin (10)',/10 af 10/.test(await p.textContent('#tourBox')));
+ await p.keyboard.press('Escape');ok('rundvisningen lukkes',!(await p.$('#tourBox'))&&await p.evaluate(()=>localStorage.getItem('usprint.tur'))==='1');
  ok('holdets 11 undervisere er med',await p.evaluate(()=>__sprint.S().undervisere.map(u=>u.navn).join())==='Pernille,Helle,Karen Marie,Lana,Arne,Vash,Mariann,Rasmus,Laurids,Alan,Torben');
  ok('eksemplet har 15 dage',(await p.$$('.day')).length===15);
  ok('to spor pr. dag (Randers og Horsens)',(await p.$$('.day[data-i="0"] .spor')).length===2&&/Randers/.test(await p.textContent('.day[data-i="0"]'))&&/Horsens/.test(await p.textContent('.day[data-i="0"]')));
