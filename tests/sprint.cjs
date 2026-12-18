@@ -54,6 +54,8 @@ let fail=0;const ok=(name,v)=>{console.log((v?'OK  ':'FEJL')+' '+name);if(!v)fai
  console.log(JSON.stringify(plan));
  ok('forløbet åbnet i planlæggeren',/Helle/.test(plan.titel)&&plan.dage===nRows&&plan.em==='Blok 1,Blok 2,Blok 3'&&/2027/.test(plan.dato));
  ok('planlæggeren har Start-link',await p.isVisible('header a[href="start.html"]'));
+ await p.click('#tourBtn');await p.waitForTimeout(300);const pt=await p.evaluate(()=>__tour.antal());ok('planlæggeren har rundvisning ('+pt+' trin)',pt>=8&&await p.isVisible('#tourBox'));
+ for(let i=1;i<pt;i++){await p.click('#tourBox .pri');await p.waitForTimeout(60)}ok('planlæggerens rundvisning når sidste trin',/gemmes/.test(await p.textContent('#tourBox')));await p.keyboard.press('Escape');ok('planlæggerens rundvisning lukkes',!(await p.$('#tourBox')));
  await p.screenshot({path:OUT+'s2-forloeb.png'});
  ok('ingen fejl uden database',errs.length===0);if(errs.length)console.log(errs);
  await ctx.close();ctx=await b.newContext();p=await ctx.newPage();

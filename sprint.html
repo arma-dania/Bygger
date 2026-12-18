@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sprintplanlægger</title>
-<meta name="claude:search" content="Et whiteboard til den overordnede planlægning af et sprint på to til fem uger. Hver undervisningsdag er et kort med dato og et spor pr. lokation, fx Randers og Horsens, med emne og underviser, farvet efter underviseren, og ugerne står som rækker. Kortene kan byttes ved at trække dem, og en undervisers dage kan sendes videre til forløbsplanlæggeren.">
+<meta name="claude:search" content="Et whiteboard til den overordnede planlægning af et sprint på to til fem uger. Hver undervisningsdag er et kort med dato og et spor pr. lokation, fx Randers og Horsens, med emne og underviser, farvet efter underviseren, og ugerne står som rækker. Kortene kan byttes ved at trække dem, og en undervisers dage kan sendes videre til undervisningsplanlæggeren.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -127,7 +127,7 @@ dialog textarea{width:100%;min-height:220px;font:13px/1.45 ui-monospace,Menlo,Co
     <button data-act="copyJson">Kopiér sprintet som JSON</button>
     <button data-act="importOpen">Indlæs sprint fra JSON</button>
   </div></span>
-  <button class="hb ai" data-act="sendOpen" title="Send en undervisers dage til forløbsplanlæggeren">Planlæg dagene →</button>
+  <button class="hb ai" data-act="sendOpen" title="Send en undervisers dage til undervisningsplanlæggeren">Planlæg dagene →</button>
 </header>
 <div id="bar">
   <label>Sprint<input class="in" id="sTitel" data-f="titel" placeholder="Navn på sprintet"></label>
@@ -273,9 +273,9 @@ function lDialog(id){const l=id?lOf(id):{navn:''};
  dlg.dataset.l=id||''}
 function sendDialog(){const s=S();if(!s.undervisere.length){toast('Tilføj først undervisere til sprintet.');return}
  const pick=filter&&uOf(filter)?filter:s.undervisere.slice().sort((a,b)=>count(b.id)-count(a.id))[0].id;
- openDlg(`<h2>Planlæg dagene i forløbsplanlæggeren</h2><p class="hint">Vælg en underviser. Deres dage i sprintet bliver til et nyt forløb med dato og emne pr. dag og de tre blokke (08.30–14.00), klar til at fylde ud fra paletten.</p>
+ openDlg(`<h2>Planlæg dagene i undervisningsplanlæggeren</h2><p class="hint">Vælg en underviser. Deres dage i sprintet bliver til et nyt forløb med dato og emne pr. dag og de tre blokke (08.30–14.00), klar til at fylde ud fra paletten.</p>
  <select class="in" id="sendU" style="width:100%">${s.undervisere.map(u=>`<option value="${esc(u.id)}"${u.id===pick?' selected':''}>${esc(u.navn)} (${count(u.id)} dage)</option>`).join('')}</select><ul class="dl" id="sendL"></ul>
- <div class="act"><button class="btn" data-x="close">Luk</button><button class="btn" data-x="sendCopy">Kopiér som forløbs-JSON</button><button class="btn pri" data-x="sendGo">Opret forløb og åbn planlæggeren</button></div>`);
+ <div class="act"><button class="btn" data-x="close">Luk</button><button class="btn" data-x="sendCopy">Kopiér som forløbs-JSON</button><button class="btn pri" data-x="sendGo">Opret forløb og åbn undervisningsplanlæggeren</button></div>`);
  sendList()}
 const mine=uId=>spor().filter(x=>has(x,uId));
 const sporTekst=x=>S().lokationer.length>1?(x.emne||'(intet emne)')+' · '+(lOf(x.l)?.navn||''):(x.emne||'(intet emne)');
@@ -372,7 +372,7 @@ const TRIN=[
  {s:'.day:not(.fri) .spor textarea',h:'6. Skriv dagens emne',p:'Skriv emnet i sporet for hver by. Det er alt, dagen skal have her.'},
  {s:'.day:not(.fri) .spor select[data-f=u]',h:'7. Vælg underviser',p:'Vælg, hvem der har dagen. Klik bagefter på "+ Underviser 2", hvis I er to.'},
  {s:'.day:not(.fri) .dh',h:'8. Flyt og fridage',p:'Træk i ⋮⋮ for at bytte to dage. Klik på "Fridag", hvis der ikke er undervisning.'},
- {s:'[data-act=sendOpen]',h:'9. Planlæg dagene',p:'Når sprintet er lagt: vælg dig selv, og send dine dage til forløbsplanlæggeren. Der planlægger du dagens tre blokke.'},
+ {s:'[data-act=sendOpen]',h:'9. Planlæg dagene',p:'Når sprintet er lagt: vælg dig selv, og send dine dage til undervisningsplanlæggeren. Der planlægger du dagens tre blokke.'},
  {s:'#status',h:'Det gemmes af sig selv',p:'Alt gemmes automatisk. Fortryd med ↶ eller Ctrl+Z. God planlægning!'}
 ];
 let n=-1,hul,box;
