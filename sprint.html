@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="holdlager.js"></script>
+<script src="arkiv.js"></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f2ec,#121317);--pan:light-dark(#fff,#1a1c21);--ink:light-dark(#17191e,#eceae4);--mut:light-dark(#5d616a,#a3a6ad);--line:light-dark(#e4e1d8,#30333a);--field:light-dark(#fff,#22252c);--soft:light-dark(#f4f2ec,#24272e);--dot:light-dark(#e2ded3,#2a2d33);--acc:light-dark(#4f46e5,#8b85ff);--on:light-dark(#fff,#121317)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -176,6 +177,8 @@ function blankDay(){return {fri:false,spor:{}}}
 function normalize(o){
  const s={id:String(o.id||uid()),titel:String(o.titel||'Sprint'),start:parse(o.start)?iso(monday(parse(o.start))):iso(monday(new Date())),uger:Math.min(5,Math.max(2,+o.uger||3)),lokationer:[],undervisere:[],dage:[]};
  if(o.eksempel)s.eksempel=true;
+ if(o.ejer)s.ejer=String(o.ejer).slice(0,60);
+ if(o.anbefalet)s.anbefalet=true;
  s.lokationer=(Array.isArray(o.lokationer)&&o.lokationer.length?o.lokationer:LOK0).filter(l=>l&&l.id).map(l=>({id:String(l.id),navn:String(l.navn||'Lokation')}));
  if(!s.lokationer.length)s.lokationer=clone(LOK0);
  s.undervisere=(o.undervisere||[]).filter(u=>u&&u.id).map((u,i)=>({id:String(u.id),navn:String(u.navn||'Underviser'),farve:FARVER.includes(u.farve)?u.farve:FARVER[i%FARVER.length]}));
@@ -195,7 +198,7 @@ function sample(){
  const R=['h0','h0','h1','h1','h0','h2','h2','h4','h4','','h0','h6','h6','h0','h1'],H=['h3','h3','h5','h5','h3','h7','h1','h8','h8','','h9','h10','h10','h3','h7'];
  const dage=E.map((emne,i)=>({fri:i===9,spor:i===9?{randers:{emne,u:''}}:{randers:{emne,u:R[i]},horsens:{emne,u:H[i]}}}));
  return normalize({id:uid(),eksempel:true,titel:'Eksempel: Sprint om markeder',start:iso(monday(new Date())),uger:3,lokationer:LOK0,undervisere:U,dage})}
-function blank(){return normalize({titel:'Nyt sprint',start:iso(monday(addDays(new Date(),7))),uger:3,lokationer:LOK0,undervisere:holdU(),dage:[]})}
+function blank(){return normalize({...(window.holdLager&&holdLager.navn()?{ejer:holdLager.navn()}:{}),titel:'Nyt sprint',start:iso(monday(addDays(new Date(),7))),uger:3,lokationer:LOK0,undervisere:holdU(),dage:[]})}
 
 /* ---------- Tilstand og gem ---------- */
 let sprints={},cur=null,filter=null,skjul=new Set(),vis2=new Set(),undo=[],redo=[],lastKey='',lastT=0;
@@ -237,7 +240,9 @@ const visL=()=>{const L=S().lokationer.filter(l=>!skjul.has(l.id));return L.leng
 /* Alle undervisningsspor i sprintet: {i,l,emne,u} */
 const spor=()=>{const s=S(),out=[];s.dage.slice(0,s.uger*5).forEach((d,i)=>{if(d.fri)return;s.lokationer.forEach(l=>{const x=sp(d,l.id);out.push({i,l:l.id,emne:x.emne,u:x.u,u2:x.u2||''})})});return out};
 const count=id=>spor().filter(x=>has(x,id)).length;
-function renderSel(){$('#sSel').innerHTML=Object.values(sprints).map(s=>`<option value="${esc(s.id)}"${s.id===cur?' selected':''}>${esc(s.titel||'Uden navn')}</option>`).join('')}
+const aarAf=s=>Arkiv.skoleaar(parse(s.start));
+function renderSel(){const N=Arkiv.nu(),alle=Object.values(sprints),vis=alle.filter(s=>s.id===cur||s.eksempel||aarAf(s)>=N),gl=alle.length-vis.length;
+ $('#sSel').innerHTML=vis.map(s=>`<option value="${esc(s.id)}"${s.id===cur?' selected':''}>${esc(s.titel||'Uden navn')}</option>`).join('')+`<option value="__arkiv">📚 Tidligere år${gl?' ('+gl+')':''} og søgning …</option>`}
 function renderBar(){const s=S();
  if(document.activeElement!==$('#sTitel'))$('#sTitel').value=s.titel;$('#sStart').value=s.start;$('#sUger').value=String(s.uger);
  const n=spor().filter(x=>x.emne&&!x.u).length;
@@ -284,7 +289,7 @@ const med=(x,id)=>{const o=uOf(x.u===id?x.u2:x.u);return o?' · sammen med '+o.n
 function sendList(){const s=S(),id=$('#sendU').value,rows=mine(id);
  $('#sendL').innerHTML=rows.length?rows.map(x=>`<li><span>${esc(dagTekst(s,x.i))}</span>${esc(sporTekst(x)+med(x,id))}</li>`).join(''):'<li>Ingen dage til denne underviser endnu.</li>'}
 function forloeb(uId){const s=S(),u=uOf(uId),rows=mine(uId),many=s.lokationer.length>1;
- return {id:uid(),ejer:u.navn,titel:(s.titel||'Sprint')+' – '+u.navn,beskrivelse:`Dagene fra sprintet »${s.titel}« (${dagTekst(s,0)} til ${dagTekst(s,s.uger*5-1)}) med ${u.navn} som underviser.`,instruktion:'',website:'',typer:[],studieordning:null,laeringsmaal:[],
+ return {id:uid(),ejer:u.navn,skoleaar:aarAf(s),titel:(s.titel||'Sprint')+' – '+u.navn,beskrivelse:`Dagene fra sprintet »${s.titel}« (${dagTekst(s,0)} til ${dagTekst(s,s.uger*5-1)}) med ${u.navn} som underviser.`,instruktion:'',website:'',typer:[],studieordning:null,laeringsmaal:[],
   dage:rows.map(x=>({id:uid(),titel:x.emne,dato:dagTekst(s,x.i)+(many?' · '+(lOf(x.l)?.navn||''):'')+med(x,uId),raadig:285,emner:BLOKKE.map(([t,fra,til])=>({id:uid(),titel:t,fra,til,elementer:[],underemner:[]}))}))}}
 async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch(e){openDlg(`<h2>Kopiér</h2><p class="hint">Markér teksten og kopiér den.</p><textarea readonly>${esc(t)}</textarea><div class="act"><button class="btn" data-x="close">Luk</button></div>`);dlg.querySelector('textarea').select()}}
 async function sendGo(){const id=$('#sendU').value,f=forloeb(id);if(!f.dage.length){toast('Underviseren har ingen dage i sprintet.');return}
@@ -297,8 +302,21 @@ function table(){const s=S(),L=s.lokationer;const out=[s.titel,'',['Dag',...L.fl
   out.push([dagTekst(s,i),...(d.fri?[(sp(d,L[0].id).emne||'Fri')+' (ingen undervisning)']:L.flatMap(l=>{const x=sp(d,l.id);return [x.emne,[uOf(x.u)?.navn,uOf(x.u2)?.navn].filter(Boolean).join(' og ')]}))].join('\t'))}
  return out.join('\n')}
 
+/* ---------- Tidligere år (arkiv efter skoleår) ---------- */
+function visArkiv(){Arkiv.vis({hvad:'sprint',
+ poster:()=>Object.values(sprints).filter(s=>!s.eksempel).map(s=>{const em=[...new Set(s.dage.flatMap(d=>Object.values(d.spor).map(x=>x.emne)).filter(Boolean))];
+  const us=[...new Set(s.dage.flatMap(d=>Object.values(d.spor).flatMap(x=>[x.u,x.u2])).filter(Boolean))].map(id=>(s.undervisere.find(u=>u.id===id)||{}).navn).filter(Boolean);
+  return {id:s.id,titel:s.titel||'Uden navn',aar:aarAf(s),ejer:s.ejer||'',anbefalet:!!s.anbefalet,info:'start uge '+isoWeek(parse(s.start))+', '+s.uger+' uger'+(us.length?' · '+us.join(', '):''),emner:em.slice(0,8).join(' · '),
+   soeg:[s.titel,s.ejer,...em,...us,...s.lokationer.map(l=>l.navn)].filter(Boolean).join(' ')}}),
+ aabn:id=>{cur=id;filter=null;undo=[];redo=[];localSave();render()},
+ stjerne:id=>{const s=sprints[id];if(!s)return;if(s.anbefalet)delete s.anbefalet;else s.anbefalet=true;changed(id)},
+ brug:(id,maal)=>{const s=sprints[id];if(!s)return;const fra=aarAf(s),n=Arkiv.foersteAar(maal)-Arkiv.foersteAar(fra);
+  const c=normalize({...clone(s),id:uid(),start:iso(monday(Arkiv.flytDato(parse(s.start),n))),titel:s.titel.includes(fra)?s.titel.split(fra).join(maal):s.titel+' ('+maal+')'});
+  delete c.eksempel;delete c.anbefalet;const mig=window.holdLager&&holdLager.navn();if(mig)c.ejer=mig;else delete c.ejer;
+  sprints[c.id]=c;cur=c.id;filter=null;undo=[];redo=[];changed(c.id);render();toast('Kopieret til '+maal+'. Sprintet starter i samme uge som sidst.')}})}
+
 /* ---------- Hændelser ---------- */
-$('#sSel').addEventListener('change',e=>{cur=e.target.value;filter=null;undo=[];redo=[];localSave();render()});
+$('#sSel').addEventListener('change',e=>{if(e.target.value==='__arkiv'){e.target.value=cur;visArkiv();return}cur=e.target.value;filter=null;undo=[];redo=[];localSave();render()});
 $('#bar').addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;const v=e.target.value;
  if(f==='titel')change(()=>S().titel=v,'titel',false),renderSel();
  if(f==='start'&&parse(v))change(()=>S().start=iso(monday(parse(v))));
@@ -314,7 +332,7 @@ document.addEventListener('click',async e=>{
  if(a==='menu'){const m=b.parentElement;const o=m.classList.contains('open');document.querySelectorAll('.menu.open').forEach(q=>q.classList.remove('open'));m.classList.toggle('open',!o);return}
  if(a)b.closest('.menu')?.classList.remove('open');
  if(a==='newSprint'){const n=blank();if(S())n.undervisere=clone(S().undervisere);HOLD.forEach((navn,i)=>{if(!n.undervisere.some(u=>u.navn===navn))n.undervisere.push({id:'h'+i+uid(),navn,farve:FARVER[(n.undervisere.length)%FARVER.length]})});sprints[n.id]=n;cur=n.id;filter=null;changed(n.id);render();$('#sTitel').select();toast('Nyt sprint oprettet med holdets undervisere.')}
- else if(a==='dup'){const n=normalize({...clone(S()),id:uid(),titel:S().titel+' (kopi)'});delete n.eksempel;sprints[n.id]=n;cur=n.id;changed(n.id);render()}
+ else if(a==='dup'){const n=normalize({...clone(S()),id:uid(),titel:S().titel+' (kopi)'});delete n.eksempel;delete n.anbefalet;sprints[n.id]=n;cur=n.id;changed(n.id);render()}
  else if(a==='del'){openDlg(`<h2>Slet sprintet?</h2><p>»${esc(S().titel)}« slettes for alle, der har adgang.</p><div class="act"><button class="btn" data-x="close">Annullér</button><button class="btn pri" data-x="delOk">Slet</button></div>`)}
  else if(a==='undo')doUndo(undo,redo);else if(a==='redo')doUndo(redo,undo);
  else if(a==='fri'){const i=+b.closest('.day').dataset.i;change(()=>{const d=S().dage[i];d.fri=!d.fri})}

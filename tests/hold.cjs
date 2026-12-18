@@ -61,9 +61,28 @@ let fail=0;const ok=(n,v)=>{console.log((v?'OK  ':'FEJL')+' '+n);if(!v)fail++};
  const s2=await ctx.newPage();await s2.goto(B+'/sprint.html');await s2.waitForTimeout(1500);
  ok('Arne ser Helles sprint',(await s2.$$eval('#sSel option',o=>o.length))>=1&&m.filter(([k])=>k.startsWith('sprints/')).every(([k])=>true));
  await s2.screenshot({path:OUT+'h4-sprint.png'});
- // 5) Log ud
+ // 5) Arkiv: et forløb og et sprint fra sidste skoleår
+ globalThis.__mem.set('forloeb/gammel1',{v:JSON.stringify({id:'gammel1',titel:'Makroøkonomi 2025/26',ejer:'Lana',skoleaar:'2025/26',beskrivelse:'',laeringsmaal:[],typer:[],dage:[{id:'d1',titel:'Konjunkturer',dato:'Tirsdag 6. jan. 2026',emner:[{id:'e1',titel:'BNP',elementer:[],underemner:[]}]}]})});
+ globalThis.__mem.set('sprints/gammels',{v:JSON.stringify({id:'gammels',titel:'Sprint 2 – Makro',start:'2026-02-02',uger:3,ejer:'Lana',dage:[]})});
+ await p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));await p.waitForTimeout(1200);
+ ok('gammelt forløb skjult i vælgeren, arkivlink viser (1)',await p.evaluate(()=>![...document.querySelectorAll('#planSel option')].some(o=>/Makroøkonomi/.test(o.textContent))&&/Tidligere år \(1\)/.test(document.querySelector('#planSel option[value=__arkiv]').textContent)));
+ await p.selectOption('#planSel','__arkiv');await p.waitForSelector('.ak');
+ await p.fill('.ak input[type=search]','bnp');await p.waitForTimeout(100);
+ ok('søgning på emne finder forløbet',(await p.$$('.ak-c')).length===1);
+ await p.click('.ak-c [data-x=stj]');await p.waitForTimeout(1200);
+ ok('stjerne gemmes',JSON.parse(globalThis.__mem.get('forloeb/gammel1').v).anbefalet===true);
+ await p.screenshot({path:OUT+'h5-arkiv.png'});
+ ok('foreslår skoleåret 2026/27',await p.$eval('.ak-c [data-x=maal]',e=>e.value)==='2026/27');
+ await p.click('.ak-c [data-x=brug]');await p.waitForTimeout(1500);
+ const ny=await p.evaluate(()=>__plan.P());
+ ok('kopi til 2026/27 med dato flyttet til samme uge (uge 2) og ny ejer',ny.skoleaar==='2026/27'&&ny.titel==='Makroøkonomi 2026/27'&&ny.dage[0].dato==='Tirsdag 12. jan. 2027'&&ny.ejer==='Arne'&&!ny.anbefalet&&ny.id!=='gammel1');
+ ok('originalen er urørt',JSON.parse(globalThis.__mem.get('forloeb/gammel1').v).skoleaar==='2025/26');
+ await s2.reload();await s2.waitForTimeout(1500);await s2.selectOption('#sSel','__arkiv');await s2.waitForSelector('.ak-c');
+ await s2.fill('.ak input[type=search]','makro');await s2.click('.ak-c [data-x=brug]');await s2.waitForTimeout(800);
+ const ns=await s2.evaluate(()=>__sprint.S());ok('sprint kopieret til samme uge året efter (uge 6)',ns.start==='2027-02-08'&&ns.ejer==='Arne');
+ // 6) Log ud
  await p.click('#hlChip');await p.click('.hl-box [data-x=ud]');await p.waitForSelector('.hl-box input');ok('log ud beder om koden igen',true);
- // 6) Uden HOLD_KODE: siden virker som før, kun i browseren
+ // 7) Uden HOLD_KODE: siden virker som før, kun i browseren
  delete process.env.HOLD_KODE;const c3=await b.newContext();const r=await c3.newPage();await r.goto(B+'/index.html');await r.waitForTimeout(800);
  ok('uden HOLD_KODE: intet login, gemmes i browseren',!(await r.$('.hl-box'))&&/browser/.test(await r.textContent('#status')));
  ok('ingen JS-fejl',errs.length===0);if(errs.length)console.log(errs);

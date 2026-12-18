@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="bento.css">
 <script src="rundvisning.js" defer></script>
 <script src="holdlager.js"></script>
+<script src="arkiv.js"></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f6f5f1,#121317);--pan:light-dark(#fff,#1a1c21);--ink:light-dark(#16181d,#eceae4);--mut:light-dark(#62666f,#a3a6ad);--line:light-dark(#e3e1da,#30333a);--sec:light-dark(#fff,#1f2228);--secb:light-dark(#dedbd2,#3a3d46);--gr:light-dark(#efede6,#262931);--dot:light-dark(#dcd9cf,#2a2d33);--field:light-dark(#fff,#131519);--soft:light-dark(#f1efe9,#23262d);--acc:#f08a24;--sel:light-dark(#fff3e6,#3a2a18)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -262,13 +263,15 @@ function sample(){
    {id:uid(),titel:'Aflevering',elementer:[E('tekst','Krav til analysen',5,[L[2]]),E('leverance','Kort analyse af en markedssag',5,[L[2]])],underemner:[]}]}]};
 }
 const minNavn=()=>window.holdLager&&holdLager.navn()||'';
-function blankPlan(){return {id:uid(),...(minNavn()?{ejer:minNavn()}:{}),titel:'Nyt forløb',beskrivelse:'',instruktion:'',website:'',typer:[],studieordning:null,laeringsmaal:[],dage:[{id:uid(),titel:'',dato:'',emner:[]}]}}
+function blankPlan(){return {id:uid(),...(minNavn()?{ejer:minNavn()}:{}),skoleaar:Arkiv.nu(),titel:'Nyt forløb',beskrivelse:'',instruktion:'',website:'',typer:[],studieordning:null,laeringsmaal:[],dage:[{id:uid(),titel:'',dato:'',emner:[]}]}}
 function normalize(p){
  const o={id:p.id||uid(),titel:String(p.titel||'Forløb'),beskrivelse:String(p.beskrivelse||''),instruktion:String(p.instruktion||''),website:String(p.website||''),studieordning:p.studieordning&&p.studieordning.navn?{navn:String(p.studieordning.navn),tegn:+p.studieordning.tegn||0}:null,
   laeringsmaal:(p.laeringsmaal||[]).map(l=>({id:l.id||uid(),tekst:String(l.tekst||'')})),typer:(p.typer||[]).filter(t=>t&&t.k).map(t=>({k:String(t.k).replace(/[^\w-]/g,'').slice(0,40)||'c-'+uid(),label:String(t.label||'Egen type').slice(0,60),form:FORMER[t.form]?t.form:'rect',farve:FARVER[t.farve]?t.farve:'lilla',beskrivelse:String(t.beskrivelse||'')})),dage:[]};
  const ck=new Set(o.typer.map(t=>t.k));
  if(p.eksempel)o.eksempel=true;
  if(p.ejer)o.ejer=String(p.ejer).slice(0,60);
+ if(p.anbefalet)o.anbefalet=true;
+ o.skoleaar=Arkiv.gyldig(p.skoleaar)?p.skoleaar:Arkiv.skoleaar(p.opdateret||Date.now());
  const el=a=>(a||[]).map(e=>({id:e.id||uid(),type:TYPES[e.type]||ck.has(e.type)?e.type:'f-andet',titel:String(e.titel||''),min:+e.min>0?Math.round(+e.min):null,lm:Array.isArray(e.lm)?e.lm.map(String):[],note:String(e.note||''),...(e.navn?{navn:String(e.navn)}:{})}));
  o.dage=(p.dage||[]).map(d=>({id:d.id||uid(),titel:String(d.titel||''),dato:String(d.dato||''),raadig:+d.raadig>0?Math.round(+d.raadig):null,emner:(d.emner||[]).map(m=>({id:m.id||uid(),titel:String(m.titel||''),elementer:el(m.elementer),underemner:(m.underemner||[]).map(u=>({id:u.id||uid(),titel:String(u.titel||''),elementer:el(u.elementer)}))}))}));
  return o}
@@ -491,11 +494,12 @@ function renderPanel(){const p=P();if(!p)return;reindex();const a=document.activ
  if(ak){const q=ak[1]?`[data-id="${ak[0]}"][data-f="${ak[1]}"]`:`[data-pf="${ak[0]}"]`;const n=$('#panel').querySelector(q);if(n){n.focus();try{if(ak[2]!=null)n.setSelectionRange(ak[2],ak[2])}catch(e){}}}}
 function setDrawer(k){drawer=drawer===k?null:k;try{localStorage.setItem('uplan.intro','1')}catch(e){}renderPanel()}
 function updateSums(){}
-function renderPlanSel(){const ids=Object.keys(plans).sort((a,b)=>(plans[a].titel||'').localeCompare(plans[b].titel||'','da'));const opt=id=>`<option value="${id}"${id===cur?' selected':''}>${esc(plans[id].titel||'Uden titel')}</option>`;
- const mig=minNavn();if(!mig){$('#planSel').innerHTML=ids.map(opt).join('');return}
+function renderPlanSel(){const N=Arkiv.nu(),alle=Object.keys(plans),ids=alle.filter(id=>id===cur||plans[id].eksempel||plans[id].skoleaar>=N).sort((a,b)=>(plans[a].titel||'').localeCompare(plans[b].titel||'','da'));const opt=id=>`<option value="${id}"${id===cur?' selected':''}>${esc(plans[id].titel||'Uden titel')}</option>`;
+ const gl=alle.length-ids.length,ark=`<option value="__arkiv">📚 Tidligere år${gl?' ('+gl+')':''} og søgning …</option>`;
+ const mig=minNavn();if(!mig){$('#planSel').innerHTML=ids.map(opt).join('')+ark;return}
  /* Holdets lager: egne forløb først, derefter kollegernes efter navn */
  const mine=ids.filter(id=>!plans[id].ejer||plans[id].ejer===mig),andre={};ids.filter(id=>!mine.includes(id)).forEach(id=>(andre[plans[id].ejer]=andre[plans[id].ejer]||[]).push(id));
- $('#planSel').innerHTML=`<optgroup label="Mine forløb">${mine.map(opt).join('')}</optgroup>`+Object.keys(andre).sort((a,b)=>a.localeCompare(b,'da')).map(n=>`<optgroup label="${esc(n)}">${andre[n].map(opt).join('')}</optgroup>`).join('')}
+ $('#planSel').innerHTML=`<optgroup label="Mine forløb">${mine.map(opt).join('')}</optgroup>`+Object.keys(andre).sort((a,b)=>a.localeCompare(b,'da')).map(n=>`<optgroup label="${esc(n)}">${andre[n].map(opt).join('')}</optgroup>`).join('')+ark}
 function renderAll(){if(!plans[cur])cur=Object.keys(plans)[0];reindex();if(sel&&!idx[sel])sel=null;renderPlanSel();renderPanel();renderBoard()}
 function select(id,fromBoard){sel=sel===id&&!fromBoard?null:id;if(fromBoard&&innerWidth<=820)drawer=null;renderPanel();renderBoard();$('#insp').scrollTop=0}
 
@@ -527,7 +531,7 @@ function act(a,id,el){const p=P();reindex();const x=id&&idx[id];
  case 'suggest':suggest();break;
  case 'pasteLm':pasteLmDlg();break;
  case 'newPlan':{const n=blankPlan();plans[n.id]=n;cur=n.id;changed(n.id);sel=null;drawer='forloeb';fitted=false;renderAll();focusPf('titel')}break;
- case 'dupPlan':{closeMenus();const c=normalize(clone(p));c.id=uid();delete c.eksempel;if(minNavn())c.ejer=minNavn();c.titel=p.titel.replace(/ \(eksempel\)$/,'')+' – kopi';reid(c);plans[c.id]=c;cur=c.id;changed(c.id);renderAll();copyKilde(p.id,c.id)}break;
+ case 'dupPlan':{closeMenus();const c=normalize(clone(p));c.id=uid();delete c.eksempel;delete c.anbefalet;if(minNavn())c.ejer=minNavn();c.titel=p.titel.replace(/ \(eksempel\)$/,'')+' – kopi';reid(c);plans[c.id]=c;cur=c.id;changed(c.id);renderAll();copyKilde(p.id,c.id)}break;
  case 'delPlan':closeMenus();confirmDlg(`Slet forløbet »${p.titel}«?`,'Det kan ikke fortrydes. Hent det evt. som JSON først.','Slet forløbet',()=>{const id=p.id;delete plans[id];removeRemote(id);LS.del('uplan.vurd.'+id);dropKilde(id);if(!Object.keys(plans).length){const n=blankPlan();plans[n.id]=n}cur=Object.keys(plans)[0];undo=undo.filter(h=>h.id!==id);redo=[];localSave();renderAll()});break;
  case 'undo':doUndo(undo,redo);break;case 'redo':doUndo(redo,undo);break;
  case 'toastUndo':$('#toast').style.display='none';doUndo(undo,redo);break;
@@ -558,7 +562,7 @@ function walkEls(p,fn){p.dage.forEach(d=>d.emner.forEach(m=>{m.elementer.forEach
 function reid(p){const map={};p.laeringsmaal.forEach(l=>{const n=uid();map[l.id]=n;l.id=n});p.dage.forEach(d=>{d.id=uid();d.emner.forEach(m=>{m.id=uid();m.underemner.forEach(u=>u.id=uid())})});walkEls(p,e=>{e.id=uid();e.lm=e.lm.map(i=>map[i]).filter(Boolean)})}
 function focusField(id,f){setTimeout(()=>{const n=$(`#panel [data-id="${id}"][data-f="${f}"]`);if(n){n.focus();n.scrollIntoView({block:'center'})}},30)}
 function focusPf(f){setTimeout(()=>{const n=$(`#panel [data-pf="${f}"]`);n&&(n.focus(),n.select())},30)}
-$('#planSel').addEventListener('change',e=>{cur=e.target.value;sel=null;fitted=false;lastKey='';localSave();renderAll()});
+$('#planSel').addEventListener('change',e=>{if(e.target.value==='__arkiv'){e.target.value=cur;visArkiv();return}cur=e.target.value;sel=null;fitted=false;lastKey='';localSave();renderAll()});
 let toastT;function toast(msg,plain){const t=$('#toast');t.querySelector('span').textContent=msg;t.querySelector('button').hidden=!!plain;t.style.display='flex';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',5000)}
 document.addEventListener('keydown',e=>{const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
  if((e.ctrlKey||e.metaKey)&&!typing&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?doUndo(redo,undo):doUndo(undo,redo)}
@@ -586,6 +590,19 @@ $('#fileIn').addEventListener('change',async e=>{const f=e.target.files[0];if(!f
 async function saveKilde(id,k){LS.set('uplan.kilde.'+id,k);if(db&&dbReady&&canWrite){try{await db.collection('kilder').doc(id).set(k)}catch(e){}}}
 async function getKilde(id){if(db){try{const s=await db.collection('kilder').doc(id).get();if(s.exists)return s.data()}catch(e){}}return LS.get('uplan.kilde.'+id)}
 function dropKilde(id){LS.del('uplan.kilde.'+id);if(db&&dbReady&&canWrite)db.collection('kilder').doc(id).delete().catch(()=>{})}
+/* ---------- Tidligere år (arkiv efter skoleår) ---------- */
+function visArkiv(){Arkiv.vis({hvad:'forløb',
+ poster:()=>Object.values(plans).filter(p=>!p.eksempel).map(p=>{const em=[...new Set(p.dage.flatMap(d=>[d.titel,...d.emner.map(m=>m.titel)]).filter(t=>t&&!/^Blok \d$/.test(t)))];
+  return {id:p.id,titel:p.titel||'Uden titel',aar:p.skoleaar,ejer:p.ejer||'',anbefalet:!!p.anbefalet,info:p.dage.length+(p.dage.length===1?' dag':' dage'),emner:em.slice(0,8).join(' · '),
+   soeg:[p.titel,p.ejer,p.beskrivelse,p.studieordning&&p.studieordning.navn,...em,...p.dage.map(d=>d.dato),...p.laeringsmaal.map(l=>l.tekst)].filter(Boolean).join(' ')}}),
+ aabn:id=>{cur=id;sel=null;fitted=false;lastKey='';localSave();renderAll()},
+ stjerne:id=>{const p=plans[id];if(!p)return;if(p.anbefalet)delete p.anbefalet;else p.anbefalet=true;changed(id);renderPlanSel()},
+ brug:(id,maal)=>{const p=plans[id];if(!p)return;const n=Arkiv.foersteAar(maal)-Arkiv.foersteAar(p.skoleaar);const c=normalize(clone(p));reid(c);c.id=uid();
+  delete c.eksempel;delete c.anbefalet;c.skoleaar=maal;if(minNavn())c.ejer=minNavn();else delete c.ejer;
+  c.titel=p.titel.includes(p.skoleaar)?p.titel.split(p.skoleaar).join(maal):p.titel+' ('+maal+')';
+  if(n)c.dage.forEach(d=>d.dato=Arkiv.flytTekst(d.dato,n,p.skoleaar));
+  snap();plans[c.id]=c;cur=c.id;sel=null;fitted=false;changed(c.id);renderAll();copyKilde(p.id,c.id);
+  setStatus('Kopieret til '+maal+(n?', datoerne er flyttet til samme uge og ugedag':''))}})}
 async function copyKilde(a,b){const k=await getKilde(a);if(k)saveKilde(b,k)}
 
 /* ---------- Læringsmål kopieret ind ---------- */
