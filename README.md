@@ -11,8 +11,8 @@ Siden er én HTML-fil (`index.html`) uden byg. Den udgives som en artifact på c
 | Formidling | rektangel, blå | Forklarende tekst, Oplæg, Video, Animation, Graf/billede, Eksempel/case, Andet |
 | Aktivitet | rektangel, grøn | Øvelse, Opgave, Simulering, Gruppearbejde/diskussion, Andet |
 | Refleksion og test | rektangel, gul | Refleksionsspørgsmål, Quiz, Andet |
-| Værktøj | sekskant, grå | Padlet, Whiteboard, Mentimeter/Kahoot, Andet værktøj |
-| Opsamling og leverance | cirkel, orange | Opsamling, Leverance |
+| Værktøj | sekskant, lys koral | Padlet, Whiteboard, Mentimeter/Kahoot, Andet værktøj |
+| Opsamling og leverance | cirkel, koral | Opsamling, Leverance |
 
 Kataloget står øverst i scriptet (`GROUPS`). Brugeren kan desuden oprette **egne elementtyper** (kortet *Egne elementtyper* eller *+ Ny elementtype* i paletten): navn, form (rektangel, sekskant, cirkel eller rombe), farve og en beskrivelse af, hvordan elementet skal bygges. Egne typer gemmes ved forløbet. Slettes en type, bliver dens elementer til *Andet* med samme navn. Minutterne er valgfrie. Et element med minutter bliver højere, og dagens sum står over kolonnen.
 

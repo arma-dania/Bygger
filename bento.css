@@ -4,13 +4,19 @@
 html:root{--bg:light-dark(#f4f2ec,#121317);--pan:light-dark(#fff,#1a1c21);--line:light-dark(#e4e1d8,#30333a);--sec:light-dark(#fff,#1f2228);--secb:light-dark(#e4e1d8,#3a3d46);--gr:light-dark(#fffaf0,#262931);--dot:light-dark(#e2ded3,#2a2d33);--soft:light-dark(#f4f2ec,#23262d);--field:light-dark(#fff,#131519)}
 html body{background:var(--bg)}
 
+/* Accent: indigo i stedet for orange (orange er opsamlingens farve) */
+html:root{--acc:light-dark(#4f46e5,#8b85ff);--sel:light-dark(#eef0ff,#262447)}
+html header .hb.ai{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#121317)}
+html .steps li::before{color:light-dark(#fff,#121317)}
+html #toast button{color:#a5a0ff}
+html #ov line{stroke:var(--acc)}
+
 /* Topbjælken som en hvid flise */
 html header{background:var(--pan);color:var(--ink);margin:10px 10px 0;border:1px solid var(--line);border-radius:18px;padding:7px 10px;gap:6px}
 html header h1{font-weight:700;font-size:18px;display:flex;align-items:center;gap:8px;margin-right:4px}
 html header h1::before{content:'';width:22px;height:22px;border-radius:7px;background:var(--acc) radial-gradient(circle,#fff 0 4px,transparent 4.5px);flex:none}
 html header select,html header .hb{background:var(--soft);border:1px solid transparent;color:var(--ink);border-radius:11px}
 html header select:hover,html header .hb:hover{border-color:var(--ink)}
-html header .hb.ai{background:var(--acc);border-color:var(--acc);color:#16181d}
 html header .hb.vd{background:var(--ink);border-color:var(--ink);color:var(--pan)}
 html #status{color:var(--mut)}
 

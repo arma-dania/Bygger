@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f2ec,#121317);--t:light-dark(#fff,#1a1c21);--ink:light-dark(#17191e,#eceae4);--mut:light-dark(#5d616a,#a3a6ad);--line:light-dark(#e4e1d8,#30333a);--blue:light-dark(#dfeaff,#1c2940);--green:light-dark(#dcf0df,#1a2e20);--yel:light-dark(#fff1c4,#3a3118);--yelb:light-dark(#f0dc9a,#5a4a20);--soft:light-dark(#efece4,#24272e);--dot:light-dark(#d6d2c6,#2f333a);--or:#f08a24}
+:root{color-scheme:light dark;--bg:light-dark(#f4f2ec,#121317);--t:light-dark(#fff,#1a1c21);--ink:light-dark(#17191e,#eceae4);--mut:light-dark(#5d616a,#a3a6ad);--line:light-dark(#e4e1d8,#30333a);--blue:light-dark(#dfeaff,#1c2940);--green:light-dark(#dcf0df,#1a2e20);--yel:light-dark(#fff1c4,#3a3118);--yelb:light-dark(#f0dc9a,#5a4a20);--soft:light-dark(#efece4,#24272e);--dot:light-dark(#d6d2c6,#2f333a);--or:light-dark(#4f46e5,#8b85ff);--on:light-dark(#fff,#121317)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
@@ -50,7 +50,7 @@ ol.c{margin:4px 0 10px;padding-left:22px}ol.c li{margin:3px 0}
 .flow h3{flex:1 1 100%}
 .flow ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;counter-reset:s;flex:1 1 100%}
 .flow li{counter-increment:s;background:var(--soft);border-radius:16px;padding:14px 16px}
-.flow li::before{content:counter(s);width:28px;height:28px;border-radius:50%;background:var(--or);color:#17191e;font-weight:700;display:grid;place-items:center;margin-bottom:6px}
+.flow li::before{content:counter(s);width:28px;height:28px;border-radius:50%;background:var(--or);color:var(--on);font-weight:700;display:grid;place-items:center;margin-bottom:6px}
 .flow b{display:block;font-size:17px}
 @media (max-width:980px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero,.big,.day,.hold,.flow{grid-column:span 2}.lok{grid-column:span 2}.flow ol{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:560px){.bar{flex-direction:column}.bar .p{display:none}.bar div{width:auto!important}.hero{padding:22px}}
@@ -84,11 +84,11 @@ ol.c{margin:4px 0 10px;padding-left:22px}ol.c li{margin:3px 0}
     <article class="t big f">
       <div class="pic" aria-hidden="true"><svg viewBox="0 0 400 180" font-family="Outfit,system-ui,sans-serif">
         <g transform="translate(14 6)"><rect width="112" height="20" rx="6" fill="#fff" opacity=".85"/><text x="10" y="14" font-size="11" fill="#555">Blok 1 · 08.30</text>
-        <rect y="28" width="112" height="34" rx="6" fill="#cfe2ff" stroke="#2f6fd6" stroke-width="1.5"/><rect y="70" width="112" height="24" rx="6" fill="#cdebd1" stroke="#2e8b47" stroke-width="1.5"/><polygon points="20,104 92,104 104,122 92,140 20,140 8,122" fill="#e7e6e1" stroke="#6b6b6b" stroke-width="1.5"/></g>
+        <rect y="28" width="112" height="34" rx="6" fill="#cfe2ff" stroke="#2f6fd6" stroke-width="1.5"/><rect y="70" width="112" height="24" rx="6" fill="#cdebd1" stroke="#2e8b47" stroke-width="1.5"/><polygon points="20,104 92,104 104,122 92,140 20,140 8,122" fill="#fbd3cc" stroke="#d0604f" stroke-width="1.5"/></g>
         <g transform="translate(144 6)"><rect width="112" height="20" rx="6" fill="#fff" opacity=".85"/><text x="10" y="14" font-size="11" fill="#555">Blok 2 · 10.15</text>
         <rect y="28" width="112" height="60" rx="6" fill="#cdebd1" stroke="#2e8b47" stroke-width="1.5"/><rect y="96" width="112" height="26" rx="6" fill="#ffe7a3" stroke="#a87f00" stroke-width="1.5"/></g>
         <g transform="translate(274 6)"><rect width="112" height="20" rx="6" fill="#fff" opacity=".85"/><text x="10" y="14" font-size="11" fill="#555">Blok 3 · 12.15</text>
-        <rect y="28" width="112" height="30" rx="6" fill="#cfe2ff" stroke="#2f6fd6" stroke-width="1.5"/><rect y="66" width="112" height="22" rx="6" fill="#ffe7a3" stroke="#a87f00" stroke-width="1.5"/><circle cx="56" cy="128" r="26" fill="#f08a24" stroke="#b85d0a" stroke-width="1.5"/></g>
+        <rect y="28" width="112" height="30" rx="6" fill="#cfe2ff" stroke="#2f6fd6" stroke-width="1.5"/><rect y="66" width="112" height="22" rx="6" fill="#ffe7a3" stroke="#a87f00" stroke-width="1.5"/><circle cx="56" cy="128" r="26" fill="#e8594a" stroke="#b8392c" stroke-width="1.5"/></g>
       </svg></div>
       <div class="in">
         <h2>Forløb</h2>
