@@ -210,6 +210,7 @@ async function side(fn){const ctx=await b.newContext({viewport:{width:1440,heigh
  await ctx.route('http://emneindhold.test/**',async r=>{const u=new globalThis.URL(r.request().url());
   if(u.pathname==='/'||u.pathname==='/index.html')return r.fulfill({contentType:'text/html; charset=utf-8',body:HTML});
   if(u.pathname==='/.netlify/functions/ai'){const res=fn(r.request());log.push({m:r.request().method(),h:r.request().headers(),b:r.request().postData()});return r.fulfill({status:res.status||200,contentType:'application/json',body:JSON.stringify(res.body)})}
+  const fil=path.resolve(__dirname,'..'+decodeURIComponent(u.pathname));if(/\.(js|css)$/.test(fil)&&fs.existsSync(fil))return r.fulfill({contentType:fil.endsWith('.js')?'text/javascript':'text/css',body:fs.readFileSync(fil,'utf8')});
   return r.fulfill({status:404,body:''})});
  const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto('http://emneindhold.test/');await p.waitForTimeout(900);return {ctx,p,log,errs}}
 // 1) funktionen er sat op
