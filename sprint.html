@@ -59,7 +59,9 @@ dialog textarea.pf{min-height:0;font:15px/1.45 Outfit,system-ui,sans-serif;borde
 .spor.has{background:color-mix(in srgb,var(--c) 15%,var(--pan))}
 .spor[style*="--c2"]{border-image:linear-gradient(var(--c) 50%,var(--c2) 50%) 1;border-image-width:0 0 0 6px}
 .spor select.u2{font-size:13px;min-height:30px;padding:3px 8px}
-.tb.plus{align-self:flex-start;font-size:12.5px}.spor.dim{opacity:.35}
+.tb.plus,.tb.res{align-self:flex-start;font-size:12.5px}.tb.res.act2{color:var(--ink);font-weight:600}
+.mprev{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff;color:#333;max-height:340px;overflow:auto;margin-top:8px}
+.mrow{display:flex;gap:10px;flex-wrap:wrap}.mrow label{display:flex;flex-direction:column;font-size:12.5px;color:var(--mut);gap:3px}.spor.dim{opacity:.35}
 .lk{font-size:11.5px;font-weight:600;color:var(--mut)}
 .day.fri{background:repeating-linear-gradient(135deg,var(--soft) 0 8px,var(--pan) 8px 16px)}
 .day.dim{opacity:.32}
@@ -132,6 +134,7 @@ dialog textarea{width:100%;min-height:220px;font:13px/1.45 ui-monospace,Menlo,Co
   <button class="hb" data-act="undo" aria-label="Fortryd" title="Fortryd (Ctrl+Z)">↶</button>
   <button class="hb" data-act="redo" aria-label="Gentag" title="Gentag (Ctrl+Y)">↷</button>
   <span class="menu" id="eMenu"><button class="hb" data-act="menu">Eksport ▾</button><div>
+    <button data-act="moodle">Ugeoversigt til Moodle …</button>
     <button data-act="copyTable">Kopiér sprintet som tabel</button>
     <button data-act="copyJson">Kopiér sprintet som JSON</button>
     <button data-act="importOpen">Indlæs sprint fra JSON</button>
@@ -209,11 +212,14 @@ function normalize(o){
  const ids=new Set(s.undervisere.map(u=>u.id)),L0=s.lokationer[0].id;
  s.dage=(o.dage||[]).map(d=>{d=d||{};const n={fri:!!d.fri,spor:{}};
   const src=d.spor&&typeof d.spor==='object'?d.spor:(d.emne||d.u?{[L0]:{emne:d.emne,u:d.u}}:{});
-  Object.entries(src).forEach(([k,v])=>{if(v&&(v.emne||v.u||v.u2)){const o={emne:String(v.emne||''),u:ids.has(v.u)?v.u:''};if(ids.has(v.u2)&&v.u2!==o.u)o.u2=v.u2;if(!o.u&&o.u2){o.u=o.u2;delete o.u2}n.spor[k]=o}});return n});
+  Object.entries(src).forEach(([k,v])=>{if(v&&(v.emne||v.u||v.u2||v.res)){const o={emne:String(v.emne||''),u:ids.has(v.u)?v.u:''};if(String(v.res||'').trim())o.res=String(v.res);if(ids.has(v.u2)&&v.u2!==o.u)o.u2=v.u2;if(!o.u&&o.u2){o.u=o.u2;delete o.u2}n.spor[k]=o}});return n});
  while(s.dage.length<25)s.dage.push(blankDay());
  return s}
 const sp=(d,l)=>d.spor[l]||{emne:'',u:''};
-const spSet=(d,l,k,v)=>{const x=d.spor[l]=d.spor[l]||{emne:'',u:''};if(v)x[k]=v;else if(k==='u2')delete x.u2;else x[k]='';if(!x.u&&x.u2){x.u=x.u2;delete x.u2}if(x.u2===x.u)delete x.u2;if(!x.emne&&!x.u)delete d.spor[l]};
+const spSet=(d,l,k,v)=>{const x=d.spor[l]=d.spor[l]||{emne:'',u:''};if(v)x[k]=v;else if(k==='u2'||k==='res')delete x[k];else x[k]='';if(!x.u&&x.u2){x.u=x.u2;delete x.u2}if(x.u2===x.u)delete x.u2;if(!x.emne&&!x.u&&!x.res)delete d.spor[l]};
+/* Ressourcer (til Moodle-ugeoversigten): én pr. linje, fx »Kap. 6 i IM-bogen« eller »Video om statistik | https://…«. */
+const resN=x=>String(x.res||'').split('\n').filter(t=>t.trim()).length;
+const resBtn=(i,l,x)=>{const n=resN(x);return `<button class="tb res${n?' act2':''}" data-act="res" data-i="${i}" data-l="${esc(l)}" title="Bøger, videoer og links til dagen (kommer med i ugeoversigten til Moodle)">📎 ${n?n+(n===1?' ressource':' ressourcer'):'Ressourcer'}</button>`};
 /* Et spor kan have to undervisere: u og medunderviseren u2. */
 const has=(x,id)=>x.u===id||x.u2===id;
 function sample(){
@@ -221,6 +227,8 @@ function sample(){
  const E=['Introduktion til markedet','Efterspørgsel','Udbud','Ligevægt og prisdannelse','Opsamling og quiz','Elasticiteter','Forbruger- og producentoverskud','Markedsformer','Monopol','Studiedag','Statens indgreb: skatter og tilskud','Eksternaliteter','Case: elmarkedet','Repetition','Aflevering og fremlæggelser'];
  const R=['h0','h0','h1','h1','h0','h2','h2','h4','h4','','h0','h6','h6','h0','h1'],H=['h3','h3','h5','h5','h3','h7','h1','h8','h8','','h9','h10','h10','h3','h7'];
  const dage=E.map((emne,i)=>({fri:i===9,spor:i===9?{randers:{emne,u:''}}:{randers:{emne,u:R[i]},horsens:{emne,u:H[i]}}}));
+ dage[0].spor.randers.res=dage[0].spor.horsens.res='Kap. 1 i lærebogen\nVideo: Hvad er et marked? | https://www.youtube.com/results?search_query=hvad+er+et+marked';
+ dage[1].spor.randers.res=dage[1].spor.horsens.res='Kap. 2 i lærebogen';
  const problemfelt={tekst:'Elprisen svinger kraftigt fra måned til måned. Hvordan kan udbud og efterspørgsel forklare prisudviklingen på elmarkedet, og hvad betyder det for husholdninger og virksomheder?',
   spm:[{id:'q1',tekst:'Hvad bestemmer efterspørgslen efter el?'},{id:'q2',tekst:'Hvad bestemmer udbuddet af el, og hvorfor svinger det?'},{id:'q3',tekst:'Hvordan dannes prisen, når udbud og efterspørgsel mødes?'},{id:'q4',tekst:'Hvilke virkninger har statens indgreb på elmarkedet?'}],
   leverance:'En skriftlig analyse på 3–5 sider af elmarkedet med grafer, der besvarer problemfeltet. Afleveres og fremlægges sidste dag.'};
@@ -286,11 +294,11 @@ function renderBoard(){const s=S(),t=iso(new Date()),L=visL(),many=s.lokationer.
    const cls=['day',d.fri?'fri':'',filter&&!hit?'dim':'',iso(dd)===t?'today':''].filter(Boolean).join(' ');
    h+=`<article class="${cls}" data-i="${i}" aria-label="${dn}">
     <div class="dh" draggable="true" title="Træk for at bytte med en anden dag"><span class="grip">⋮⋮</span><span class="d">${DAGE[k].slice(0,3)} ${kort(dd)}</span><button class="tb${d.fri?' act':''}" data-act="fri" aria-pressed="${d.fri}" title="Ingen undervisning denne dag">Fridag</button></div>`;
-   if(d.fri){const l0=s.lokationer[0].id;h+=`<textarea data-i="${i}" data-l="${esc(l0)}" data-f="emne" rows="2" placeholder="Fx helligdag eller studiedag" aria-label="Fridag ${dn}">${esc(sp(d,l0).emne)}</textarea><span class="tag">Ingen undervisning</span>`}
+   if(d.fri){const l0=s.lokationer[0].id;h+=`<textarea data-i="${i}" data-l="${esc(l0)}" data-f="emne" rows="2" placeholder="Fx helligdag eller studiedag" aria-label="Fridag ${dn}">${esc(sp(d,l0).emne)}</textarea><span class="tag">Ingen undervisning</span>${resBtn(i,l0,sp(d,l0))}`}
    else for(const l of L){const x=sp(d,l.id),u=uOf(x.u),lab=(many?l.navn+' ':'')+dn;
     h+=`<div class="spor${u?' has':''}${filter&&!has(x,filter)?' dim':''}" style="${u?'--c:'+u.farve:''}${uOf(x.u2)?';--c2:'+uOf(x.u2).farve:''}">${many?`<span class="lk">${esc(l.navn)}</span>`:''}
      <textarea data-i="${i}" data-l="${esc(l.id)}" data-f="emne" rows="2" placeholder="Emne" aria-label="Emne ${esc(lab)}">${esc(x.emne)}</textarea>
-     <select data-i="${i}" data-l="${esc(l.id)}" data-f="u" aria-label="Underviser ${esc(lab)}"><option value="">Underviser …</option>${s.undervisere.map(y=>`<option value="${esc(y.id)}"${y.id===x.u?' selected':''}>${esc(y.navn)}</option>`).join('')}<option value="+">+ Ny underviser …</option></select>${x.u?(x.u2||vis2.has(i+'|'+l.id)?`<select class="u2" data-i="${i}" data-l="${esc(l.id)}" data-f="u2" aria-label="Medunderviser ${esc(lab)}"><option value="">Ingen medunderviser</option>${s.undervisere.filter(y=>y.id!==x.u).map(y=>`<option value="${esc(y.id)}"${y.id===x.u2?' selected':''}>${esc(y.navn)}</option>`).join('')}<option value="+">+ Ny underviser …</option></select>`:`<button class="tb plus" data-act="addU2" data-i="${i}" data-l="${esc(l.id)}">+ Underviser 2</button>`):''}</div>`}
+     <select data-i="${i}" data-l="${esc(l.id)}" data-f="u" aria-label="Underviser ${esc(lab)}"><option value="">Underviser …</option>${s.undervisere.map(y=>`<option value="${esc(y.id)}"${y.id===x.u?' selected':''}>${esc(y.navn)}</option>`).join('')}<option value="+">+ Ny underviser …</option></select>${x.u?(x.u2||vis2.has(i+'|'+l.id)?`<select class="u2" data-i="${i}" data-l="${esc(l.id)}" data-f="u2" aria-label="Medunderviser ${esc(lab)}"><option value="">Ingen medunderviser</option>${s.undervisere.filter(y=>y.id!==x.u).map(y=>`<option value="${esc(y.id)}"${y.id===x.u2?' selected':''}>${esc(y.navn)}</option>`).join('')}<option value="+">+ Ny underviser …</option></select>`:`<button class="tb plus" data-act="addU2" data-i="${i}" data-l="${esc(l.id)}">+ Underviser 2</button>`):''}${resBtn(i,l.id,x)}</div>`}
    h+='</article>'}
   h+='</div>'}
  $('#board').innerHTML=h}
@@ -298,7 +306,7 @@ function render(){if(!S())return;[...skjul].forEach(id=>{if(!lOf(id))skjul.delet
 
 /* ---------- Dialoger ---------- */
 const dlg=$('#dlg');
-function openDlg(html){dlg.innerHTML=html;dlg.showModal();const f=dlg.querySelector('input,textarea,select');if(f)f.focus()}
+function openDlg(html){dlg.style.width='';dlg.innerHTML=html;dlg.showModal();const f=dlg.querySelector('input,textarea,select');if(f)f.focus()}
 function uDialog(id,thenDay){const s=S(),u=id?uOf(id):{navn:'',farve:FARVER[s.undervisere.length%FARVER.length]};
  openDlg(`<h2>${id?'Ret underviser':'Ny underviser'}</h2><label class="hint" for="uNavn">Navn eller initialer</label><input class="in" id="uNavn" style="width:100%" value="${esc(u.navn)}"><p class="hint">Farve</p><div class="sws">${FARVER.map(c=>`<button type="button" data-c="${c}" class="${c===u.farve?'on':''}" style="background:${c}" aria-label="Farve ${c}"></button>`).join('')}</div>
  <div class="act">${id?'<button class="btn" data-x="uDel" style="margin-right:auto">Slet underviser</button>':''}<button class="btn" data-x="close">Annullér</button><button class="btn pri" data-x="uSave">Gem</button></div>`);
@@ -338,6 +346,57 @@ async function sendGo(){const id=$('#sendU').value,f=forloeb(id);if(!f.dage.leng
  const st=LS.get('uplan.v1')||{plans:{},cur:null};st.plans=st.plans||{};st.plans[f.id]=f;st.cur=f.id;
  if(!LS.set('uplan.v1',st)){toast('Kunne ikke gemme i browseren. Brug Kopiér som forløbs-JSON.');return}
  dlg.close();location.href=LINK.forloeb}
+/* ---------- Ugeoversigt til Moodle (samme stil som holdets Moodle-sider) ---------- */
+const URLR=/https?:\/\/[^\s<>"]+/;
+function resHTML(txt){const L=String(txt||'').replace(/\r/g,'').split('\n');while(L.length&&!L[L.length-1].trim())L.pop();while(L.length&&!L[0].trim())L.shift();
+ return L.map(t=>{t=t.trim();if(!t)return '';let m=/^\[(.+?)\]\((https?:\/\/[^\s)]+)\)$/.exec(t);let tekst,url;
+  if(m){tekst=m[1];url=m[2]}else if((m=/^(.*?)\s*\|\s*(https?:\/\/\S+)$/.exec(t))){tekst=m[1]||m[2];url=m[2]}else if((m=URLR.exec(t))){url=m[0].replace(/[.,;:)]+$/,'');tekst=t.replace(url,'').replace(/[\s:–-]+$/,'').trim()||url}
+  else return esc(t);
+  return `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(tekst)}</a>`}).join('<br>')}
+const W=['12%','18%','19%','51%'],TH='background: #a6192e; color: #ffffff; text-align: left; padding: 12px 14px;',TD='border-bottom: 1px solid rgb(235, 201, 206); padding: 12px 14px;';
+const dm=d=>String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0');
+function ugeHTML(s,lId,w){const L0=s.lokationer[0].id,rows=[];
+ for(let k=0;k<5;k++){const i=w*5+k,d=s.dage[i],x=d.fri?sp(d,L0):sp(d,lId);
+  const emne=d.fri?(x.emne||'Fri'):x.emne,und=d.fri?'':[uOf(x.u)?.navn,uOf(x.u2)?.navn].filter(Boolean).join(' og ');
+  rows.push(`      <!-- RÆKKE ${k+1}: ${DAGE[k]} -->
+      <tr>
+        <td style="${TD} font-weight: 600; color: #a6192e; width: ${W[0]};">${dm(dayDate(s,i))}</td>
+        <td style="${TD} width: ${W[1]};">${esc(emne)||'&nbsp;'}</td>
+        <td style="${TD} width: ${W[2]};">${esc(und)||'&nbsp;'}</td>
+        <td style="${TD} width: ${W[3]};">${resHTML(x.res)||'&nbsp;'}</td>
+      </tr>`)}
+ return `<div style="font-family: 'Segoe UI',Arial,Helvetica,sans-serif; color: #333333; max-width: 900px;">
+  <h2 style="color: #a6192e; font-size: 28px; font-weight: 600; margin: 0 0 4px 0;">Ugeoversigt · uge ${isoWeek(dayDate(s,w*5))}</h2>
+  <div style="height: 3px; background: #A6192E; width: 70px; border-radius: 2px; margin-bottom: 20px;">&nbsp;</div>
+  <table style="border-collapse: collapse; width: 100%; font-size: 15px;">
+    <thead>
+      <tr>
+${['Dato','Emne','Underviser','Ressourcer'].map((t,j)=>`        <th style="${TH} width: ${W[j]};">${t}</th>`).join('\n')}
+      </tr>
+    </thead>
+    <tbody>
+${rows.join('\n')}
+    </tbody>
+  </table>
+</div>`}
+function moodleKode(){const s=S(),lId=$('#mLok').value,u=$('#mUge').value,ws=u==='alle'?[...Array(s.uger).keys()]:[+u];
+ return ws.map(w=>ugeHTML(s,lId,w)).join('\n<p>&nbsp;</p>\n')}
+function moodleDialog(){const s=S(),t=new Date();let w0=0;for(let w=0;w<s.uger;w++)if(addDays(dayDate(s,w*5),4)>=new Date(t.getFullYear(),t.getMonth(),t.getDate())){w0=w;break}
+ const L=s.lokationer;
+ openDlg(`<h2>Ugeoversigt til Moodle</h2><p class="hint">Dato, emne, underviser og ressourcer for hver dag i ugen, i samme røde stil som jeres Moodle-sider. Kopiér koden, og sæt den ind i Moodles HTML-visning (knappen &lt;/&gt; i editoren). Ressourcerne skriver du på dagene med 📎.</p>
+ <div class="mrow">${L.length>1?`<label>Lokation<select class="in" id="mLok">${L.map(l=>`<option value="${esc(l.id)}">${esc(l.navn)}</option>`).join('')}</select></label>`:`<input type="hidden" id="mLok" value="${esc(L[0].id)}">`}
+ <label>Uge<select class="in" id="mUge">${[...Array(s.uger).keys()].map(w=>`<option value="${w}"${w===w0?' selected':''}>Uge ${isoWeek(dayDate(s,w*5))} (${kort(dayDate(s,w*5))}–${kort(dayDate(s,w*5+4))})</option>`).join('')}<option value="alle">Alle ${s.uger} uger</option></select></label></div>
+ <div class="mprev" id="mPrev"></div>
+ <div class="act"><button class="btn" data-x="close">Luk</button><button class="btn" data-x="mDown">Download som fil</button><button class="btn pri" data-x="mCopy">Kopiér koden</button></div>`);
+ dlg.style.width='min(960px,calc(100vw - 24px))';moodlePrev()}
+function moodlePrev(){const e=$('#mPrev');if(e)e.innerHTML=moodleKode()}
+function resDialog(i,l){const s=S(),d=s.dage[i],x=sp(d,l),lab=DAGE[i%5]+' '+kort(dayDate(s,i))+(d.fri?'':(s.lokationer.length>1?' · '+(lOf(l)?.navn||''):''));
+ dlg.dataset.i=i;dlg.dataset.l=l;
+ openDlg(`<h2>Ressourcer · ${esc(lab)}</h2><p class="hint">Én ressource pr. linje. Et link skrives som <b>tekst | adresse</b>, fx <i>Video om beskrivende statistik | https://…</i>. En tom linje giver luft. Ressourcerne kommer med i ugeoversigten til Moodle.</p>
+ <textarea class="pf" id="resTxt" rows="7" style="width:100%" placeholder="Kap. 6 i IM-bogen&#10;Video om beskrivende statistik | https://…&#10;Websitet Databehandling om pivotering | https://databehandling.netlify.app/#whatpivot">${esc(x.res||'')}</textarea>
+ <div class="mprev" id="resPrev" style="font-family:'Segoe UI',Arial,sans-serif;font-size:15px"></div>
+ <div class="act"><button class="btn" data-x="close">Annullér</button><button class="btn pri" data-x="resGem">Gem</button></div>`);resPrev()}
+function resPrev(){const e=$('#resPrev'),v=$('#resTxt').value;e.style.display=v.trim()?'':'none';e.innerHTML=resHTML(v)}
 function table(){const s=S(),L=s.lokationer;const pf=s.problemfelt,out=[s.titel,...(pfTom(pf)?[]:['','Problemfelt\t'+pf.tekst.replace(/\s+/g,' '),...pf.spm.map((x,i)=>'S'+(i+1)+'\t'+x.tekst),...(pf.leverance.trim()?['Leverance\t'+pf.leverance.replace(/\s+/g,' ')]:[])]),'',['Dag',...L.flatMap(l=>[l.navn+': emne',l.navn+': underviser'])].join('\t')];
  for(let i=0;i<s.uger*5;i++){if(i%5===0)out.push('Uge '+isoWeek(dayDate(s,i)));const d=s.dage[i];
   out.push([dagTekst(s,i),...(d.fri?[(sp(d,L[0].id).emne||'Fri')+' (ingen undervisning)']:L.flatMap(l=>{const x=sp(d,l.id);return [x.emne,[uOf(x.u)?.navn,uOf(x.u2)?.navn].filter(Boolean).join(' og ')]}))].join('\t'))}
@@ -389,7 +448,13 @@ document.addEventListener('click',async e=>{
  else if(a==='importOpen')openDlg(`<h2>Indlæs sprint fra JSON</h2><textarea id="impTxt" placeholder="Sæt JSON ind her"></textarea><div class="act"><button class="btn" data-x="close">Annullér</button><button class="btn pri" data-x="imp">Indlæs</button></div>`);
  else if(a==='sendOpen')sendDialog();
  else if(a==='pfOpen')pfDialog();
+ else if(a==='moodle')moodleDialog();
+ else if(a==='res')resDialog(+b.dataset.i,b.dataset.l);
  if(x==='close')dlg.close();
+ else if(x==='resGem'){const i=+dlg.dataset.i,l=dlg.dataset.l,v=$('#resTxt').value.replace(/\s+$/,'');change(()=>spSet(S().dage[i],l,'res',v.trim()?v:''));dlg.close()}
+ else if(x==='mCopy')copy(moodleKode(),'Koden er kopieret. Sæt den ind i Moodles HTML-visning.');
+ else if(x==='mDown'){const s=S(),lk=$('#mLok').value,u=$('#mUge').value;const navn=('ugeoversigt-'+(s.lokationer.length>1?(lOf(lk)?.navn||'')+'-':'')+(u==='alle'?'alle-uger':'uge-'+isoWeek(dayDate(s,+u*5)))).toLowerCase().replace(/æ/g,'ae').replace(/ø/g,'oe').replace(/å/g,'aa').replace(/[^a-z0-9-]+/g,'-')+'.html';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+moodleKode()],{type:'text/html;charset=utf-8'}));a.download=navn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Filen '+navn+' er hentet.')}
  else if(x==='uSave'){const navn=$('#uNavn').value.trim();if(!navn){$('#uNavn').focus();return}const id=dlg.dataset.u,c=dlg.dataset.c,day=dlg.dataset.day,dl=dlg.dataset.l;
   change(()=>{const s=S();if(id){const u=uOf(id);u.navn=navn;u.farve=c}else{const nid=uid();s.undervisere.push({id:nid,navn,farve:c});if(day!=='')spSet(s.dage[+day],dl,dlg.dataset.k||'u',nid)}});dlg.close()}
  else if(x==='uDel'){const id=dlg.dataset.u;change(()=>{const s=S();s.undervisere=s.undervisere.filter(u=>u.id!==id);s.dage.forEach(d=>Object.keys(d.spor).forEach(k=>{if(d.spor[k].u2===id)spSet(d,k,'u2','');if(d.spor[k]&&d.spor[k].u===id)spSet(d,k,'u','')}))});if(filter===id)filter=null;dlg.close();render()}
@@ -406,8 +471,8 @@ document.addEventListener('click',async e=>{
  else if(x==='sendGo')sendGo();
  else if(x==='pfGem'){const tekst=$('#pfTekst').value.trim(),lev=$('#pfLev').value.trim(),l=parseSpm($('#pfSpm').value);change(()=>{const s=S();s.problemfelt={tekst,spm:spmIds(s.problemfelt.spm,l),leverance:lev}});dlg.close();toast('Problemfeltet er gemt.')}
 });
-dlg.addEventListener('change',e=>{if(e.target.id==='sendU')sendList()});
-dlg.addEventListener('input',e=>{if(e.target.id==='pfSpm')pfPrev()});
+dlg.addEventListener('change',e=>{if(e.target.id==='sendU')sendList();if(e.target.id==='mLok'||e.target.id==='mUge')moodlePrev()});
+dlg.addEventListener('input',e=>{if(e.target.id==='pfSpm')pfPrev();if(e.target.id==='resTxt')resPrev()});
 dlg.addEventListener('paste',e=>{if(e.target.id==='pfTekst')pfPaste(e)});
 dlg.addEventListener('keydown',e=>{if(e.key==='Enter'&&/^[ul]Navn$/.test(e.target.id)){e.preventDefault();dlg.querySelector(e.target.id==='uNavn'?'[data-x=uSave]':'[data-x=lSave]').click()}});
 document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||isTyping()&&e.target.closest('dialog'))return;const k=e.key.toLowerCase();
@@ -426,7 +491,7 @@ if(saved&&saved.sprints&&Object.keys(saved.sprints).length){Object.values(saved.
 else{const s=sample();sprints[s.id]=s;cur=s.id}
 addEventListener('pagehide',()=>{clearTimeout(lsT);localSave()});
 render();startDb();
-window.__sprint={S,sprints:()=>sprints,forloeb,uOf,sp,parseSpm};
+window.__sprint={S,sprints:()=>sprints,forloeb,uOf,sp,parseSpm,ugeHTML,resHTML};
 }
 </script>
 
