@@ -56,6 +56,28 @@ let fail=0;const ok=(name,v)=>{console.log((v?'OK  ':'FEJL')+' '+name);if(!v)fai
  ok('underspørgsmål beholder id ved samme plads',pf.spm[0].id===ids0[0]);
  await p.click('[data-act=pfOpen]');await p.fill('#pfSpm','Hvad driver efterspørgslen efter boliger?\nHvordan påvirker renten boligpriserne?\nHvad kan staten gøre?');await p.click('[data-x=pfGem]');
  ok('rettet underspørgsmål beholder id',await p.evaluate(()=>__sprint.S().problemfelt.spm[1].id)===pf.spm[1].id);
+ // Ressourcer og ugeoversigt til Moodle
+ await p.click('.day[data-i="0"] [data-act=res][data-l=randers]');
+ await p.fill('#resTxt','Kap. 6 i IM bogen\nVideo om statistik | https://example.org/v?id=1&a=2\n\nWebsitet https://databehandling.netlify.app/#whatpivot\n<script>x</script>');
+ ok('forhåndsvisning af ressourcer viser link',(await p.$$('#resPrev a')).length===2);
+ await p.click('[data-x=resGem]');await p.waitForTimeout(100);
+ ok('ressourcer gemt på sporet',/Video om statistik/.test(await p.evaluate(()=>__sprint.S().dage[0].spor.randers.res))&&/4 ressourcer/.test(await p.textContent('.day[data-i="0"] [data-act=res][data-l=randers]')));
+ await p.click('.day[data-i="3"] [data-act=fri]');await p.fill('.day[data-i="3"] textarea','Studiedag');
+ await p.click('#eMenu [data-act=menu]');await p.click('[data-act=moodle]');await p.waitForTimeout(100);
+ await p.selectOption('#mUge','0');
+ const kode=await p.evaluate(()=>document.querySelector('#mPrev').innerHTML);
+ ok('ugeoversigt har 5 rækker og Moodle-stilen',(await p.$$('#mPrev tbody tr')).length===5&&/#a6192e/.test(kode)&&/Ugeoversigt · uge 1/.test(kode));
+ ok('første række: dato, emne og underviser fra Randers',await p.evaluate(()=>{const c=[...document.querySelectorAll('#mPrev tbody tr:first-child td')].map(t=>t.textContent.trim());return c[0]==='04.01'&&c[2]!==''}));
+ ok('ressourcer bliver til links, og html escapes',/<a href="https:\/\/example.org\/v\?id=1&amp;a=2" target="_blank" rel="noopener">Video om statistik<\/a>/.test(kode)&&/>Websitet<\/a>/.test(kode)&&!/<script>/.test(kode)&&/&lt;script&gt;/.test(kode));
+ ok('fridag vises som Studiedag uden underviser',await p.evaluate(()=>{const c=[...document.querySelectorAll('#mPrev tbody tr:nth-child(4) td')].map(t=>t.textContent.trim());return c[1]==='Studiedag'&&c[2]===''}));
+ await p.selectOption('#mLok','horsens');const kh=await p.evaluate(()=>document.querySelector('#mPrev').innerHTML);
+ ok('Horsens har sin egen oversigt',kh!==kode&&!/Video om statistik/.test(kh)&&/Studiedag/.test(kh));
+ await p.selectOption('#mUge','alle');ok('alle uger giver en tabel pr. uge',(await p.$$('#mPrev table')).length===4);
+ await p.selectOption('#mUge','0');await p.selectOption('#mLok','randers');
+ const [dl]=await Promise.all([p.waitForEvent('download'),p.click('[data-x=mDown]')]);
+ ok('download giver en html-fil',/^ugeoversigt-randers-uge-1\.html$/.test(dl.suggestedFilename()));
+ await p.screenshot({path:OUT+'s1c-moodle.png'});
+ await p.click('[data-x=close]');await p.click('.day[data-i="3"] [data-act=fri]');
  await p.click('[data-act=sendOpen]');await p.selectOption('#sendU','h1');
  ok('Helle har dage i begge byer',/Randers/.test(await p.textContent('#sendL'))&&/Horsens/.test(await p.textContent('#sendL')));
  const nRows=await p.$$eval('#sendL li',l=>l.length);
